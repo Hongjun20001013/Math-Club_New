@@ -2940,9 +2940,14 @@ def load_ap_calc_catalog() -> dict[str, Any]:
         return {"units": []}
     try:
         with open(AP_CALC_CATALOG_PATH, "r", encoding="utf-8") as f:
-            return json.load(f)
+            catalog = json.load(f)
     except (OSError, json.JSONDecodeError):
         return {"units": []}
+    for unit in catalog.get("units") or []:
+        for chapter in unit.get("chapters") or []:
+            section = str(chapter.get("section") or "")
+            chapter["has_packet"] = _ap_calc_practice_pdf_path(section, "packet") is not None
+    return catalog
 
 
 def _ap_calc_catalog_unit(unit_num: int) -> dict[str, Any] | None:
@@ -2979,8 +2984,18 @@ def _ap_calc_hub_context() -> dict[str, Any]:
         "user_progress_map": user_progress,
         "catalog": catalog,
         "live_chapters": _ap_calc_live_chapter_count(),
-        "live_packets": len(ready),
+        "live_packets": _ap_calc_packet_count(),
     }
+
+
+def _ap_calc_packet_count() -> int:
+    if not os.path.isdir(AP_CALC_PRACTICE_DIR):
+        return 0
+    return sum(
+        1
+        for name in os.listdir(AP_CALC_PRACTICE_DIR)
+        if name.startswith("calc_") and name.endswith("_packet.pdf")
+    )
 
 
 def _ap_calc_practice_pdf_path(section: str, kind: str) -> str | None:
@@ -6407,7 +6422,7 @@ LEARNING_TRACKS = [
         "catalog": "school",
         "title": "AP Calculus AB / BC",
         "level": "Active",
-        "description": "Interactive Unit 1 decks (1.1–1.3) with expanded theory, AP checks, and printable practice packets.",
+        "description": "Units 1–10 for AP Calculus AB and BC: slide decks, AP checks, and practice inside every lesson.",
         "cta_label": "Enter workspace",
         "cta_href": "/ap/calc",
         "pill": "Live",

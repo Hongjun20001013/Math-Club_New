@@ -104,7 +104,7 @@
       </div>
       <div class="np-ap-unit-grid">
         {% for unit in catalog.units if unit.unit > 8 %}
-        <article class="np-ap-unit-card is-soon" style="--unit-i: {{ loop.index0 }};">
+        <article class="np-ap-unit-card{% if not unit.live and not unit.chapters %} is-soon{% endif %}" style="--unit-i: {{ loop.index0 }};">
           {% if unit.live or unit.chapters %}
           <a href="{{ url_for('ap_calc_course_unit', unit_num=unit.unit) }}" class="np-ap-unit-card__link">
             <span class="np-ap-unit-card__num">{{ unit.unit }}</span>

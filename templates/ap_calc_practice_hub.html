@@ -18,15 +18,17 @@
     <header class="np-cmx-hero np-ap-calc-hero np-ap-calc-hero--compact">
       <div class="np-cmx-hero__copy">
         <h1 class="np-cmx-display">Practice Packets</h1>
-        <p class="np-cmx-lede">Worksheets + solution keys — organized by unit and chapter</p>
+        <p class="np-cmx-lede">Printable worksheets are ready for Units 1.1–1.7. Every other topic has practice inside its slide deck.</p>
       </div>
     </header>
 
     {% for unit in catalog.units if unit.chapters %}
+    {% set packet_chapters = unit.chapters|selectattr('has_packet')|list %}
+    {% if packet_chapters %}
     <section class="np-ap-practice-unit" aria-labelledby="practice-u{{ unit.unit }}">
       <h2 id="practice-u{{ unit.unit }}">Unit {{ unit.unit }} · {{ unit.title }}</h2>
       <div class="np-ap-practice-grid">
-        {% for ch in unit.chapters if ch.live %}
+        {% for ch in packet_chapters %}
         <article class="np-ap-practice-card glass-panel np-glass">
           <span class="np-ap-practice-card__section">{{ ch.section }}</span>
           <h3>{{ ch.title }}</h3>
@@ -38,6 +40,7 @@
         {% endfor %}
       </div>
     </section>
+    {% endif %}
     {% endfor %}
   </div>
 </div>

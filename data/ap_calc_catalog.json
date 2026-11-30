@@ -1,7 +1,19 @@
 {
   "track": "ap_calc",
-  "ab_units": [1, 2, 3, 4, 5, 6, 7, 8],
-  "bc_units": [9, 10],
+  "ab_units": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "bc_units": [
+    9,
+    10
+  ],
   "units": [
     {
       "unit": 1,
@@ -9,85 +21,782 @@
       "track_label": "AB + BC",
       "live": true,
       "chapters": [
-        {"section": "1.1", "title": "Introducing Calculus: Can Change Occur at an Instant?", "slug": "ap-1-1-instantaneous-change", "live": true},
-        {"section": "1.2", "title": "Defining Limits and Using Limit Notation", "slug": "ap-1-2-defining-limits", "live": true},
-        {"section": "1.3", "title": "Estimating Limit Values from Graphs", "slug": "ap-1-3-limits-from-graphs", "live": true},
-        {"section": "1.4", "title": "Estimating Limit Values from Tables", "slug": "ap-1-4-limits-from-tables", "live": true},
-        {"section": "1.5", "title": "Determining Limits Using Algebraic Properties", "slug": "ap-1-5-algebraic-limits-piecewise", "live": true},
-        {"section": "1.6", "title": "Determining Limits Using Algebraic Manipulation", "slug": "ap-1-6-algebraic-manipulation-limits", "live": true},
-        {"section": "1.7", "title": "Selecting Procedures for Determining Limits", "slug": "ap-1-7-selecting-limit-procedures", "live": true},
-        {"section": "1.8", "title": "Determining Limits Using the Squeeze Theorem", "slug": null, "live": false},
-        {"section": "1.9", "title": "Connecting Multiple Representations of Limits", "slug": null, "live": false},
-        {"section": "1.10", "title": "Exploring Types of Discontinuities", "slug": null, "live": false},
-        {"section": "1.11", "title": "Defining Continuity at a Point", "slug": null, "live": false},
-        {"section": "1.12", "title": "Confirming Continuity over an Interval", "slug": null, "live": false},
-        {"section": "1.13", "title": "Removing Discontinuities", "slug": null, "live": false},
-        {"section": "1.14", "title": "Infinite Limits and Vertical Asymptotes", "slug": null, "live": false},
-        {"section": "1.15", "title": "Limits at Infinity and Horizontal Asymptotes", "slug": null, "live": false}
+        {
+          "section": "1.1",
+          "title": "Introducing Calculus: Can Change Occur at an Instant?",
+          "slug": "ap-1-1-instantaneous-change",
+          "live": true,
+          "has_packet": true
+        },
+        {
+          "section": "1.2",
+          "title": "Defining Limits and Using Limit Notation",
+          "slug": "ap-1-2-defining-limits",
+          "live": true,
+          "has_packet": true
+        },
+        {
+          "section": "1.3",
+          "title": "Estimating Limit Values from Graphs",
+          "slug": "ap-1-3-limits-from-graphs",
+          "live": true,
+          "has_packet": true
+        },
+        {
+          "section": "1.4",
+          "title": "Estimating Limit Values from Tables",
+          "slug": "ap-1-4-limits-from-tables",
+          "live": true,
+          "has_packet": true
+        },
+        {
+          "section": "1.5",
+          "title": "Algebraic Properties of Limits and Piecewise Functions",
+          "slug": "ap-1-5-algebraic-limits-piecewise",
+          "live": true,
+          "has_packet": true
+        },
+        {
+          "section": "1.6",
+          "title": "Determining Limits Using Algebraic Manipulation",
+          "slug": "ap-1-6-algebraic-manipulation-limits",
+          "live": true,
+          "has_packet": true
+        },
+        {
+          "section": "1.7",
+          "title": "Selecting Procedures for Determining Limits",
+          "slug": "ap-1-7-selecting-limit-procedures",
+          "live": true,
+          "has_packet": true
+        },
+        {
+          "section": "1.8",
+          "title": "Determining Limits Using the Squeeze Theorem",
+          "slug": "ap-1-8-squeeze-theorem",
+          "live": true
+        },
+        {
+          "section": "1.9",
+          "title": "Connecting Multiple Representations of Limits",
+          "slug": "ap-1-9-multiple-representations-limits",
+          "live": true
+        },
+        {
+          "section": "1.10",
+          "title": "Exploring Types of Discontinuities",
+          "slug": "ap-1-10-types-of-discontinuities",
+          "live": true
+        },
+        {
+          "section": "1.11",
+          "title": "Defining Continuity at a Point",
+          "slug": "ap-1-11-continuity-at-a-point",
+          "live": true
+        },
+        {
+          "section": "1.12",
+          "title": "Confirming Continuity over an Interval",
+          "slug": "ap-1-12-continuity-on-an-interval",
+          "live": true
+        },
+        {
+          "section": "1.13",
+          "title": "Removing Discontinuities",
+          "slug": "ap-1-13-removing-discontinuities",
+          "live": true
+        },
+        {
+          "section": "1.14",
+          "title": "Infinite Limits and Vertical Asymptotes",
+          "slug": "ap-1-14-infinite-limits-vertical-asymptotes",
+          "live": true
+        },
+        {
+          "section": "1.15",
+          "title": "Limits at Infinity and Horizontal Asymptotes",
+          "slug": "ap-1-15-limits-at-infinity",
+          "live": true
+        },
+        {
+          "section": "1.16",
+          "title": "Working with the Intermediate Value Theorem",
+          "slug": "ap-1-16-intermediate-value-theorem",
+          "live": true
+        }
       ]
     },
     {
       "unit": 2,
       "title": "Differentiation: Definition and Basic Rules",
       "track_label": "AB + BC",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "2.1",
+          "title": "Defining Average and Instantaneous Rates of Change at a Point",
+          "slug": "ap-2-1-average-and-instantaneous-rates",
+          "live": true
+        },
+        {
+          "section": "2.2",
+          "title": "Defining the Derivative of a Function and Using Derivative Notation",
+          "slug": "ap-2-2-derivative-definition-notation",
+          "live": true
+        },
+        {
+          "section": "2.3",
+          "title": "Estimating Derivatives of a Function at a Point",
+          "slug": "ap-2-3-estimating-derivatives",
+          "live": true
+        },
+        {
+          "section": "2.4",
+          "title": "Connecting Differentiability and Continuity: Determining When Derivatives Do and Do Not Exist",
+          "slug": "ap-2-4-differentiability-and-continuity",
+          "live": true
+        },
+        {
+          "section": "2.5",
+          "title": "Applying the Power Rule",
+          "slug": "ap-2-5-power-rule",
+          "live": true
+        },
+        {
+          "section": "2.6",
+          "title": "Derivative Rules: Constant, Sum, Difference, and Constant Multiple",
+          "slug": "ap-2-6-constant-sum-difference",
+          "live": true
+        },
+        {
+          "section": "2.7",
+          "title": "Derivatives of \\(\\cos x\\), \\(\\sin x\\), \\(e^{x}\\), and \\(\\ln x\\)",
+          "slug": "ap-2-7-derivatives-of-basic-functions",
+          "live": true
+        },
+        {
+          "section": "2.8",
+          "title": "The Product Rule",
+          "slug": "ap-2-8-product-rule",
+          "live": true
+        },
+        {
+          "section": "2.9",
+          "title": "The Quotient Rule",
+          "slug": "ap-2-9-quotient-rule",
+          "live": true
+        },
+        {
+          "section": "2.10",
+          "title": "Finding the Derivatives of Tangent, Cotangent, Secant, and Cosecant",
+          "slug": "ap-2-10-derivatives-of-tan-cot-sec-csc",
+          "live": true
+        }
+      ]
     },
     {
       "unit": 3,
       "title": "Differentiation: Composite, Implicit, and Inverse",
       "track_label": "AB + BC",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "3.1",
+          "title": "The Chain Rule",
+          "slug": "ap-3-1-chain-rule",
+          "live": true
+        },
+        {
+          "section": "3.2",
+          "title": "Implicit Differentiation",
+          "slug": "ap-3-2-implicit-differentiation",
+          "live": true
+        },
+        {
+          "section": "3.3",
+          "title": "Differentiating Inverse Functions",
+          "slug": "ap-3-3-derivatives-of-inverse-functions",
+          "live": true
+        },
+        {
+          "section": "3.4",
+          "title": "Differentiating Inverse Trigonometric Functions",
+          "slug": "ap-3-4-inverse-trig-derivatives",
+          "live": true
+        },
+        {
+          "section": "3.5",
+          "title": "Selecting Procedures for Calculating Derivatives",
+          "slug": "ap-3-5-selecting-derivative-procedures",
+          "live": true
+        },
+        {
+          "section": "3.6",
+          "title": "Calculating Higher-Order Derivatives",
+          "slug": "ap-3-6-higher-order-derivatives",
+          "live": true
+        }
+      ]
     },
     {
       "unit": 4,
       "title": "Contextual Applications of Differentiation",
       "track_label": "AB + BC",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "4.1",
+          "title": "Interpreting the Meaning of the Derivative in Context",
+          "slug": "ap-4-1-meaning-of-the-derivative",
+          "live": true
+        },
+        {
+          "section": "4.2",
+          "title": "Straight-Line Motion: Connecting Position, Velocity, and Acceleration",
+          "slug": "ap-4-2-straight-line-motion",
+          "live": true
+        },
+        {
+          "section": "4.3",
+          "title": "Rates of Change in Applied Contexts Other Than Motion",
+          "slug": "ap-4-3-rates-other-than-motion",
+          "live": true
+        },
+        {
+          "section": "4.4",
+          "title": "Introduction to Related Rates",
+          "slug": "ap-4-4-related-rates-introduction",
+          "live": true
+        },
+        {
+          "section": "4.5",
+          "title": "Solving Related Rates Problems",
+          "slug": "ap-4-5-solving-related-rates",
+          "live": true
+        },
+        {
+          "section": "4.6",
+          "title": "Approximating Values of a Function Using Local Linearity and Linearization",
+          "slug": "ap-4-6-local-linearity-and-linearization",
+          "live": true
+        },
+        {
+          "section": "4.7",
+          "title": "Using L'Hospital's Rule for Determining Limits of Indeterminate Forms",
+          "slug": "ap-4-7-lhopital",
+          "live": true
+        }
+      ]
     },
     {
       "unit": 5,
       "title": "Analytical Applications of Differentiation",
       "track_label": "AB + BC",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "5.1",
+          "title": "Using the Mean Value Theorem",
+          "slug": "ap-5-1-mean-value-theorem",
+          "live": true
+        },
+        {
+          "section": "5.2",
+          "title": "Extreme Value Theorem, Global Versus Local Extrema, and Critical Points",
+          "slug": "ap-5-2-evt-and-critical-points",
+          "live": true
+        },
+        {
+          "section": "5.3",
+          "title": "Determining Intervals on Which a Function Is Increasing or Decreasing",
+          "slug": "ap-5-3-increasing-and-decreasing",
+          "live": true
+        },
+        {
+          "section": "5.4",
+          "title": "Using the First Derivative Test to Determine Relative (Local) Extrema",
+          "slug": "ap-5-4-first-derivative-test",
+          "live": true
+        },
+        {
+          "section": "5.5",
+          "title": "Using the Candidates Test to Determine Absolute (Global) Extrema",
+          "slug": "ap-5-5-candidates-test",
+          "live": true
+        },
+        {
+          "section": "5.6",
+          "title": "Determining Concavity of Functions over Their Domains",
+          "slug": "ap-5-6-concavity",
+          "live": true
+        },
+        {
+          "section": "5.7",
+          "title": "Using the Second Derivative Test to Determine Extrema",
+          "slug": "ap-5-7-second-derivative-test",
+          "live": true
+        },
+        {
+          "section": "5.8",
+          "title": "Sketching Graphs of Functions and Their Derivatives",
+          "slug": "ap-5-8-sketching-derivatives",
+          "live": true
+        },
+        {
+          "section": "5.9",
+          "title": "Connecting a Function, Its First Derivative, and Its Second Derivative",
+          "slug": "ap-5-9-connecting-f-fprime-fdoubleprime",
+          "live": true
+        },
+        {
+          "section": "5.10",
+          "title": "Introduction to Optimization Problems",
+          "slug": "ap-5-10-optimization-introduction",
+          "live": true
+        },
+        {
+          "section": "5.11",
+          "title": "Solving Optimization Problems",
+          "slug": "ap-5-11-solving-optimization",
+          "live": true
+        },
+        {
+          "section": "5.12",
+          "title": "Exploring Behaviors of Implicit Relations",
+          "slug": "ap-5-12-implicit-relations",
+          "live": true
+        }
+      ]
     },
     {
       "unit": 6,
       "title": "Integration and Accumulation of Change",
       "track_label": "AB + BC",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "6.1",
+          "title": "Exploring Accumulations of Change",
+          "slug": "ap-6-1-accumulations-of-change",
+          "live": true
+        },
+        {
+          "section": "6.2",
+          "title": "Approximating Areas with Riemann Sums",
+          "slug": "ap-6-2-riemann-sums",
+          "live": true
+        },
+        {
+          "section": "6.3",
+          "title": "Riemann Sums, Summation Notation, and Definite Integral Notation",
+          "slug": "ap-6-3-definite-integral-notation",
+          "live": true
+        },
+        {
+          "section": "6.4",
+          "title": "The Fundamental Theorem of Calculus and Accumulation Functions",
+          "slug": "ap-6-4-ftc-accumulation-functions",
+          "live": true
+        },
+        {
+          "section": "6.5",
+          "title": "Interpreting the Behavior of Accumulation Functions Involving Area",
+          "slug": "ap-6-5-accumulation-function-behavior",
+          "live": true
+        },
+        {
+          "section": "6.6",
+          "title": "Applying Properties of Definite Integrals",
+          "slug": "ap-6-6-properties-of-definite-integrals",
+          "live": true
+        },
+        {
+          "section": "6.7",
+          "title": "The Fundamental Theorem of Calculus and Definite Integrals",
+          "slug": "ap-6-7-ftc-definite-integrals",
+          "live": true
+        },
+        {
+          "section": "6.8",
+          "title": "Finding Antiderivatives and Indefinite Integrals: Basic Rules and Notation",
+          "slug": "ap-6-8-antiderivatives",
+          "live": true
+        },
+        {
+          "section": "6.9",
+          "title": "Integrating Using Substitution",
+          "slug": "ap-6-9-substitution",
+          "live": true
+        },
+        {
+          "section": "6.10",
+          "title": "Integrating Functions Using Long Division and Completing the Square",
+          "slug": "ap-6-10-long-division-completing-square",
+          "live": true
+        },
+        {
+          "section": "6.11",
+          "title": "Integrating Using Integration by Parts",
+          "slug": "ap-6-11-integration-by-parts",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "6.12",
+          "title": "Integrating Using Linear Partial Fractions",
+          "slug": "ap-6-12-partial-fractions",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "6.13",
+          "title": "Evaluating Improper Integrals",
+          "slug": "ap-6-13-improper-integrals",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "6.14",
+          "title": "Selecting Techniques for Antidifferentiation",
+          "slug": "ap-6-14-selecting-antiderivatives",
+          "live": true
+        }
+      ]
     },
     {
       "unit": 7,
       "title": "Differential Equations",
       "track_label": "AB + BC",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "7.1",
+          "title": "Modeling Situations with Differential Equations",
+          "slug": "ap-7-1-modeling-with-differential-equations",
+          "live": true
+        },
+        {
+          "section": "7.2",
+          "title": "Verifying Solutions for Differential Equations",
+          "slug": "ap-7-2-verifying-solutions",
+          "live": true
+        },
+        {
+          "section": "7.3",
+          "title": "Sketching Slope Fields",
+          "slug": "ap-7-3-slope-fields",
+          "live": true
+        },
+        {
+          "section": "7.4",
+          "title": "Reasoning Using Slope Fields",
+          "slug": "ap-7-4-reasoning-with-slope-fields",
+          "live": true
+        },
+        {
+          "section": "7.5",
+          "title": "Approximating Solutions Using Euler’s Method",
+          "slug": "ap-7-5-euler-method",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "7.6",
+          "title": "Finding General Solutions Using Separation of Variables",
+          "slug": "ap-7-6-separation-of-variables",
+          "live": true
+        },
+        {
+          "section": "7.7",
+          "title": "Finding Particular Solutions Using Initial Conditions and Separation of Variables",
+          "slug": "ap-7-7-particular-solutions",
+          "live": true
+        },
+        {
+          "section": "7.8",
+          "title": "Exponential Models with Differential Equations",
+          "slug": "ap-7-8-exponential-models",
+          "live": true
+        },
+        {
+          "section": "7.9",
+          "title": "Logistic Models with Differential Equations",
+          "slug": "ap-7-9-logistic-models",
+          "live": true,
+          "exam": "BC"
+        }
+      ]
     },
     {
       "unit": 8,
       "title": "Applications of Integration",
       "track_label": "AB + BC",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "8.1",
+          "title": "Finding the Average Value of a Function on an Interval",
+          "slug": "ap-8-1-average-value",
+          "live": true
+        },
+        {
+          "section": "8.2",
+          "title": "Connecting Position, Velocity, and Acceleration Using Integrals",
+          "slug": "ap-8-2-motion-with-integrals",
+          "live": true
+        },
+        {
+          "section": "8.3",
+          "title": "Using Accumulation Functions and Definite Integrals in Applied Contexts",
+          "slug": "ap-8-3-accumulation-in-context",
+          "live": true
+        },
+        {
+          "section": "8.4",
+          "title": "Finding the Area Between Curves Expressed as Functions of \\(x\\)",
+          "slug": "ap-8-4-area-functions-of-x",
+          "live": true
+        },
+        {
+          "section": "8.5",
+          "title": "Finding the Area Between Curves Expressed as Functions of \\(y\\)",
+          "slug": "ap-8-5-area-functions-of-y",
+          "live": true
+        },
+        {
+          "section": "8.6",
+          "title": "Finding the Area Between Curves That Intersect at More Than Two Points",
+          "slug": "ap-8-6-area-several-intersections",
+          "live": true
+        },
+        {
+          "section": "8.7",
+          "title": "Volumes with Cross Sections: Squares and Rectangles",
+          "slug": "ap-8-7-cross-sections-squares-rectangles",
+          "live": true
+        },
+        {
+          "section": "8.8",
+          "title": "Volumes with Cross Sections: Triangles and Semicircles",
+          "slug": "ap-8-8-cross-sections-triangles-semicircles",
+          "live": true
+        },
+        {
+          "section": "8.9",
+          "title": "Volume with the Disk Method: Revolving Around the \\(x\\)- or \\(y\\)-Axis",
+          "slug": "ap-8-9-disk-method-axes",
+          "live": true
+        },
+        {
+          "section": "8.10",
+          "title": "Volume with the Disk Method: Revolving Around Other Axes",
+          "slug": "ap-8-10-disk-other-axes",
+          "live": true
+        },
+        {
+          "section": "8.11",
+          "title": "Volume with the Washer Method: Revolving Around the \\(x\\)- or \\(y\\)-Axis",
+          "slug": "ap-8-11-washer-method-axes",
+          "live": true
+        },
+        {
+          "section": "8.12",
+          "title": "Volume with the Washer Method: Revolving Around Other Axes",
+          "slug": "ap-8-12-washer-other-axes",
+          "live": true
+        },
+        {
+          "section": "8.13",
+          "title": "The Arc Length of a Smooth Planar Curve and Distance Traveled",
+          "slug": "ap-8-13-arc-length",
+          "live": true,
+          "exam": "BC"
+        }
+      ]
     },
     {
       "unit": 9,
       "title": "Parametric Equations, Polar Coordinates, and Vector-Valued Functions",
       "track_label": "BC only",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "9.1",
+          "title": "Defining and Differentiating Parametric Equations",
+          "slug": "ap-9-1-parametric-derivatives",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "9.2",
+          "title": "Second Derivatives of Parametric Equations",
+          "slug": "ap-9-2-parametric-second-derivative",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "9.3",
+          "title": "Finding Arc Lengths of Curves Given by Parametric Equations",
+          "slug": "ap-9-3-parametric-arc-length",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "9.4",
+          "title": "Defining and Differentiating Vector-Valued Functions",
+          "slug": "ap-9-4-vector-valued-derivatives",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "9.5",
+          "title": "Integrating Vector-Valued Functions",
+          "slug": "ap-9-5-integrating-vector-functions",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "9.6",
+          "title": "Solving Motion Problems Using Parametric and Vector-Valued Functions",
+          "slug": "ap-9-6-motion-parametric-vector",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "9.7",
+          "title": "Defining Polar Coordinates and Differentiating in Polar Form",
+          "slug": "ap-9-7-polar-derivatives",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "9.8",
+          "title": "Finding the Area of a Polar Region or the Area Bounded by a Single Polar Curve",
+          "slug": "ap-9-8-area-one-polar-curve",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "9.9",
+          "title": "Finding the Area of the Region Bounded by Two Polar Curves",
+          "slug": "ap-9-9-area-between-polar-curves",
+          "live": true,
+          "exam": "BC"
+        }
+      ]
     },
     {
       "unit": 10,
       "title": "Infinite Sequences and Series",
       "track_label": "BC only",
-      "live": false,
-      "chapters": []
+      "live": true,
+      "chapters": [
+        {
+          "section": "10.1",
+          "title": "Defining Convergent and Divergent Infinite Series",
+          "slug": "ap-10-1-series-convergence",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.2",
+          "title": "Working with Geometric Series",
+          "slug": "ap-10-2-geometric-series",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.3",
+          "title": "The \\(n\\)th-Term Test for Divergence",
+          "slug": "ap-10-3-nth-term-test",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.4",
+          "title": "Integral Test for Convergence",
+          "slug": "ap-10-4-integral-test",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.5",
+          "title": "Harmonic Series and \\(p\\)-Series",
+          "slug": "ap-10-5-harmonic-and-p-series",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.6",
+          "title": "Comparison Tests for Convergence",
+          "slug": "ap-10-6-comparison-tests",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.7",
+          "title": "Alternating Series Test for Convergence",
+          "slug": "ap-10-7-alternating-series",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.8",
+          "title": "Ratio Test for Convergence",
+          "slug": "ap-10-8-ratio-test",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.9",
+          "title": "Determining Absolute or Conditional Convergence",
+          "slug": "ap-10-9-absolute-conditional",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.10",
+          "title": "Alternating Series Error Bound",
+          "slug": "ap-10-10-alternating-series-error",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.11",
+          "title": "Finding Taylor Polynomial Approximations of Functions",
+          "slug": "ap-10-11-taylor-polynomials",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.12",
+          "title": "Lagrange Error Bound",
+          "slug": "ap-10-12-lagrange-error",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.13",
+          "title": "Radius and Interval of Convergence of Power Series",
+          "slug": "ap-10-13-radius-interval",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.14",
+          "title": "Finding Taylor or Maclaurin Series for a Function",
+          "slug": "ap-10-14-taylor-maclaurin-series",
+          "live": true,
+          "exam": "BC"
+        },
+        {
+          "section": "10.15",
+          "title": "Representing Functions as Power Series",
+          "slug": "ap-10-15-power-series-representations",
+          "live": true,
+          "exam": "BC"
+        }
+      ]
     }
   ]
 }

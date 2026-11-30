@@ -30,7 +30,7 @@
         <p class="np-cm-vio-brand np-cm-vio-brand--xl">{{ site_brand_name }}</p>
         <p class="np-cm-vio-eyebrow">AB · 8 units &nbsp;·&nbsp; BC · +2</p>
         <h1 class="np-cm-vio-title">AP Calculus</h1>
-        <p class="np-cm-vio-lede">Interactive slide decks with graphs, limit demos, study mode, and printable practice packets — built for the classroom.</p>
+        <p class="np-cm-vio-lede">Ten units of AP Calculus AB and BC. Each topic is a classroom deck with worked models, checks, and an exit ticket.</p>
         <div class="np-cm-vio-hero__actions">
           <a href="{{ url_for('ap_calc_course') }}" class="np-cm-vio-hero__cta">Browse course materials</a>
           <a href="{{ url_for('ap_calc_practice_hub') }}" class="np-cm-vio-hero__cta np-cm-vio-hero__cta--ghost">Practice packets</a>
@@ -43,7 +43,7 @@
         </div>
         <div class="np-cm-vio-hero-panel__copy">
           <strong>{{ materials_ready }} / {{ materials_total }}</strong>
-          <span>lessons online · {{ live_chapters }} live in Unit 1 · {{ live_packets }} practice packets</span>
+          <span>lessons online · {{ live_chapters }} live · {{ live_packets }} practice packets</span>
         </div>
       </aside>
     </header>
@@ -84,23 +84,40 @@
     </a>
     {% endif %}
 
-    {% if materials %}
-    <section class="np-cm-vio-collection" aria-label="Live lessons">
+    {% if catalog.units %}
+    <section class="np-cm-vio-collection" aria-label="Units">
       <div class="np-cm-vio-collection__head">
         <div>
-          <p>Unit 1 · Limits</p>
-          <h2>Live now</h2>
+          <p>AB units 1–8 · BC units 9–10</p>
+          <h2>Open a unit</h2>
         </div>
-        <span class="np-cm-vio-collection__count">{{ materials|length }} decks</span>
+        <span class="np-cm-vio-collection__count">{{ catalog.units|length }} units</span>
       </div>
-      <div class="np-ap-live-rail">
-        {% for m in materials %}
-        <a href="{{ url_for('ap_calc_material_view', slug=m.slug) }}" class="np-ap-live-chip{% if loop.first %} is-featured{% endif %}">
-          <span class="np-ap-live-chip__unit">Unit {{ m.unit|default(1) }}</span>
-          <strong>{{ m.section }}</strong>
-          <em>{{ m.title }}</em>
-          <span>{{ m.slide_count or '—' }} slides · packet</span>
-        </a>
+      <div class="np-ap-unit-grid">
+        {% for unit in catalog.units %}
+        {% set unit_live = unit.chapters|selectattr('live')|list|length %}
+        <article class="np-ap-unit-card{% if not unit.live %} is-soon{% endif %}" style="--unit-i: {{ loop.index0 }};">
+          {% if unit.live %}
+          <a href="{{ url_for('ap_calc_course_unit', unit_num=unit.unit) }}" class="np-ap-unit-card__link">
+            <span class="np-ap-unit-card__num">{{ unit.unit }}</span>
+            <div class="np-ap-unit-card__copy">
+              <h3>{{ unit.title }}</h3>
+              <p>{{ unit_live }} lessons · {{ unit.track_label }}</p>
+            </div>
+            <div class="np-ap-unit-card__meta">
+              <span class="np-ap-unit-card__go">Open →</span>
+            </div>
+          </a>
+          {% else %}
+          <div class="np-ap-unit-card__link">
+            <span class="np-ap-unit-card__num">{{ unit.unit }}</span>
+            <div class="np-ap-unit-card__copy">
+              <h3>{{ unit.title }}</h3>
+              <p>Coming soon</p>
+            </div>
+          </div>
+          {% endif %}
+        </article>
         {% endfor %}
       </div>
     </section>

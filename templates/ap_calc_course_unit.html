@@ -73,10 +73,10 @@
             </div>
             <div class="np-cm-vio-deck-main">
               <div class="np-cm-vio-deck-top">
-                <span class="np-cm-vio-deck-badge">Live</span>
+                <span class="np-cm-vio-deck-badge">{% if ch.exam == 'BC' %}BC{% else %}Live{% endif %}</span>
               </div>
               <h3>{{ ch.title }}</h3>
-              <p>Interactive slides · graphs · practice packet</p>
+              <p>{% if ch.has_packet %}Interactive slides · practice packet{% else %}Interactive slides · worked examples · AP checks{% endif %}</p>
               <div class="np-cm-vio-deck-progress" aria-hidden="true"><span style="--deck-progress: 100;"></span></div>
               <span class="np-cm-vio-deck-go">Open deck →</span>
             </div>

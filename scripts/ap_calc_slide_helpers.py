@@ -475,16 +475,19 @@ def bridge_slide(
     *,
     protocol_mode: str = "notation",
     demo_html: str = "",
+    eyebrow: str = "Unit 1 · Connecting ideas",
+    include_rail: bool = True,
 ) -> str:
     demo = f'<div class="ap-bridge-demo">{demo_html}</div>' if demo_html else ""
     foot = f'<p class="ap-bridge-footnote">{ahead_html}</p>' if ahead_html else ""
+    rail = unit_path_strip(current_section) if include_rail else ""
     return (
         '<div class="ap-bridge-page ap-bridge-page--light ap-slide-template--bridge">'
         '<div class="ap-bridge-wash" aria-hidden="true"></div>'
         '<div class="ap-bridge-stage">'
         '<header class="ap-bridge-header">'
-        + unit_path_strip(current_section)
-        + '<p class="ap-bridge-eyebrow">Unit 1 · Connecting ideas</p>'
+        + rail
+        + f'<p class="ap-bridge-eyebrow">{eyebrow}</p>'
         + f'<h2 class="ap-bridge-hero-title">{title}</h2>'
         + "</header>"
         '<div class="ap-bridge-bento">'
