@@ -8,15 +8,16 @@
 {% endif %}
 <div class="np-pl-roster">
   {% for group in placement_groups %}
-  <section class="np-pl-roster-group{% if group.unassigned %} is-unassigned{% endif %}" id="np-advisor-{{ loop.index }}" aria-label="Advisor {{ group.advisor }}">
-    <header class="np-pl-roster-advisor">
+  <details class="np-pl-roster-group{% if group.unassigned %} is-unassigned{% endif %}" id="np-advisor-{{ loop.index }}" {% if q %}open{% endif %}>
+    <summary class="np-pl-roster-advisor">
       <span class="np-pl-roster-advisor-mark" aria-hidden="true">{{ group.initials }}</span>
       <div class="np-pl-roster-advisor-copy">
         <p>Advisor</p>
         <h3>{{ group.advisor }}</h3>
       </div>
       <p class="np-pl-roster-advisor-count">{{ group.count }} sitting{{ 's' if group.count != 1 else '' }}{% if group.submitted %} · {{ group.submitted }} submitted{% endif %}</p>
-    </header>
+      <span class="np-pl-roster-fold" aria-hidden="true"></span>
+    </summary>
     <div class="np-pl-roster-list">
       {% for row in group.rows %}
       <article class="np-pl-roster-card">
@@ -64,8 +65,19 @@
       </article>
       {% endfor %}
     </div>
-  </section>
+  </details>
   {% else %}
   <p class="np-admin-empty">No {% if placement_track|default('math') == 'english' %}English{% else %}Math{% endif %} placement testers yet.</p>
   {% endfor %}
 </div>
+<script>
+(function () {
+  document.querySelectorAll(".np-pl-roster-jump a").forEach(function (link) {
+    link.addEventListener("click", function () {
+      var id = (link.getAttribute("href") || "").replace("#", "");
+      var group = id ? document.getElementById(id) : null;
+      if (group && group.tagName === "DETAILS") group.open = true;
+    });
+  });
+})();
+</script>

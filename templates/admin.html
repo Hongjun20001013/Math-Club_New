@@ -619,6 +619,10 @@
         </form>
       </header>
 
+      <details class="np-admin-fold" {% if q %}open{% endif %}>
+        <summary>
+          <span>{{ totals.students }} student{{ 's' if totals.students != 1 else '' }}</span>
+        </summary>
       <div class="np-admin-directory">
         <div class="np-admin-directory-head" aria-hidden="true">
           <span>Student</span>
@@ -697,6 +701,7 @@
           {% endfor %}
         </div>
       </div>
+      </details>
     </section>
 
     <section class="np-admin-card glass-panel np-glass mp-animate-up" aria-labelledby="np-admin-records">
@@ -707,6 +712,10 @@
           <p>Latest submitted sessions across all students — open any report for item-level detail.</p>
         </div>
       </header>
+      <details class="np-admin-fold">
+        <summary>
+          <span>Practice records · {{ recent_records|length }}</span>
+        </summary>
       <div class="np-admin-record-shell">
         <div class="np-admin-record-table np-admin-record-table--studio" role="table" aria-label="Recent practice records">
           <div class="np-admin-record-row np-admin-record-row--head" role="row">
@@ -733,6 +742,11 @@
           {% endfor %}
         </div>
       </div>
+      </details>
+      <details class="np-admin-fold">
+        <summary>
+          <span>Mistake tests · {{ mistake_test_records|length }}</span>
+        </summary>
       <div class="np-admin-record-shell">
         <h3 class="np-admin-drawer-title">Mistake tests</h3>
         <div class="np-admin-record-table np-admin-record-table--mistake-log" role="table" aria-label="Recent mistake tests">
@@ -760,6 +774,7 @@
           {% endfor %}
         </div>
       </div>
+      </details>
       {% if user_is_supervisor %}
       <aside class="np-admin-record-danger" aria-label="Clear all practice records">
         <div>

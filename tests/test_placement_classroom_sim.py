@@ -466,6 +466,9 @@ class TestAdminRosterRemoveInBrowser(unittest.TestCase):
                 self.assertEqual(heading.inner_text().strip(), "Placement testers")
                 card = page.locator(".np-pl-roster-card", has_text="Delete Probe")
                 self.assertEqual(card.count(), 1)
+                group = page.locator("details.np-pl-roster-group", has_text="Delete Probe")
+                if group.count() and not card.locator(".np-pl-roster-open").is_visible():
+                    group.locator("summary").click()
                 self.assertTrue(card.locator(".np-pl-roster-open").is_visible())
                 remove = card.locator(".np-pl-roster-remove button")
                 self.assertTrue(remove.is_visible())
