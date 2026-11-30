@@ -105,6 +105,8 @@ class CourseCoverageTests(unittest.TestCase):
             self.assertNotIn(f"/ap/calc/practice/{section}/packet.pdf", html, section)
             templates = {slide.get("template") for slide in slides}
             self.assertTrue(templates <= ALLOWED_TEMPLATES, section)
+            worked = [slide for slide in slides if str(slide.get("title") or "").startswith("Worked example")]
+            self.assertGreaterEqual(len(worked), 3, section)
 
     def test_template_union_unchanged(self) -> None:
         templates = {
@@ -133,6 +135,7 @@ class CourseCoverageTests(unittest.TestCase):
             "7.5": "Euler",
             "8.9": "disk",
             "9.1": "parametric",
+            "9.9": r"2+\dfrac{\pi}{4}",
             "10.2": "1-r",
             "10.15": "arctan",
         }

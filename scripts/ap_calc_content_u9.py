@@ -726,9 +726,10 @@ def lessons() -> list[dict]:
                     "steps": [
                         "\\(A=\\tfrac{1}{2}\\int_{-\\pi/2}^{\\pi/2}\\bigl((1+\\cos\\theta)^{2}-1\\bigr)d\\theta\\).",
                         "\\((1+2\\cos\\theta+\\cos^{2}\\theta-1)=2\\cos\\theta+\\tfrac{1+\\cos 2\\theta}{2}\\).",
-                        "The integral of that even function from \\(-\\pi/2\\) to \\(\\pi/2\\) is \\(2+\\pi/2\\). Then multiply by \\(\\tfrac{1}{2}\\): area \\(1+\\pi/4\\).",
+                        "\\(\\int_{-\\pi/2}^{\\pi/2} 2\\cos\\theta\\,d\\theta=4\\) and \\(\\int_{-\\pi/2}^{\\pi/2}\\tfrac{1+\\cos 2\\theta}{2}\\,d\\theta=\\pi/2\\), so the integral is \\(4+\\pi/2\\).",
+                        "Multiply by \\(\\tfrac{1}{2}\\): the area is \\(2+\\pi/4\\).",
                     ],
-                    "answer": "\\(1+\\dfrac{\\pi}{4}\\)",
+                    "answer": "\\(2+\\dfrac{\\pi}{4}\\)",
                     "check": "The integrand is zero at the endpoints \\(\\theta=\\pm\\pi/2\\), where the curves meet.",
                 },
                 {

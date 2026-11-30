@@ -76,9 +76,26 @@ def _mcq(item: dict) -> str:
     )
 
 
+def _with_classroom_example(spec: dict) -> dict:
+    """Attach one extra worked example and checkpoint when one is on file."""
+    from ap_calc_more_examples import more_for
+
+    extra = more_for(spec.get("section") or "")
+    if not extra:
+        return spec
+    spec = dict(spec)
+    spec["examples"] = [*(spec.get("examples") or []), extra["example"]]
+    spec["mcqs"] = [*(spec.get("mcqs") or []), extra["mcq"]]
+    spec["practice"] = [
+        f"{ex.get('title')}: {ex.get('answer')}" for ex in spec["examples"] if ex.get("answer")
+    ]
+    return spec
+
+
 def build_from_spec(spec: dict, graphs: dict | None = None) -> dict:
     """Build one lesson. ``graphs`` is accepted so the builder matches lessons 1.1–1.7."""
     _ = graphs
+    spec = _with_classroom_example(spec)
     section = spec["section"]
     unit = int(spec["unit"])
     unit_name = spec["unit_name"]
