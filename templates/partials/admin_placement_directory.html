@@ -1,7 +1,14 @@
 {% include "partials/admin_placement_track_tabs.html" %}
+{% if placement_groups|length > 1 %}
+<nav class="np-pl-roster-jump" aria-label="Advisors">
+  {% for group in placement_groups %}
+  <a href="#np-advisor-{{ loop.index }}">{{ group.advisor }} <em>{{ group.count }}</em></a>
+  {% endfor %}
+</nav>
+{% endif %}
 <div class="np-pl-roster">
   {% for group in placement_groups %}
-  <section class="np-pl-roster-group{% if group.unassigned %} is-unassigned{% endif %}" aria-label="Advisor {{ group.advisor }}">
+  <section class="np-pl-roster-group{% if group.unassigned %} is-unassigned{% endif %}" id="np-advisor-{{ loop.index }}" aria-label="Advisor {{ group.advisor }}">
     <header class="np-pl-roster-advisor">
       <span class="np-pl-roster-advisor-mark" aria-hidden="true">{{ group.initials }}</span>
       <div class="np-pl-roster-advisor-copy">
