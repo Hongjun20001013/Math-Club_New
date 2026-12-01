@@ -16111,14 +16111,14 @@
       "unit": 4,
       "unit_name": "Geometry",
       "section": "4.4",
-      "title": "Circles",
+      "title": "Circle",
       "deck_title": "SAT Unit 4.4 · Circle",
       "slide_count": 30,
       "slides": [
         {
           "index": 1,
           "title": "SAT Unit 4.4 · Circle",
-          "html": "<div class=\"cm-intro-canvas\"><div class=\"cm-intro-bg\" aria-hidden=\"true\"><span class=\"cm-intro-orb cm-intro-orb--1\"></span><span class=\"cm-intro-orb cm-intro-orb--2\"></span><span class=\"cm-intro-grid\"></span></div><div class=\"cm-intro-content\"><span class=\"cm-intro-kicker\">Lesson introduction</span><p class=\"cm-intro-unit\">SAT Unit 4.4</p><h1 class=\"cm-intro-title\">Circle</h1><p class=\"cm-intro-lede\">Work through guided examples and SAT-style practice. Use study mode to try problems before revealing solutions.</p><div class=\"cm-intro-meta\"><span class=\"cm-intro-meta-item\"><em>Presenter</em>Jack Zeng</span><span class=\"cm-intro-meta-item\"><em>From</em>Novel Prep</span></div><div class=\"cm-intro-chips\"><button type=\"button\" class=\"cm-intro-chip\" data-cm-jump-section=\"3\"><span class=\"cm-intro-chip-num\">01</span><span class=\"cm-intro-chip-label\">Arc Length and Area of a Sector</span></button><button type=\"button\" class=\"cm-intro-chip\" data-cm-jump-section=\"8\"><span class=\"cm-intro-chip-num\">02</span><span class=\"cm-intro-chip-label\">Properties of the Circle</span></button><button type=\"button\" class=\"cm-intro-chip\" data-cm-jump-section=\"14\"><span class=\"cm-intro-chip-num\">03</span><span class=\"cm-intro-chip-label\">Equation of a Circle in XY-Plane</span></button><button type=\"button\" class=\"cm-intro-chip\" data-cm-jump-section=\"19\"><span class=\"cm-intro-chip-num\">04</span><span class=\"cm-intro-chip-label\">Properties of the Circle</span></button></div><p class=\"cm-intro-cta\">Tap a section above, or press <strong>Next</strong> for the full outline</p></div></div>",
+          "html": "<div class=\"cm-intro-canvas\"><div class=\"cm-intro-bg\" aria-hidden=\"true\"><span class=\"cm-intro-orb cm-intro-orb--1\"></span><span class=\"cm-intro-orb cm-intro-orb--2\"></span><span class=\"cm-intro-grid\"></span></div><div class=\"cm-intro-content\"><span class=\"cm-intro-kicker\">Lesson introduction</span><p class=\"cm-intro-unit\">SAT Unit 4.4</p><h1 class=\"cm-intro-title\">Circle</h1><p class=\"cm-intro-lede\">Work through guided examples and SAT-style practice. Use study mode to try problems before revealing solutions.</p><div class=\"cm-intro-meta\"><span class=\"cm-intro-meta-item\"><em>Presenter</em>Jack Zeng</span><span class=\"cm-intro-meta-item\"><em>From</em>Novel Prep</span></div><div class=\"cm-intro-chips\"><button type=\"button\" class=\"cm-intro-chip\" data-cm-jump-section=\"3\"><span class=\"cm-intro-chip-num\">01</span><span class=\"cm-intro-chip-label\">Arc Length and Area of a Sector</span></button><button type=\"button\" class=\"cm-intro-chip\" data-cm-jump-section=\"8\"><span class=\"cm-intro-chip-num\">02</span><span class=\"cm-intro-chip-label\">Properties of the Circle</span></button><button type=\"button\" class=\"cm-intro-chip\" data-cm-jump-section=\"14\"><span class=\"cm-intro-chip-num\">03</span><span class=\"cm-intro-chip-label\">Equation of a Circle in XY-Plane</span></button><button type=\"button\" class=\"cm-intro-chip\" data-cm-jump-section=\"19\"><span class=\"cm-intro-chip-num\">04</span><span class=\"cm-intro-chip-label\">Practices</span></button></div><p class=\"cm-intro-cta\">Tap a section above, or press <strong>Next</strong> for the full outline</p></div></div>",
           "kind": "intro",
           "group": "divider",
           "section": "Introduction",
@@ -16127,7 +16127,7 @@
         {
           "index": 2,
           "title": "Lesson outline",
-          "html": "<div class=\"cm-content-canvas\"><div class=\"cm-content-bg\" aria-hidden=\"true\"><span class=\"cm-content-orb cm-content-orb--1\"></span><span class=\"cm-content-orb cm-content-orb--2\"></span><span class=\"cm-content-grid\"></span></div><div class=\"cm-content-inner\"><span class=\"cm-content-kicker\">Lesson outline</span><p class=\"cm-content-unit\">SAT Unit 4.4</p><h2 class=\"cm-content-title\">Circle</h2><p class=\"cm-content-lede\">30 slides · tap any section to jump there instantly.</p><ol class=\"cm-content-list\"><li><button type=\"button\" class=\"cm-content-item\" data-cm-jump-section=\"3\"><span class=\"cm-content-num\">01</span><span class=\"cm-content-copy\"><strong>Arc Length and Area of a Sector</strong><span>Session 01 · jump to section start</span></span><span class=\"cm-content-arrow\" aria-hidden=\"true\">→</span></button></li><li><button type=\"button\" class=\"cm-content-item\" data-cm-jump-section=\"8\"><span class=\"cm-content-num\">02</span><span class=\"cm-content-copy\"><strong>Properties of the Circle</strong><span>Session 02 · jump to section start</span></span><span class=\"cm-content-arrow\" aria-hidden=\"true\">→</span></button></li><li><button type=\"button\" class=\"cm-content-item\" data-cm-jump-section=\"14\"><span class=\"cm-content-num\">03</span><span class=\"cm-content-copy\"><strong>Equation of a Circle in XY-Plane</strong><span>Session 03 · jump to section start</span></span><span class=\"cm-content-arrow\" aria-hidden=\"true\">→</span></button></li><li><button type=\"button\" class=\"cm-content-item\" data-cm-jump-section=\"19\"><span class=\"cm-content-num\">04</span><span class=\"cm-content-copy\"><strong>Properties of the Circle</strong><span>Session 04 · jump to section start</span></span><span class=\"cm-content-arrow\" aria-hidden=\"true\">→</span></button></li></ol></div></div>",
+          "html": "<div class=\"cm-content-canvas\"><div class=\"cm-content-bg\" aria-hidden=\"true\"><span class=\"cm-content-orb cm-content-orb--1\"></span><span class=\"cm-content-orb cm-content-orb--2\"></span><span class=\"cm-content-grid\"></span></div><div class=\"cm-content-inner\"><span class=\"cm-content-kicker\">Lesson outline</span><p class=\"cm-content-unit\">SAT Unit 4.4</p><h2 class=\"cm-content-title\">Circle</h2><p class=\"cm-content-lede\">30 slides · tap any section to jump there instantly.</p><ol class=\"cm-content-list\"><li><button type=\"button\" class=\"cm-content-item\" data-cm-jump-section=\"3\"><span class=\"cm-content-num\">01</span><span class=\"cm-content-copy\"><strong>Arc Length and Area of a Sector</strong><span>Session 01 · jump to section start</span></span><span class=\"cm-content-arrow\" aria-hidden=\"true\">→</span></button></li><li><button type=\"button\" class=\"cm-content-item\" data-cm-jump-section=\"8\"><span class=\"cm-content-num\">02</span><span class=\"cm-content-copy\"><strong>Properties of the Circle</strong><span>Session 02 · jump to section start</span></span><span class=\"cm-content-arrow\" aria-hidden=\"true\">→</span></button></li><li><button type=\"button\" class=\"cm-content-item\" data-cm-jump-section=\"14\"><span class=\"cm-content-num\">03</span><span class=\"cm-content-copy\"><strong>Equation of a Circle in XY-Plane</strong><span>Session 03 · jump to section start</span></span><span class=\"cm-content-arrow\" aria-hidden=\"true\">→</span></button></li><li><button type=\"button\" class=\"cm-content-item\" data-cm-jump-section=\"19\"><span class=\"cm-content-num\">04</span><span class=\"cm-content-copy\"><strong>Practices</strong><span>Session 04 · jump to section start</span></span><span class=\"cm-content-arrow\" aria-hidden=\"true\">→</span></button></li></ol></div></div>",
           "kind": "content",
           "group": "divider",
           "section": "Introduction",
@@ -16293,11 +16293,11 @@
         },
         {
           "index": 19,
-          "title": "Up next Properties of the Circle",
-          "html": "<div class=\"cm-section-divider\"><span class=\"cm-section-num\">04</span><span class=\"cm-section-kicker\">Up next</span><h3 class=\"cm-section-title\">Properties of the Circle</h3></div>",
+          "title": "Up next Practices",
+          "html": "<div class=\"cm-section-divider\"><span class=\"cm-section-num\">04</span><span class=\"cm-section-kicker\">Up next</span><h3 class=\"cm-section-title\">Practices</h3></div>",
           "kind": "section",
           "group": "divider",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": ""
         },
         {
@@ -16308,7 +16308,7 @@
           "interactive": true,
           "answer_index": 21,
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "For multiple choice, eliminate obviously wrong options before doing full algebra.",
           "strategy_hint": "Rewrite the equation in standard form to read off the center and radius.",
           "correct_choice": "D"
@@ -16322,7 +16322,7 @@
           "interactive": true,
           "question_index": 20,
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Walk through each step and ask: why is this move valid? Could you explain it to a friend?"
         },
         {
@@ -16340,7 +16340,7 @@
             ]
           },
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Write your full work before opening the solution — partial credit thinking helps on test day.",
           "strategy_hint": "Label opposite, adjacent, and hypotenuse relative to the given angle."
         },
@@ -16353,7 +16353,7 @@
           "interactive": true,
           "question_index": 22,
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Walk through each step and ask: why is this move valid? Could you explain it to a friend?"
         },
         {
@@ -16370,7 +16370,7 @@
             ]
           },
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Write your full work before opening the solution — partial credit thinking helps on test day.",
           "strategy_hint": "Rewrite the equation in standard form to read off the center and radius."
         },
@@ -16381,7 +16381,7 @@
           "kind": "solution",
           "question_index": 24,
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Walk through each step and ask: why is this move valid? Could you explain it to a friend?"
         },
         {
@@ -16392,7 +16392,7 @@
           "interactive": true,
           "answer_index": 27,
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Write your full work before opening the solution — partial credit thinking helps on test day.",
           "strategy_hint": "Identify the formula, then track how scaling or unit changes affect the result.",
           "correct_choice": "A"
@@ -16406,7 +16406,7 @@
           "interactive": true,
           "question_index": 26,
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Walk through each step and ask: why is this move valid? Could you explain it to a friend?"
         },
         {
@@ -16424,7 +16424,7 @@
             ]
           },
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Write your full work before opening the solution — partial credit thinking helps on test day.",
           "strategy_hint": "Label opposite, adjacent, and hypotenuse relative to the given angle."
         },
@@ -16437,16 +16437,16 @@
           "interactive": true,
           "question_index": 28,
           "group": "practice",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Walk through each step and ask: why is this move valid? Could you explain it to a friend?"
         },
         {
           "index": 30,
           "title": "Thank You",
-          "html": "<div class=\"cm-closing-canvas\"><div class=\"cm-closing-bg\" aria-hidden=\"true\"><span class=\"cm-closing-orb cm-closing-orb--1\"></span><span class=\"cm-closing-orb cm-closing-orb--2\"></span><span class=\"cm-closing-orb cm-closing-orb--3\"></span><span class=\"cm-closing-shimmer\"></span></div><div class=\"cm-closing-content\"><div class=\"cm-closing-badge\" aria-hidden=\"true\"><svg class=\"cm-closing-ring\" viewBox=\"0 0 88 88\"><circle class=\"cm-closing-ring-track\" cx=\"44\" cy=\"44\" r=\"38\"></circle><circle class=\"cm-closing-ring-fill\" cx=\"44\" cy=\"44\" r=\"38\"></circle></svg><span class=\"cm-closing-check\">✓</span></div><p class=\"cm-closing-eyebrow\">Lesson complete</p><h2 class=\"cm-closing-title\">Outstanding work</h2><p class=\"cm-closing-sub\">You finished 30 slides on <strong>Circle</strong>. We appreciate your time and focus.</p><div class=\"cm-closing-chips\"><span class=\"cm-closing-chip\">Arc Length and Area of a Sector</span><span class=\"cm-closing-chip\">Properties of the Circle</span><span class=\"cm-closing-chip\">Equation of a Circle in XY-Plane</span><span class=\"cm-closing-chip\">Properties of the Circle</span></div><footer class=\"cm-closing-footer\"><p class=\"cm-closing-thanks\">Thank you</p><div class=\"cm-closing-brand\"><span class=\"cm-closing-brand-mark\">N</span><div class=\"cm-closing-brand-copy\"><strong>Novel Prep</strong><span>Excellence in SAT Prep</span></div></div></footer></div></div>",
+          "html": "<div class=\"cm-closing-canvas\"><div class=\"cm-closing-bg\" aria-hidden=\"true\"><span class=\"cm-closing-orb cm-closing-orb--1\"></span><span class=\"cm-closing-orb cm-closing-orb--2\"></span><span class=\"cm-closing-orb cm-closing-orb--3\"></span><span class=\"cm-closing-shimmer\"></span></div><div class=\"cm-closing-content\"><div class=\"cm-closing-badge\" aria-hidden=\"true\"><svg class=\"cm-closing-ring\" viewBox=\"0 0 88 88\"><circle class=\"cm-closing-ring-track\" cx=\"44\" cy=\"44\" r=\"38\"></circle><circle class=\"cm-closing-ring-fill\" cx=\"44\" cy=\"44\" r=\"38\"></circle></svg><span class=\"cm-closing-check\">✓</span></div><p class=\"cm-closing-eyebrow\">Lesson complete</p><h2 class=\"cm-closing-title\">Outstanding work</h2><p class=\"cm-closing-sub\">You finished 30 slides on <strong>Circle</strong>. We appreciate your time and focus.</p><div class=\"cm-closing-chips\"><span class=\"cm-closing-chip\">Arc Length and Area of a Sector</span><span class=\"cm-closing-chip\">Properties of the Circle</span><span class=\"cm-closing-chip\">Equation of a Circle in XY-Plane</span><span class=\"cm-closing-chip\">Practices</span></div><footer class=\"cm-closing-footer\"><p class=\"cm-closing-thanks\">Thank you</p><div class=\"cm-closing-brand\"><span class=\"cm-closing-brand-mark\">N</span><div class=\"cm-closing-brand-copy\"><strong>Novel Prep</strong><span>Excellence in SAT Prep</span></div></div></footer></div></div>",
           "kind": "closing",
           "group": "review",
-          "section": "Properties of the Circle",
+          "section": "Practices",
           "study_tip": "Take notes on anything that feels new — you'll reuse these ideas in practice sets."
         }
       ],
@@ -16474,7 +16474,7 @@
         },
         {
           "index": 19,
-          "title": "Properties of the Circle"
+          "title": "Practices"
         }
       ],
       "checkpoint": [
@@ -16645,7 +16645,7 @@
           ]
         },
         {
-          "title": "Properties of the Circle",
+          "title": "Practices",
           "start_index": 19,
           "items": [
             {

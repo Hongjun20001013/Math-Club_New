@@ -345,7 +345,7 @@
       "unit": 4,
       "unit_name": "Geometry",
       "section": "4.4",
-      "title": "Circles",
+      "title": "Circle",
       "tex_candidates": [
         "SAT_4.4_Circle.tex",
         "4.4_Circle.tex"
