@@ -1,0 +1,192 @@
+/* A page turn uses a pair of browser snapshots. The reader controls stay
+   in place, and the layers never capture input, focus or ink strokes. */
+html[data-np-cut]{
+ --np-dur:570ms;--np-curve:cubic-bezier(.43,.08,.27,.99);
+ --np-start:var(--np-in);--np-end:var(--np-out);
+ --np-x:71%;--np-sign:1;--np-slide:5%;
+}
+html[data-np-cut="proof"]{--np-dur:510ms}
+html[data-np-cut="chapter"]{--np-dur:810ms;--np-slide:9%}
+html[data-np-cut="soft"]{--np-dur:270ms}
+html[data-np-dir="back"]{
+ --np-start:var(--np-in-back);--np-end:var(--np-out-back);
+ --np-sign:-1;--np-x:-71%;--np-slide:-5%;
+}
+.sat11-studio .np-silk{
+ position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:13;
+ transform:none;view-transition-name:np-silk;
+}
+.sat11-studio .np-silk svg{display:block;transform:scaleX(var(--np-sign))}
+html[data-np-cut] .sat11-studio .folio-header{view-transition-name:np-tools}
+html[data-np-cut] .sat11-studio .folio-rail{view-transition-name:np-rail}
+html[data-np-cut="proof"] .sat11-studio .np-shared{view-transition-name:np-sum}
+html[data-np-cut]::view-transition{pointer-events:none}
+html[data-np-cut]::view-transition-group(*){animation-duration:var(--np-dur);animation-timing-function:var(--np-curve);pointer-events:none}
+html[data-np-cut]::view-transition-image-pair(*){isolation:isolate}
+html[data-np-cut]::view-transition-group(np-tools),html[data-np-cut]::view-transition-group(np-rail){z-index:6}
+html[data-np-cut]::view-transition-group(np-silk){z-index:4}
+html[data-np-cut]::view-transition-group(np-sum){z-index:5;animation-duration:var(--np-dur)}
+html[data-np-cut]::view-transition-old(root){
+ z-index:2;animation:np-peel var(--np-dur) var(--np-curve) both;mix-blend-mode:normal;
+}
+html[data-np-cut]::view-transition-new(root){
+ z-index:1;animation:np-arrive var(--np-dur) var(--np-curve) both;mix-blend-mode:normal;
+}
+html[data-np-cut]::view-transition-new(np-silk){
+ animation:np-passage var(--np-dur) var(--np-curve) both;mix-blend-mode:normal;
+}
+html[data-np-cut]::view-transition-old(np-sum){animation:np-retire var(--np-dur) ease-in-out both;mix-blend-mode:normal}
+html[data-np-cut]::view-transition-new(np-sum){animation:np-present var(--np-dur) ease-in-out both;mix-blend-mode:normal}
+html[data-np-cut="soft"]::view-transition-old(root){animation:np-dissolve var(--np-dur) ease both}
+html[data-np-cut="soft"]::view-transition-new(root){animation:none}
+html[data-np-cut]::view-transition-old(np-tools),html[data-np-cut]::view-transition-old(np-rail){animation:np-dissolve 215ms ease-out both}
+html[data-np-cut]::view-transition-new(np-tools),html[data-np-cut]::view-transition-new(np-rail){animation:np-dissolve 215ms ease-in both reverse}
+@keyframes np-dissolve{from{opacity:1}to{opacity:0}}
+@keyframes np-peel{from{clip-path:var(--np-start)}to{clip-path:var(--np-end)}}
+@keyframes np-arrive{from{transform:translateX(var(--np-slide)) scale(1.036)}to{transform:none}}
+@keyframes np-passage{from{transform:translateX(var(--np-x))}to{transform:translateX(calc(-1 * var(--np-x)))}}
+@keyframes np-retire{0%,16%{opacity:1}58%,100%{opacity:0}}
+@keyframes np-present{0%,44%{opacity:0}84%,100%{opacity:1}}
+@supports not (view-transition-name:np-silk) {
+ html[data-np-cut] .np-silk{animation:np-passage var(--np-dur) var(--np-curve) both}
+}
+html[data-np-cut] .sat11-studio #np-main .folio-layout .cm-mcq-choice{animation:none!important}
+@media(max-width:640px){
+ .sat11-studio #np-main .folio-layout .cm-grid-in-row .cm-grid-in-input{flex:0 0 50px;width:100%;height:50px}
+ .sat11-studio #np-main .folio-layout .cm-grid-in-row{align-items:stretch;margin-top:8px;flex-direction:column}
+}
+@media(prefers-reduced-motion:reduce){
+ .sat11-studio .np-silk{display:none!important}
+}
+
+/* A worked example changes focus from a prompt to an equivalent expression.
+   Leave the text still at the two ends of the move. */
+html[data-np-cut="proof"]::view-transition-old(root){
+ animation:np-out-focus var(--np-dur) ease both;
+}
+html[data-np-cut="proof"]::view-transition-new(root){
+ animation:np-in-focus var(--np-dur) ease-out both;
+}
+html[data-np-cut="proof"]::view-transition-image-pair(np-sum){
+ animation:np-gild var(--np-dur) ease-in-out both;
+}
+@keyframes np-out-focus{0%{opacity:1}68%,100%{opacity:0;transform:translateY(-10px) scale(.99)}}
+@keyframes np-in-focus{0%,26%{opacity:0;transform:translateY(22px) scale(1.014)}100%{opacity:1;transform:none}}
+@keyframes np-gild{0%,100%{transform:none}43%{transform:scale(1.05);filter:drop-shadow(0 0 10px #c3a4ff)}}
+.sat11-studio .np-silk.np-local{animation:np-passage var(--np-dur) var(--np-curve) both}
+
+/* Chapter threshold. All motion is local to the stage. The dock, header,
+   shortcuts and projector controls remain available throughout the cut. */
+html[data-np-cut="instrument"] .sat11-studio .npc-interlude {
+  position:fixed;z-index:5;pointer-events:none!important;overflow:hidden;
+  isolation:isolate;contain:strict;container-type:size;background:var(--paper);
+  --npc-ease:cubic-bezier(.18,.8,.22,1);
+  animation:npc-finish var(--npc-d) both;
+}
+.sat11-studio .npc-interlude *{pointer-events:none!important;box-sizing:border-box}
+.sat11-studio .npc-interlude .npc-cloth{
+  position:absolute;inset:0;overflow:hidden;
+  background:
+    radial-gradient(ellipse 42% 68% at 50% 38%,#7042bfb3,transparent 77%),
+    radial-gradient(ellipse 55% 69% at 85% 98%,#46146680,transparent),
+    radial-gradient(ellipse 40% 75% at 0% 60%,#46188a73,transparent),
+    linear-gradient(106deg,#160d2f,#2b124f 47%,#13092a);
+}
+.sat11-studio .npc-echo{position:absolute;animation:npc-echo 240ms linear both}
+.sat11-studio #np-main [data-s11="2"].npc-echo .nj-map{width:100%!important;margin:0!important;animation:none!important}
+.sat11-studio .npc-shared .npc-cloth{animation:npc-aperture 225ms cubic-bezier(.44,.18,.27,.93) both}
+.sat11-studio .npc-iris{
+  position:absolute;left:var(--npc-ox);top:var(--npc-oy);width:var(--npc-rim);height:var(--npc-rim);
+  border:3px solid #f4cb91;box-shadow:inset 0 0 45px 6px #e48bf4bb,0 0 30px 8px #1e083c66;border-radius:50%;
+  animation:npc-iris 225ms cubic-bezier(.44,.18,.27,.93) both;
+}
+.sat11-studio .npc-wash{
+  position:absolute;inset:0;
+  background:linear-gradient(110deg,transparent 18%,#804cd800 40%,#a36afa3b 48%,#dba9ff21 50%,transparent 60%);
+  animation:npc-wash var(--npc-d) linear both;
+}
+.sat11-studio .npc-interlude .npc-dial{
+  position:absolute;display:block;overflow:visible;max-width:none;max-height:none;
+  top:var(--npc-y);left:50%;width:calc(var(--npc-w)*1.04);height:auto;
+  animation:npc-clock var(--npc-d) var(--npc-ease) both;
+}
+.sat11-studio .npc-interlude .npc-guides{animation:npc-rotate var(--npc-d) var(--npc-ease) both}
+.sat11-studio .npc-interlude .npc-orbit{animation:npc-rotate var(--npc-d) linear reverse both}
+.sat11-studio .npc-interlude .npc-sweep{animation:npc-sweep var(--npc-d) var(--npc-ease) both}
+.sat11-studio .npc-model{
+  position:absolute;top:var(--npc-y);left:50%;width:var(--npc-w);aspect-ratio:260/208;
+  margin-left:calc(-.5*var(--npc-w));margin-top:calc(-.4*var(--npc-w));
+  animation:npc-flight var(--npc-d) both;transform-origin:50% 50%;
+}
+.sat11-studio .npc-model .nj-object{
+  width:100%;height:100%;display:block;overflow:visible;max-width:none;
+  filter:drop-shadow(0 14px 12px #13052473);
+}
+.sat11-studio .npc-model .nj-scale{transform-origin:130px 122px;animation:npc-balance var(--npc-d) ease-in-out both}
+.sat11-studio .npc-model .npc-trace{stroke:#fffbdf;stroke-width:3;stroke-linecap:round;stroke-dasharray:32 222;animation:npc-lines var(--npc-d) ease both}
+.sat11-studio .npc-model .npc-trace:last-child{animation-delay:42ms}
+.sat11-studio .npc-model .npc-meet{transform-origin:130px 99px;animation:npc-pulse var(--npc-d) ease both}
+.sat11-studio .npc-model .nj-sand{animation:npc-sand .46s linear infinite}
+.sat11-studio .npc-interlude[data-model="2"] .npc-model .nj-instrument{transform-origin:130px 105px;animation:npc-glass var(--npc-d) ease both}
+.sat11-studio .npc-model .nj-lens{transform-origin:107px 86px;animation:npc-lens var(--npc-d) ease-in-out both}
+.sat11-studio .npc-model .nj-crystal{transform-origin:129px 99px;animation:npc-jewel var(--npc-d) ease both}
+.sat11-studio .npc-model .nj-ray{transform-origin:127px 98px;animation:npc-pulse var(--npc-d) ease both}
+.sat11-studio .npc-title{
+  position:absolute;top:71.6%;left:0;width:100%;text-align:center;
+  animation:npc-title var(--npc-d) both;
+}
+.sat11-studio .npc-interlude .npc-chapter{
+  display:flex;align-items:center;justify-content:center;gap:1.45em;
+  color:#ffe2ad;font:650 clamp(11px,min(2.2cqh,3.3cqw),17px)/1.4 var(--s11-sans);
+  text-transform:uppercase;letter-spacing:.21em;
+}
+.sat11-studio .npc-chapter::before,.sat11-studio .npc-chapter::after{
+  content:"";height:1px;width:min(15cqw,94px);background:linear-gradient(to right,#fbd3a000,#fbd3a0be);
+}
+.sat11-studio .npc-chapter::after{transform:rotate(180deg)}
+.sat11-studio .npc-interlude .npc-headline{
+  font:590 clamp(22px,min(9.9cqh,9.4cqw),97px)/1.13 var(--title);
+  letter-spacing:-.035em;color:#fdfaff;margin-top:clamp(5px,1.2cqh,19px);
+}
+.sat11-studio .npc-headline em{font:italic 500 1.035em/1 var(--s11-serif);color:#e2c6ff;letter-spacing:-.043em}
+@container (aspect-ratio < 4/5){
+  .sat11-studio .npc-title{top:calc(var(--npc-y) + var(--npc-w)*.51)}
+}
+@keyframes npc-flight {
+  0%{transform:translate3d(var(--npc-dx),var(--npc-dy),0) scale(var(--npc-scale));animation-timing-function:var(--npc-ease)}
+  43%{transform:scale(1.024);animation-timing-function:ease-in-out}
+  72%{transform:scale(1);opacity:1;animation-timing-function:cubic-bezier(.55,.04,.77,.63)}
+  100%{transform:scale(1.55) translateY(-5%);opacity:0}
+}
+@keyframes npc-finish{
+  0%,75%{opacity:1}
+  97%,100%{opacity:0}
+}
+@keyframes npc-echo{0%,88%{opacity:1}100%{opacity:0}}
+@keyframes npc-aperture{
+  from{clip-path:circle(0px at var(--npc-ox) var(--npc-oy))}
+  to{clip-path:circle(var(--npc-radius) at var(--npc-ox) var(--npc-oy))}
+}
+@keyframes npc-iris{from{transform:translate(-50%,-50%) scale(0)}to{transform:translate(-50%,-50%) scale(var(--npc-zoom));opacity:0}}
+@keyframes npc-wash{0%{transform:translateX(-92%)}100%{transform:translateX(76%)}}
+@keyframes npc-clock{
+  0%,5%{transform:translate(-50%,-50%) scale(.62);opacity:0}
+  32%{transform:translate(-50%,-50%) scale(.964);opacity:1}
+  74%{transform:translate(-50%,-50%) scale(1.02);opacity:.88}
+  100%{transform:translate(-50%,-50%) scale(1.36);opacity:0}
+}
+@keyframes npc-rotate{from{transform:rotate(-41deg)}to{transform:rotate(16deg)}}
+@keyframes npc-sweep{from{transform:rotate(-145deg)}to{transform:rotate(112deg)}}
+@keyframes npc-title{
+  0%,12%{opacity:0;transform:translateY(40%);animation-timing-function:var(--npc-ease)}
+  32%,74%{opacity:1;transform:none}
+  95%,100%{opacity:0;transform:translateY(-19%)}
+}
+@keyframes npc-balance{0%,76%,100%{transform:none}25%{transform:rotate(-10deg)}51%{transform:rotate(5deg)}}
+@keyframes npc-lines{0%,14%{stroke-dashoffset:44;opacity:0}23%{opacity:1}65%,100%{stroke-dashoffset:-219;opacity:0}}
+@keyframes npc-sand{to{stroke-dashoffset:-42}}
+@keyframes npc-glass{0%{transform:none}22%{transform:rotate(-17deg)}48%{transform:rotate(5deg)}72%{transform:none}}
+@keyframes npc-lens{0%,72%{transform:none}27%{transform:translate(-15px,4px) rotate(-10deg)}53%{transform:translate(10px,-6px) rotate(8deg)}}
+@keyframes npc-jewel{from{transform:rotate(-38deg)}to{transform:rotate(9deg)}}
+@keyframes npc-pulse{0%,90%{transform:scale(.73)}54%{transform:scale(1.45)}}
+@media (prefers-reduced-motion:reduce){.sat11-studio .npc-interlude{display:none!important}}

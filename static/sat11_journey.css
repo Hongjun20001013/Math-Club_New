@@ -1,0 +1,130 @@
+/* A single illustrated frieze with four chapter links. */
+.sat11-studio #np-main [data-s11="2"] .nj-map{
+  --nj-h:clamp(145px,min(19.5vw,32dvh),314px);
+  --nj-bg:radial-gradient(ellipse 50% 130% at 12% 52%,#6938aa80,transparent),
+    radial-gradient(ellipse 35% 140% at 76% 82%,#6736a89c,transparent),
+    linear-gradient(120deg,#170f30,#2b1052 48%,#1d0c40 75%,#170d2e);
+  width:min(89%,1400px);max-width:none;display:flex;flex-direction:column;align-items:stretch;
+  gap:clamp(22px,5dvh,52px);padding-block:clamp(22px,4dvh,60px);
+}
+.sat11-studio #np-main .nj-map .folio-text{display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+.sat11-studio #np-main .nj-map .folio-head{margin:0}
+.sat11-studio #np-main .nj-map .folio-kicker{margin-bottom:14px!important}
+.sat11-studio #np-main [data-s11="2"] .nj-map .folio-title{font-size:clamp(38px,min(5.16vw,8.7dvh),86px)!important}
+.sat11-studio #np-main .nj-map .folio-copy{max-width:28ch;margin:0 0 4px;font-size:clamp(15px,1.4vw,21px);line-height:1.4;text-wrap:balance}
+.sat11-studio .nj-map .s11-path{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:0;gap:0;position:relative;isolation:isolate;
+}
+.sat11-studio .nj-map .s11-path::before{
+  content:"";position:absolute;inset:0 0 auto;height:var(--nj-h);border-radius:22px;z-index:-1;
+  background:
+   radial-gradient(circle at 52% 27%,#fbd68d 0,.7px,transparent 1.3px) 20px 10px / 103px 117px,
+   radial-gradient(circle at 13% 61%,#ffd6fa90 0,.8px,transparent 1.55px) 0 0 / 83px 69px,
+   radial-gradient(circle at 63% 83%,#eedfff7f 0,.5px,transparent 1px) 30px 0 / 45px 46px,
+   var(--nj-bg);
+  box-shadow:inset 0 0 0 1px #c6a3ff36,0 16px 42px -25px #2d115870;
+}
+.sat11-studio .nj-map .s11-path .s11-stop{
+  --nj-in:clamp(15px,1.7vw,27px);
+  border-radius:0;background:none;border:0 none;margin:0;padding:0;min-width:0;text-align:left;
+  display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;gap:0;position:relative;
+  appearance:none;transition:none;color:var(--ink);white-space:normal;
+}
+.sat11-studio .nj-map .s11-stop::after{display:none}
+.sat11-studio .nj-map .s11-stop+.s11-stop::before{
+  content:"";position:absolute;display:block;top:8%;bottom:8%;width:1px;left:0;
+  background:linear-gradient(transparent,#d6bbff55 30%,transparent 55%,transparent 70%,var(--rule) 86%);
+}
+.sat11-studio .nj-map .s11-stop:focus-visible{outline:3px solid var(--s11-focus);outline-offset:4px;border-radius:16px}
+.sat11-studio .nj-map .s11-stop .nj-scene{
+  display:grid;place-items:center;position:relative;height:var(--nj-h);flex:none;overflow:clip;
+  background:radial-gradient(ellipse closest-side at 50% 48%,#8856d85e,transparent);
+  color:var(--ink);
+}
+.sat11-studio .nj-map .nj-scene svg{
+  display:block;height:100%;width:92%;position:absolute;max-width:none;inset:0 4%;transition:transform .52s cubic-bezier(.24,.87,.26,1);
+}
+.sat11-studio .nj-map .s11-stop .s11-num{
+  display:flex;justify-content:space-between;align-items:center;gap:16px;
+  font:640 clamp(13px,1.1vw,17px)/1.2 var(--s11-sans);
+  font-variant-numeric:tabular-nums;letter-spacing:.1em;color:var(--s11-violet);
+  border-top:1px solid var(--rule);margin:clamp(20px,3.2dvh,36px) var(--nj-in) 0;padding:clamp(10px,1.45dvh,19px) 0 9px;
+  transition:border-color .3s;
+}
+.sat11-studio .nj-map .s11-stop .s11-num svg{transition:transform .27s}
+.sat11-studio .nj-map .s11-stop strong{
+  margin-inline:var(--nj-in);font:620 clamp(18px,1.92vw,32px)/1.18 var(--title);
+  letter-spacing:-.024em;transition:color .28s;text-wrap:balance;
+}
+.sat11-studio .nj-map .s11-stop .s11-ask{
+  margin:8px var(--nj-in) 0;
+  font:450 clamp(14px,1.24vw,19px)/1.4 var(--s11-sans);letter-spacing:-.012em;text-wrap:pretty;
+}
+.sat11-studio .nj-map .s11-stop:is(:hover,:focus-visible) .s11-num{border-color:var(--s11-violet)}
+.sat11-studio .nj-map .s11-stop:is(:hover,:focus-visible) strong{color:var(--s11-violet)}
+@media(prefers-reduced-motion:no-preference){
+  .sat11-studio .nj-map.nj-intro .nj-instrument{animation:nj-arrive .72s calc(.095s * var(--nj-index)) cubic-bezier(.16,.76,.22,1) backwards;transform-origin:130px 118px}
+  .sat11-studio .nj-map .s11-stop:is(:hover,:focus-visible) .nj-scene svg{transform:translateY(-3%) scale(1.075)}
+  .sat11-studio .nj-map .s11-stop:is(:hover,:focus-visible) .s11-num svg{transform:translate(3px,-3px)}
+  .sat11-studio .nj-map .s11-stop:is(:hover,:focus-visible) .nj-scale{animation:nj-test 1.5s ease-in-out both;transform-origin:130px 122px}
+  .sat11-studio .nj-map .s11-stop:is(:hover,:focus-visible) .nj-lens{animation:nj-search 1.5s ease-in-out both}
+  .sat11-studio .nj-map .s11-stop:is(:hover,:focus-visible) .nj-cross{animation:nj-trace 1.12s ease-in-out both;stroke-dasharray:210}
+  .sat11-studio .nj-map .s11-stop:is(:hover,:focus-visible) .nj-sand{animation:nj-trickle 1.9s linear both}
+}
+@keyframes nj-arrive{from{opacity:0;transform:translateY(10px) scale(.8)}}
+@keyframes nj-test{25%{transform:rotate(-6deg)}66%{transform:rotate(4deg)}}
+@keyframes nj-search{35%{transform:translate(-7px,5px)}70%{transform:translate(12px,-4px)}}
+@keyframes nj-trace{from{stroke-dashoffset:210}to{stroke-dashoffset:0}}
+@keyframes nj-trickle{to{stroke-dashoffset:-63}}
+@media(max-width:980px){
+ .sat11-studio #np-main [data-s11="2"] .nj-map{width:92%}
+ .sat11-studio .nj-map .s11-path .s11-stop{--nj-in:11px}
+ .sat11-studio .nj-map .s11-stop strong{font-size:clamp(16px,2.06vw,19px)}
+ .sat11-studio .nj-map .s11-stop .s11-ask{font-size:14px}
+ .sat11-studio #np-main .nj-map .folio-copy{max-width:25ch}
+}
+@media(max-width:800px){
+ .sat11-studio #np-main [data-s11="2"] .nj-map{padding-block:20px;gap:20px;max-width:650px}
+ .sat11-studio #np-main .nj-map .folio-text{display:block}
+ .sat11-studio #np-main .nj-map .folio-kicker{margin-bottom:8px!important}
+ .sat11-studio #np-main .nj-map .folio-copy{max-width:none;font-size:15px;margin:8px 0 0}
+ .sat11-studio .nj-map .s11-path{grid-template-columns:repeat(2,minmax(0,1fr));border-radius:18px;--nj-h:clamp(95px,50dvh - 265px,160px)}
+ .sat11-studio .nj-map .s11-path::before{height:100%;border-radius:18px}
+ .sat11-studio .nj-map .s11-path .s11-stop{
+   --nj-in:18px;
+   --s11-violet:#ffe1a5;--sub:#ede3ff;--ink:#fff;--rule:#e5ceff36;
+   padding:6px 0 18px;
+ }
+ .sat11-studio .nj-map .s11-stop+.s11-stop::before{top:0;bottom:0;background:#e1cbff30}
+ .sat11-studio .nj-map .s11-stop:nth-child(odd)::before{display:none}
+ .sat11-studio .nj-map .s11-stop:nth-child(n+3){border-top:1px solid #e1cbff30}
+ .sat11-studio .nj-map .s11-stop .s11-num{margin-top:0;padding:0 0 4px;border:none;font-size:12px}
+ .sat11-studio .nj-map .s11-stop .s11-num svg{width:17px;height:17px}
+ .sat11-studio .nj-map .s11-stop strong{font-size:19px}
+ .sat11-studio .nj-map .s11-stop .s11-ask{margin-top:4px}
+}
+@media(max-width:560px){
+ .sat11-studio #np-main [data-s11="2"] .nj-map{width:91%;padding-block:14px;gap:16px}
+ .sat11-studio #np-main [data-s11="2"] .nj-map .folio-title{font-size:clamp(28px,8.45vw,42px)!important}
+ .sat11-studio #np-main .nj-map .folio-copy{font-size:14px;text-wrap:pretty}
+ .sat11-studio .nj-map .s11-path{grid-template-columns:minmax(0,1fr)}
+ .sat11-studio .nj-map .s11-stop+.s11-stop::before{display:none}
+ .sat11-studio .nj-map .s11-path .s11-stop{
+   --nj-in:0px;--nj-h:clamp(80px,min(12.5dvh,28vw),124px);
+   display:grid;grid-template-columns:34% 1fr;grid-template-rows:auto auto auto;
+   column-gap:8px;padding:clamp(8px,1.25dvh,15px) 13px clamp(8px,1.25dvh,15px) 4px;
+   align-items:center;min-height:0;
+ }
+ .sat11-studio .nj-map .s11-path .s11-stop+.s11-stop{border-top:1px solid #e1cbff30}
+ .sat11-studio .nj-map .s11-stop .nj-scene{grid-row:1/4;grid-column:1}
+ .sat11-studio .nj-map .s11-stop .s11-num{grid-area:1/2;align-self:end;padding:0 0 2px;font-size:11px}
+ .sat11-studio .nj-map .s11-stop strong{grid-area:2/2;font-size:clamp(16px,4.6vw,20px)}
+ .sat11-studio .nj-map .s11-stop .s11-ask{grid-area:3/2;align-self:start;font-size:clamp(13px,3.55vw,16px);line-height:1.3;margin-top:3px}
+}
+
+@media(max-width:560px) and (max-height:715px){
+ .sat11-studio .nj-map .s11-path .s11-stop{--nj-h:80px;padding-block:7px}
+}
+@media(prefers-reduced-motion:reduce){
+ .sat11-studio .nj-map .s11-stop *{transition:none!important}
+}

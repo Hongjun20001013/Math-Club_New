@@ -1,0 +1,58 @@
+/* Purple is the fixed line. The gold line and its two controls move together.
+   Keep this graph on a light plotting surface in both reader themes. */
+.sat11-studio .fg-panel,.sat11-studio .fg-tools{--fg-fixed:#6938c6;--fg-moving:#af762c;}
+html[data-exam-theme=dark] .sat11-studio .fg-tools{--fg-fixed:#b89afb;--fg-moving:#dbb06c;}
+/* Direct plot annotations share the exact same axes as the slider state. */
+.fg-panel {border-radius:24px;overflow:hidden;background:#f8f6fc;color:#211637;display:grid;height:clamp(430px,min(45vw,65dvh),680px);grid-template-rows:1fr auto;border:1px solid var(--rule);}
+.fg-plot{position:relative;min-height:0;overflow:hidden;}
+.fg-panel .fg-graph {position:absolute;inset:0;height:100%;width:100%;max-width:none;display:block;}
+.fg-legend{position:absolute;top:16px;left:18px;z-index:1;display:grid;gap:6px;background:#fffffff5;border:1px solid #2216360c;border-radius:12px;padding:10px 14px;font:500 19px/1.28 Georgia,serif;box-shadow:0 2px 8px #22163608;}
+.fg-legend>span::before {content:'';display:inline-block;width:22px;border-top:3px solid var(--fg-fixed);vertical-align:middle;margin-right:10px;}
+.fg-legend>span:last-child::before{border-color:var(--fg-moving);}
+.fg-coordinate{position:absolute;display:flex;justify-content:center;align-items:center;gap:3px;min-height:36px;color:#fff;background:#2c174f;border-radius:11px;padding:7px 12px;font:400 18px/1 Georgia,serif;box-shadow:0 4px 14px #2a1a4619;pointer-events:none;}
+.fg-coordinate[hidden]{display:none}
+.fg-coordinate>span:first-child,.fg-coordinate>span:last-child{font-size:1.36em}
+.fg-frac {display:inline-grid;grid-template-rows:1fr 1fr;vertical-align:middle;line-height:1.04;text-align:center;font-size:.8em;}
+.fg-frac span:first-child{border-bottom:1px solid currentColor;padding:0 2px 2px;}
+.fg-frac span:last-child{padding-top:2px;}
+.fg-proof{border-top:1px solid #e6def0;display:flex;align-items:center;justify-content:space-between;background:#fff;min-height:77px;padding:16px 6%;gap:12px;}
+.fg-proof strong{font:620 clamp(16px,1.5vw,24px)/1.22 var(--title);letter-spacing:-.02em;color:#211637;}
+.fg-proof>div{font:500 clamp(21px,1.9vw,34px)/1 Georgia,serif;white-space:nowrap;}
+.fg-implies{margin-inline:13px;color:#655878}
+.fg-tools{margin-top:30px;}
+.fg-selector{display:flex;background:var(--soft);padding:5px;border-radius:13px;border:1px solid var(--faint);gap:4px;}
+.fg-tools .fg-selector button{font:600 15px/1.1 var(--s11-sans);flex:1;display:flex;align-items:center;justify-content:center;gap:9px;color:var(--sub);border:0;box-shadow:none;border-radius:9px;min-height:44px;background:none;cursor:pointer;}
+.fg-tools .fg-selector button:hover{color:var(--ink)}
+.fg-tools .fg-selector button[aria-pressed=true]{background:var(--paper);box-shadow:0 1px 4px #2116371b;color:var(--ink)}
+.fg-selector svg{width:20px;height:20px;stroke-linecap:round;stroke-width:2.7;fill:none;}
+.fg-tools .fg-range{display:grid;grid-template-columns:1fr auto;gap:7px;align-items:center;font:600 16px var(--s11-sans);margin:22px 0 0;color:var(--ink);}
+.fg-range .fg-value{font:500 21px Georgia,serif;color:var(--ink)}
+.sat11-studio #np-main .fg-range input {grid-column:1/-1;display:block;width:100%;cursor:pointer;appearance:none;background:transparent;height:24px;margin:0;min-height:0;border:0;padding:0;box-shadow:none;border-radius:4px;}
+.fg-range input::-webkit-slider-runnable-track{background:linear-gradient(to right,var(--fg-moving) var(--fill),var(--rule) var(--fill));height:5px;border-radius:6px;}
+.fg-range input::-moz-range-track{background:linear-gradient(to right,var(--fg-moving) var(--fill),var(--rule) var(--fill));height:5px;border-radius:6px;}
+.fg-range input::-webkit-slider-thumb{appearance:none;width:20px;height:20px;background:white;border:4px solid var(--fg-moving);border-radius:50%;box-shadow:0 2px 5px #39204d20;margin-top:-7px;}
+.fg-range input::-moz-range-thumb{width:14px;height:14px;background:white;border:4px solid var(--fg-moving);border-radius:50%;}
+@media(max-width:930px){.fg-tools .fg-selector button{gap:4px;font-size:14px;padding:3px 5px;}.fg-selector svg{width:16px}.fg-legend{font-size:16px;top:8px;left:9px;gap:3px;padding:6px 9px;}.fg-legend>span::before{width:14px;margin-right:6px;}}
+@media(max-width:800px){.fg-panel{height:clamp(335px,88vw,430px);}.fg-proof{min-height:56px;padding:10px 15px}.fg-coordinate{font-size:14px;padding:5px 8px;}.fg-tools{margin-top:0}.fg-tools .fg-range{margin-top:14px}}
+@media(max-width:380px){.fg-tools .fg-selector button svg{display:none}.fg-proof>div{font-size:18px;}.fg-implies{margin-inline:7px;}}
+/* The handles duplicate the keyboard-accessible controls beside the plot. */
+.fg-plot{user-select:none;-webkit-user-select:none;}
+.fg-plot .fg-legend,.fg-plot [data-locus],.fg-plot [data-intersection],.fg-plot [data-guide]{pointer-events:none}
+.fg-plot [data-line-hit],.fg-plot [data-handle]{touch-action:none;cursor:grab}
+.fg-plot[data-drag] .fg-graph,.fg-plot[data-drag] .fg-graph *{cursor:grabbing}
+.fg-plot .fg-ripple{opacity:0}
+.fg-plot .fg-rim{filter:drop-shadow(0 2px 3px #51290e35)}
+.fg-plot [data-handle]:hover .fg-rim,.fg-plot[data-drag=tilt] .fg-rim{filter:drop-shadow(0 0 6px #ae772f99)}
+.fg-plot[data-drag=shift] [data-moving]{filter:drop-shadow(0 1px 3px #aa682166)}
+.fg-plot[data-kind=overlap] [data-fixed]{filter:drop-shadow(0 0 7px #6938c687)}
+.fg-tools .fg-help{display:inline-flex;align-items:center;gap:6px;margin-left:13px;font:500 13px/1.4 var(--s11-sans);color:var(--sub)}
+.fg-tools .fg-help::before{content:"";width:8px;height:8px;border:2.5px solid var(--fg-moving);border-radius:50%}
+.fg-tools .fg-range:last-child .fg-help::before{width:14px;height:3px;border:none;border-radius:2px;transform:rotate(-35deg);background:var(--fg-moving)}
+.fg-tools[data-drag=tilt] [data-num=m],.fg-tools[data-drag=shift] [data-num=b]{color:var(--fg-moving)}
+@media(max-width:420px){.fg-tools .fg-help{margin-left:9px;font-size:12px;gap:5px}}
+.fg-plot [data-pen]{pointer-events:none;opacity:0}
+/* Only gestures starting on the gold line or its handle own a touch.
+   The rest of the plot still scrolls the lesson normally. */
+.fg-plot .fg-graph{touch-action:none;pointer-events:none}
+.fg-plot [data-line-hit]{pointer-events:stroke}
+.fg-plot [data-handle]{pointer-events:all}

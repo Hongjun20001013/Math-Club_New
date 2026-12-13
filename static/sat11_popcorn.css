@@ -1,0 +1,79 @@
+/* A self-contained dark stage for both lesson themes. */
+.npc-view {
+  display:grid;grid-template-rows:max-content minmax(0,1fr) max-content;
+  box-sizing:border-box;justify-items:center;align-items:center;position:relative;
+  width:100%;height:100%;min-height:290px;container-type:inline-size;
+  isolation:isolate;overflow:hidden;border-radius:inherit;
+  font:500 16px/1.25 "DM Sans","Helvetica Neue",sans-serif;
+  color:#fff8ff;font-variant-numeric:tabular-nums;
+  background:radial-gradient(ellipse 47% 39% at 53% 63%,#9757f963,transparent 100%),
+    radial-gradient(ellipse 78% 108% at 68% 40%,#522898,#2c155a 57%,#160c33 100%);
+}
+.npc-view .npc-heading {text-align:center;line-height:1.15;padding-top:clamp(13px,4cqw,31px);}
+.npc-view .npc-heading div {
+  font:540 clamp(23px,5.6cqw,40px)/1.24 "DM Sans",system-ui,sans-serif;
+  color:#fffaff;letter-spacing:-.035em;animation:npc-show .42s ease-out;
+}
+.npc-view .npc-heading b{font-weight:680;color:#ffda92}
+.npc-view .npc-heading span{color:#e3d8f9;font-size:clamp(13px,2.8cqw,18px);display:block;margin-top:6px;}
+@keyframes npc-show {from{opacity:.24;transform:translateY(6px)} to{opacity:1;transform:none}}
+.npc-view .npc-scene {width:100%;height:100%;position:relative;min-height:0;}
+.npc-view .npc-scene canvas {
+  display:block;position:absolute;inset:0;height:100%;width:100%;max-width:none;max-height:none;
+  object-fit:contain;pointer-events:none;
+}
+.npc-view .npc-console {
+  display:grid;gap:clamp(4px,1cqw,11px);width:min(90%,456px);padding-bottom:clamp(13px,3.4cqw,26px);
+}
+.npc-view .npc-slider {
+  display:flex;gap:6px;align-items:center;white-space:nowrap;font:500 clamp(13px,2.6cqw,16px)/1.3 "DM Sans",sans-serif;
+  color:#f3ebff;letter-spacing:-.012em;
+}
+.npc-view .npc-slider output{min-width:3.3em;font-weight:700;color:#ffdb99}
+.npc-view .npc-slider input[type=range] {
+  --pct:33.33%;width:100%;flex:1;min-width:0;height:34px;cursor:pointer;padding:0;margin:0;
+  box-shadow:none;background:transparent;appearance:none;border:none;
+}
+html[data-exam-theme=dark] #np-main .npc-view .npc-slider input[type=range] {background:transparent!important;}
+.npc-view .npc-slider input::-webkit-slider-runnable-track {
+  background:linear-gradient(to right,#e8b968,#ffde9d var(--pct),#eee0ff40 var(--pct));height:5px;border-radius:9px;
+}
+.npc-view .npc-slider input::-webkit-slider-thumb {
+  appearance:none;margin-top:-6px;height:17px;width:17px;border-radius:50%;
+  background:#ffdc96;border:3px solid #ffefc9;box-shadow:0 0 13px #f1ac51b3,0 3px 6px #180935;
+}
+.npc-view .npc-slider input::-moz-range-track {background:#eee0ff40;height:5px;border-radius:9px;}
+.npc-view .npc-slider input::-moz-range-progress {background:#fdd58a;height:5px;}
+.npc-view .npc-slider input::-moz-range-thumb {width:14px;height:14px;background:#ffdc96;border:3px solid #ffefc9;border-radius:50%}
+.npc-view .npc-bar {display:grid;grid-template-columns:minmax(0,1fr) 43px;align-items:center;gap:10px;}
+.npc-view .npc-controls {
+  display:grid;grid-template-columns:1fr 1fr 1fr;gap:3px;padding:4px;
+  border-radius:13px;background:#10092950;box-shadow:inset 0 0 0 1px #e5cfff40;
+}
+.npc-view .npc-console button[type=button] {
+  min-width:0;display:grid;place-items:center;
+  padding:0;cursor:pointer;white-space:nowrap;margin:0;font:560 clamp(12px,2.8cqw,15px)/1.25 "DM Sans","Helvetica Neue",sans-serif;
+  letter-spacing:-.01em;border:none;border-radius:9px;background:none;box-shadow:none;color:#ede1ff;
+  min-height:36px;transition:background .21s,color .21s;
+}
+.npc-view .npc-controls button[type=button]:hover {background:#ede4ff22}
+.npc-view .npc-controls button[type=button][aria-pressed=true] {color:#321164;background:#faf6ff;box-shadow:0 2px 8px #16032444}
+.npc-view .npc-console button[type=button].npc-replay {
+  width:42px;height:42px;border-radius:50%;color:#ffdd95;background:#2d134844;box-shadow:inset 0 0 0 1px #f4ddff63;
+}
+.npc-view .npc-console button[type=button].npc-replay:hover {background:#b678ff41}
+.npc-view .npc-console .npc-replay svg{width:100%;height:100%;transform:none;}
+.npc-view .npc-replay circle{transform:rotate(-90deg);transform-origin:50% 50%;opacity:0;}
+.npc-view[data-playing] .npc-replay circle{opacity:1;}
+.npc-view .npc-console :is(button,input):focus-visible {outline:3px solid #ffdd95;outline-offset:2px;}
+@container(max-width:380px) {
+  .npc-view .npc-console {width:92%;}
+  .npc-view .npc-bar {gap:6px;grid-template-columns:minmax(0,1fr) 38px;}
+  .npc-view .npc-controls{grid-template-columns:1.1fr 1fr .9fr;}
+  .npc-view .npc-console button[type=button].npc-replay{width:38px;height:38px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .npc-view * {animation:none!important;transition:none!important}
+  .npc-view .npc-console .npc-bar{grid-template-columns:minmax(0,1fr);}
+  .npc-view .npc-console button[type=button].npc-replay{display:none;}
+}

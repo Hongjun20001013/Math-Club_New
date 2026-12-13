@@ -1,0 +1,131 @@
+/* A single ledger for independent practice. Light ink on amethyst is reserved
+   for navigation. A check mark, text and shape carry all state changes. */
+.sat11-studio .npa-dialog .npa-prior:not(:empty){padding:0 0 14px;margin-bottom:14px;border-bottom:1px solid var(--rule);color:var(--sub);font-size:16px;line-height:1.65}
+.sat11-studio .npa-form[aria-busy=true]{pointer-events:none;cursor:wait}
+.sat11-studio .npa-form .npa-option[aria-pressed=true]:disabled{opacity:1}
+.sat11-studio .npa-form .npa-option span{min-width:0;overflow-wrap:anywhere}
+.sat11-studio .npa-form :is(.npa-stem,.npa-prior,.npa-message>div){overflow-x:auto;overflow-y:hidden;line-height:1.64}
+.sat11-studio .npa-form .npa-fields:empty{margin:0;}
+.sat11-studio #np-main button.npa-log{display:inline-flex;background:none;color:#f0ddff;border:0;font:600 14px/1.4 var(--s11-sans);letter-spacing:0;min-height:30px;padding:8px 0;box-shadow:none;cursor:pointer}
+.sat11-studio #np-main button.npa-log:hover{text-decoration:underline}
+.sat11-studio .npa-info .npa-ledger:not([hidden]){gap:clamp(10px,1.24vw,19px);flex-wrap:wrap}
+.sat11-studio .npa-sky .npa-pin[data-stars="4"] .npa-diamond{color:#301346;background:radial-gradient(ellipse at 31% 14%,#fff,#c2ffe6 57%,#73ddbb);box-shadow:0 0 24px #a2ffd677}
+.sat11-studio .npa-sky .npa-pin[data-stars="4"] .npa-diamond:after{content:'✓';position:absolute;right:-7px;top:-5px;font-size:13px;background:#fff;border-radius:50%;width:16px;}
+.sat11-studio .npl-board{color-scheme:light;--purple:#6030bc;--muted:#655a79;--line:#e8e3ef;--ink:#241436;--edge:clamp(16px,3.3vw,44px);margin:auto;padding:0;width:min(1150px,94vw);max-width:100vw;height:min(880px,91dvh);max-height:96dvh;background:#fdfcff;color:var(--ink);border:none;border-radius:26px;overflow:hidden;font:500 15px/1.42 var(--s11-sans);box-shadow:0 48px 140px #10052d70,0 0 0 1px #e4d5ff47}
+.sat11-studio .npl-board[open]{display:grid;grid-template-rows:auto minmax(0,1fr) auto}
+.sat11-studio .npl-board::backdrop{background:#120527a6;backdrop-filter:blur(12px)}
+.sat11-studio .npl-board *{box-sizing:border-box}
+.sat11-studio .npl-board :is(h2,h3,p,b,strong,button){margin:0;letter-spacing:normal;text-transform:none}
+.sat11-studio .npl-board button{appearance:none;cursor:pointer;border:0;padding:0;min-height:36px;box-shadow:none;background:none;font:620 14px/1.34 var(--s11-sans);color:var(--purple);text-align:center}
+.sat11-studio .npl-board button:disabled{opacity:.44;cursor:default}
+.sat11-studio .npl-board button:focus-visible{outline:3px solid #a97fe1;outline-offset:3px}
+.npl-board .npl-head{display:flex;align-items:center;gap:20px;padding:24px var(--edge);background:radial-gradient(ellipse 35% 230% at 69% 152%,#8d4bdf66,transparent 82%),linear-gradient(122deg,#19092c,#34125c 78%,#200e44);color:white;position:relative;isolation:isolate;overflow:hidden}
+.npl-head::before{content:"";position:absolute;top:-110%;right:-6%;width:54%;height:410%;transform:rotate(29deg);background:repeating-radial-gradient(ellipse at 70% 48%,transparent 0 5.1%,#e3bdff4a 5.25% 5.4%,transparent 5.6% 6%);z-index:-1}
+.npl-board .npl-intro{flex:1}
+.npl-board .npl-kicker{color:#ffe0a2;font-size:11px;font-weight:650;letter-spacing:.17em;white-space:pre}
+.sat11-studio .npl-board h2{color:white;background:none;font:580 clamp(26px,3vw,42px)/1.18 var(--title);letter-spacing:-.035em;margin-top:6px;-webkit-text-fill-color:currentColor}
+.sat11-studio .npl-board button.npl-close{border:1px solid #ffffff54;color:white;min-width:38px;width:38px;height:38px;font:400 26px/1 var(--s11-sans);border-radius:50%;background:#27104899}
+.npl-board .npl-students{background:#f7f3ff;color:#321454;font:610 15px/1.5 var(--s11-sans);border:0;padding:8px 14px;border-radius:10px;max-width:33%}
+.npl-board .npl-students[hidden]{display:none}
+.npl-board .npl-scroll{padding:25px var(--edge);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.npl-board .npl-summary{display:grid;grid-template-columns:repeat(5,1fr);gap:32px;padding-bottom:24px}
+.npl-board .npl-stat{color:var(--muted);font-size:14px}
+.npl-board .npl-stat b{display:block;color:var(--ink);font:620 clamp(22px,2vw,30px)/1.45 var(--title);font-variant-numeric:tabular-nums;letter-spacing:-.04em}
+.npl-board .npl-bar{height:4px;margin-top:6px;border-radius:2px;background:#ebe5f3}
+.npl-board .npl-bar::after{content:'';display:block;border-radius:2px;height:100%;width:var(--earned);background:linear-gradient(100deg,#5f2bb6,#9b65f1)}
+.npl-board .npl-task{border-radius:16px;background:linear-gradient(104deg,#f0e9ff,#f8f3ff);display:flex;align-items:center;gap:15px;justify-content:space-between;padding:19px 24px}
+.npl-board .npl-task small{font:690 11px/1.4 var(--s11-sans);letter-spacing:.13em;text-transform:uppercase;color:var(--purple)}
+.npl-board .npl-task strong{display:block;font:620 21px/1.45 var(--title);letter-spacing:-.02em}
+.npl-board .npl-task span{color:var(--muted)}
+.sat11-studio .npl-board button.npl-go{background:#5526ac;color:white;border-radius:11px;min-height:44px;padding:10px 17px;flex:none}
+.sat11-studio .npl-board button:hover:enabled{filter:brightness(1.1);text-decoration:underline;text-underline-offset:3px}
+.sat11-studio .npl-board h3{font:630 21px/1.3 var(--title);letter-spacing:-.02em;margin:24px 0 12px;color:var(--ink);background:none}
+.npl-board .npl-row,.npl-board .npl-entry{border-bottom:1px solid var(--line);display:grid;grid-template-columns:1.2fr .79fr 1.65fr .8fr .58fr .64fr;align-items:center;font-size:14px;gap:12px;min-height:54px;padding-block:8px}
+.npl-board .npl-labels{font-size:12px;min-height:28px;letter-spacing:.02em;color:var(--muted)}
+.npl-row .npl-name{font-weight:630;display:flex;align-items:baseline;gap:9px}
+.npl-row .npl-name span{font-size:12px;color:var(--purple)}
+.npl-row .npl-progress{display:flex;gap:5px}
+.npl-progress i{width:20px;height:20px;border-radius:50%;background:#eee9f8;color:#68547c;display:grid;place-items:center;font:620 11px/1 var(--s11-sans)}
+.npl-progress i.npl-done{background:#683bc1;color:#fff}
+.npl-row .npl-state{color:var(--muted);font-size:13px}
+.npl-row .npl-state small{display:block;font-size:12px;line-height:1.36;margin-top:3px}
+.npl-row .npl-flag{color:#8a4b0b}
+.npl-row :is(.npl-qty,.npl-time){font-variant-numeric:tabular-nums}
+.npl-row>:last-child{text-align:right!important}
+.npl-board .npl-entry{grid-template-columns:1.2fr 1fr 1.12fr 1.05fr;min-height:38px}
+.npl-board .npl-caption,.npl-board .npl-empty,.npl-log p{color:var(--muted);font-size:13px;padding-top:11px;}
+.npl-board .npl-foot{color:var(--muted);border-top:1px solid var(--line);padding:13px var(--edge);background:#f7f4fc;font-size:13px}
+@media(max-width:940px){
+.npl-board .npl-summary{gap:17px}
+.npl-board .npl-row:not(.npl-labels){grid-template-columns:minmax(150px,1.3fr) 1fr .7fr;gap:5px 16px;padding:14px 0}
+.npl-board .npl-labels{display:none}
+.npl-board .npl-qty::before{content:'Errors / hints  ';color:var(--muted)}
+.npl-board .npl-time::before{content:'Time  ';color:var(--muted)}
+.npl-board .npl-state{grid-column:1;grid-row:2}
+.npl-board .npl-link{grid-column:3;grid-row:1}
+}
+@media(max-width:650px){
+.sat11-studio .npl-board{height:96dvh;width:97vw;border-radius:18px}
+.npl-board .npl-head{flex-wrap:wrap;gap:12px;padding:17px var(--edge)}
+.npl-board .npl-students{order:4;max-width:95%;padding:4px 10px}
+.npl-board .npl-kicker{font-size:9px;letter-spacing:.1em}
+.npl-board .npl-stat{font-size:11px;line-height:1.18}
+.npl-board .npl-stat span{display:flex;align-items:flex-end;min-height:27px}
+.npl-board .npl-stat b{font-size:17px}
+.npl-board .npl-summary{gap:7px;padding-bottom:15px}
+.npl-board .npl-scroll{padding-block:12px}
+.npl-board .npl-task{align-items:stretch;flex-direction:column;gap:10px;padding:14px;font-size:14px}
+.npl-board .npl-task strong{font-size:18px}
+.npl-board .npl-row:not(.npl-labels){grid-template-columns:1fr auto;gap:6px}
+.npl-board .npl-row .npl-state{grid-column:1 / -1;grid-row:3}
+.npl-board .npl-time{text-align:right}
+.npl-board .npl-link{grid-column:2;grid-row:4}
+.npl-board .npl-entry{grid-template-columns:1fr 1fr;font-size:13px;gap:4px}
+.npl-board .npl-foot{font-size:12px;padding-block:9px}
+.sat11-studio .npa-info .npa-ledger:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sat11-studio .npa-info .npa-ledger span{font-size:14px}
+}
+@media(prefers-reduced-motion:no-preference){
+.npl-board[open] .npl-intro,.npl-board[open] .npl-task{animation:npl-reveal .38s ease-out both}
+@keyframes npl-reveal{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+}
+/* No decoration escapes the header. The coach opens only inside guided forms. */
+.npl-board .npl-head::before{transform:none;inset:0;width:auto;height:auto;pointer-events:none;background:repeating-radial-gradient(ellipse 54% 320% at 87% 110%,transparent 0 7%,#e3bdff46 7.12% 7.25%,transparent 7.45% 8%);mask-image:linear-gradient(100deg,transparent 32%,black 77%)}
+.npl-board .npl-say summary,.sat11-studio .npc-mini-coach summary{color:var(--purple,#6133bf);font-weight:620;cursor:pointer}
+.npl-board .npl-say{padding-top:4px}
+.sat11-studio .npa-say,.sat11-studio .npc-mini-coach{color:var(--ink);margin-top:14px;line-height:1.5;font-size:15px}
+.sat11-studio .npa-say{padding-left:15px;border-left:3px solid #a978eb}
+.sat11-studio .npa-say strong{color:var(--s11-violet)}
+.sat11-studio .npc-mini-coach summary{color:var(--s11-violet);padding:6px 0}
+.sat11-studio .npc-mini-body{margin:5px 0 15px;border:1px solid var(--rule);border-radius:15px;padding:15px 16px 18px}
+.sat11-studio .npc-mini-coach :is(.npc-mini-entry,.npc-mini-options,.npc-mini-top){display:flex;align-items:center;gap:10px}
+.sat11-studio .npc-mini-coach .npc-mini-top{justify-content:space-between;margin-bottom:8px;color:var(--sub);font-size:13px}
+.sat11-studio .npc-mini-coach :is(button,input){min-width:0;box-shadow:none;letter-spacing:normal;font:550 15px/1.4 var(--s11-sans);border-radius:10px;background:none;border:0;color:var(--s11-violet);cursor:pointer;padding:6px 8px;margin:0}
+.sat11-studio .npc-mini-coach .npc-mini-lang{white-space:nowrap;flex:none}
+.sat11-studio .npc-mini-coach .npc-mini-field{flex:1;color:var(--ink);border:1px solid var(--rule);padding:10px;cursor:text;font-size:16px}
+.sat11-studio .npc-mini-coach .npc-mini-ask{flex:none;background:var(--s11-action);color:var(--s11-on-action);padding:11px 15px}
+.sat11-studio .npc-mini-coach .npc-mini-result:not(:empty){display:grid;gap:10px;margin-top:15px}
+.sat11-studio .npc-mini-coach .npc-mini-result b{font-size:13px;color:var(--s11-violet)}
+.sat11-studio .npc-mini-coach .npc-mini-options{align-items:stretch}
+.sat11-studio .npc-mini-coach .npc-mini-options button{flex:1;background:var(--soft);min-height:44px;overflow-wrap:anywhere}
+.sat11-studio .npc-mini-coach .npc-mini-options button:enabled:hover{background:var(--mist)}
+.sat11-studio .npc-mini-coach .npc-mini-options [data-pick=yes]:disabled{color:#115941;background:#d2f8ec;opacity:1}
+.sat11-studio .npc-mini-coach .npc-mini-options [data-pick=no]:disabled{text-decoration:line-through;background:#fff0ed;color:#9c3515;opacity:1}
+.sat11-studio .npc-mini-back{justify-self:start;padding-left:0!important}
+@media(max-width:410px){.sat11-studio .npc-mini-body{padding:10px}.npl-board .npl-stat{font-size:10.5px}.npl-board .npl-summary{grid-template-columns:.85fr 1.3fr .8fr 1fr .9fr;gap:6px}}
+.sat11-studio .npa-total{text-wrap:balance}
+@media(max-width:810px){
+.sat11-studio .npa-rules summary{padding-block:10px;min-height:44px}
+.sat11-studio .npl-board .npl-students,.sat11-studio .npl-board button.npl-link,.sat11-studio .npl-board button.npl-close{min-height:44px;min-width:44px}
+.sat11-studio .npl-board .npl-stat{font-size:11px;overflow-wrap:normal}
+}
+.sat11-studio .npc-mini-idea{color:var(--sub)}
+.sat11-studio .npa-dialog .npa-modal-head{position:sticky;top:0;z-index:4}
+.sat11-studio .npa-dialog{scroll-padding-block:135px 24px}
+@media(max-width:600px){.sat11-studio .npa-dialog{scroll-padding-block:110px 18px}}
+@media(max-height:530px){.sat11-studio .npa-dialog .npa-modal-head{position:relative}.sat11-studio .npa-dialog{scroll-padding-block:12px}}
+.npl-board .npl-group-row{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding-block:8px;border-bottom:1px solid var(--line)}
+.npl-board .npl-group-row strong{min-width:180px}
+.sat11-studio .npl-board button.npl-person{border-radius:8px;background:#efe9ff;padding:6px 12px;overflow-wrap:anywhere}
+.npl-board .npl-course{color:#635475}
+.npl-board .npl-qty small{display:block;color:var(--muted);font-size:12px;white-space:nowrap}

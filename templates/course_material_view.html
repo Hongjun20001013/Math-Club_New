@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block body_class %}{% if cm_track_class == 'ap-calc' %} is-ap-calc-lesson{% endif %}{% endblock %}
+{% block body_class %}{% if material.sat11_studio %} sat11-studio{% endif %}{% if cm_track_class == 'ap-calc' %} is-ap-calc-lesson{% endif %}{% endblock %}
 {% block title %}{{ material.section }} · {{ material.title }} · {{ site_brand_name }}{% endblock %}
 
 {% block extra_css %}
@@ -13,6 +13,12 @@
 {% endblock %}
 
 {% block late_css %}
+{% if material.sat11_studio %}
+<link rel="stylesheet" href="{{ url_for('static', filename='sat11.css') }}?v=21.2">
+{% for file in ['sat11_objects','sat11_price','sat11_distance','sat11_graph','sat11_motion','sat11_match','sat11_popcorn','sat11_atlas','sat11_finale','sat11_journey','sat11_triptych','sat11_lab','sat11_machine','sat11_spreads','sat11_cinema','sat11_coach','sat11_repair','sat11_evidence','sat11_gallery','sat11_chapters','sat11_challenge','np_path','sat11_mentor'] %}
+<link rel="stylesheet" href="{{ url_for('static', filename=file + '.css') }}?v=21.2">
+{% endfor %}
+{% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='course_materials_dark.css') }}?v={{ style_css_revision }}" type="text/css">
 {% endblock %}
 
@@ -22,6 +28,17 @@
 <div class="np-page-shell np-page-shell--cm">
 <div class="np-sat-atelier np-cm-viewer np-cm-viewer--u{{ material.unit }}{% if cm_track_class %} np-cm-viewer--{{ cm_track_class }}{% endif %} is-study-on" data-cm-viewer data-lesson-slug="{{ material.slug }}" data-slide-count="{{ material.slide_count }}"{% if pace_training %} data-cm-pace="1" data-cm-pace-seconds="{{ pace_seconds|int }}" data-cm-sat-score-api="{{ url_for('practice_phase3_sat_score_api') }}" data-cm-my-sat-score-api="{{ url_for('practice_course_material_classroom_my_sat_score_api', slug=material.slug) }}"{% endif %}{% if user_logged_in %} data-cm-sync="1" data-cm-progress-api="{{ cm_progress_api }}" data-cm-classroom-active-api="{{ cm_classroom_active_api }}" data-cm-classroom-response-api="{{ cm_classroom_response_api }}" data-cm-classroom-ink-api="{{ cm_classroom_ink_api }}"{% endif %}{% if cm_classroom_summary_api %} data-cm-classroom-summary-api="{{ cm_classroom_summary_api }}" data-cm-classroom-start-api="{{ cm_classroom_start_api }}"{% endif %}{% if cm_classroom_slide_api %} data-cm-classroom-slide-api="{{ cm_classroom_slide_api }}"{% endif %}>
 
+  {% if material.sat11_studio %}
+    {% if request.args.get('slide', '1') == '1' %}
+    <div class="np-opening-mark" aria-hidden="true">
+      <svg viewBox="0 0 34 34" width="48" height="48" fill="currentColor">
+        <path d="M1 8 8.8 4v22L1 30zM13 4l8 4v22l-8-4zM25 8l8-4v22l-8 4z"/>
+      </svg>
+      Novel Prep
+    </div>
+    {% endif %}
+    {% include "partials/sat11_header.html" %}
+  {% endif %}
   <header class="np-cm-hero glass-panel np-glass mp-animate-in{% if cm_track_class == 'ap-calc' %} ap-lesson-chrome{% endif %}"{% if cm_track_class == 'ap-calc' %} data-ap-lesson-chrome{% endif %}>
     <div class="np-cm-hero-top ap-lesson-chrome__row2">
       {% if cm_track_class == 'ap-calc' %}
@@ -67,10 +84,12 @@
           </svg>
           <span class="np-cm-btn-label">Desmos</span>
         </button>
+        {% if not material.sat11_studio %}
         <button type="button" class="np-cm-btn np-cm-btn--focus" data-cm-focus-toggle aria-pressed="false" title="Open projector mode: fullscreen slides for teaching (F). Press Esc to exit.">
           <span class="np-cm-focus-icon" aria-hidden="true">⛶</span>
           <span class="np-cm-btn-label">Projector</span>
         </button>
+        {% endif %}
         <button type="button" class="np-cm-btn np-cm-btn--study is-active" data-cm-study-toggle aria-pressed="true" title="Guided study: try problems before revealing solutions">
           <span class="np-cm-study-icon" aria-hidden="true">✦</span>
           <span class="np-cm-btn-label">Study mode</span>
@@ -346,6 +365,9 @@
         </div>
       </div>
 
+      {% if material.sat11_studio %}
+      {% include "partials/sat11_rail.html" %}
+      {% else %}
       <footer class="np-cm-deck-rail" aria-label="Slide navigation">
         <div class="np-cm-rail-shell">
           <button type="button" class="np-cm-rail-btn" data-cm-prev aria-label="Previous slide">
@@ -362,6 +384,7 @@
           </button>
         </div>
       </footer>
+      {% endif %}
     </section>
   </div>
 </div>
@@ -401,7 +424,7 @@
 {% if material.knowledge_map %}
 <script id="cm-knowledge-json" type="application/json">{{ material.knowledge_map|tojson }}</script>
 {% endif %}
-<script id="cm-lesson-meta-json" type="application/json">{{ {
+<script {% if material.sat11_studio %}data-evidence="{{ url_for('sat11_evidence_api') }}" {% if sat11_team %}data-team="{{ url_for('sat11_observation_api') }}" {% endif %}data-learning-key="{{ session.get('user_id', '') }}"{% endif %} id="cm-lesson-meta-json" type="application/json">{{ {
   'slug': material.slug,
   'section': material.section,
   'title': material.title,
@@ -419,5 +442,12 @@
 <script defer src="{{ url_for('static', filename='ap_calc/ap_calc_lesson.js') }}?v={{ style_css_revision }}"></script>
 <script defer src="{{ url_for('static', filename='ap_calc/ap_calc_lesson_ui.js') }}?v={{ style_css_revision }}"></script>
 {% endif %}
-<script defer src="{{ url_for('static', filename='course_materials.js') }}?v={{ style_css_revision }}"></script>
+{% if material.sat11_studio %}
+{% for file in ['sat11_objects','sat11_price','sat11_distance','sat11_graph','sat11_kinetic','sat11_motion','sat11_match','sat11_popcorn','sat11_repair','sat11_evidence','sat11_jewel','sat11_atlas','sat11_finale','sat11_journey','sat11_triptych','sat11_lab','sat11_machine','sat11_spreads','sat11_cinema','sat11_edition','sat11_gallery','sat11_chapters','sat11_challenge','np_path','sat11_mentor'] %}
+<script defer src="{{ url_for('static', filename=file + '.js') }}?v=21.2"></script>
+{% endfor %}
+<script defer src="{{ url_for('static', filename='sat11_practice.js') }}?v=21.2"></script>
+<script defer src="{{ url_for('static', filename='sat11.js') }}?v=21.2"></script>
+{% endif %}
+<script defer src="{{ url_for('static', filename='course_materials.js') }}?v={{ style_css_revision }}{% if material.sat11_studio %}-sat20.1{% endif %}"></script>
 {% endblock %}

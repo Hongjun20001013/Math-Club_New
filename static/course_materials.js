@@ -638,12 +638,13 @@
     var selected = String(row.selected || "");
     var correct = String(row.correct || mcq.getAttribute("data-cm-correct") || "");
     var isCorrect = !!row.is_correct;
+    var guidedRetry = !isCorrect && !classroomSession && !!window.Sat11Studio;
     choices.forEach(function (c) {
       var letter = c.getAttribute("data-choice");
       c.classList.remove("is-selected", "is-correct", "is-incorrect");
       c.classList.add("is-locked");
       if (letter === selected) c.classList.add("is-selected");
-      if (correct && letter === correct) c.classList.add("is-correct");
+      if (!guidedRetry && correct && letter === correct) c.classList.add("is-correct");
       else if (letter === selected && !isCorrect) c.classList.add("is-incorrect");
     });
     if (checkBtn) {
@@ -651,11 +652,12 @@
       checkBtn.textContent = "Answer locked";
     }
     mcq.classList.add("is-checked", "is-answer-locked");
+    if (window.Sat11Studio) window.Sat11Studio.onAnswer(mcq, row);
     if (isCorrect) mcq.classList.add("is-correct-answer");
     else if (correct) mcq.classList.add("is-wrong-answer");
     var prompt = mcq.querySelector(".cm-mcq-prompt");
     if (prompt) {
-      prompt.textContent = isCorrect
+      prompt.textContent = guidedRetry ? "First try saved. Work through the difficult step, then try again." : isCorrect
         ? "Locked — correct. You can review, but this answer cannot be changed."
         : (correct
           ? "Locked — incorrect (correct: " + correct + "). This answer cannot be changed."
@@ -678,12 +680,15 @@
       checkBtn.textContent = "Answer locked";
     }
     widget.classList.add("is-checked", "is-answer-locked");
+    if (window.Sat11Studio) window.Sat11Studio.onAnswer(widget, row);
     if (row.is_correct) {
       widget.classList.add("is-correct-answer");
       if (feedback) feedback.textContent = "Locked — correct. This answer cannot be changed.";
     } else {
       widget.classList.add("is-wrong-answer");
-      if (feedback) feedback.textContent = "Locked — incorrect. This answer cannot be changed.";
+      if (feedback) feedback.textContent = window.Sat11Studio && !classroomSession
+        ? "First try saved. Fix the step below without changing your first score."
+        : "Locked — incorrect. This answer cannot be changed.";
     }
   }
 
@@ -1372,6 +1377,7 @@
       }
     }
     root.classList.toggle("is-classroom-live", !!classroomSession);
+    if (window.Sat11Studio && currentId !== previousId) window.Sat11Studio.sync(!!classroomSession);
     root.classList.toggle("is-classroom-controller", !!(classroomSession && classroomSlideApi));
     updateClassroomPaceBadge();
     updateClassroomLiveBanner();
@@ -3677,7 +3683,7 @@
     knowledgeListEl.querySelectorAll("[data-cm-goto-section]").forEach(function (btn) {
       btn.onclick = function () {
         goToSlideNumber(parseInt(btn.getAttribute("data-cm-goto-section"), 10));
-        if (window.matchMedia && window.matchMedia("(max-width: 1100px)").matches) {
+        if (window.Sat11Studio || (window.matchMedia && window.matchMedia("(max-width: 1100px)").matches)) {
           setOutlineOpen(false);
         }
       };
@@ -4142,6 +4148,7 @@
     if (!val) return false;
     var normalized = (acceptList || []).map(normalizeGridInValue);
     if (normalized.indexOf(val) !== -1) return true;
+    if (window.Sat11Studio) return window.Sat11Studio.matches(val, normalized);
     if (/^-?\d+\.?\d*$/.test(val)) {
       var num = parseFloat(val);
       for (var i = 0; i < normalized.length; i++) {
@@ -4327,6 +4334,9 @@
     if (root.classList.contains("np-cm-viewer--ap-calc") && window.ApCalcLessonUI) {
       window.ApCalcLessonUI.markLessonStarted();
     }
+    if (window.Sat11Studio) {
+      window.Sat11Studio.mount(slide, bodyEl, progress.answers || {}, guardedGoToSlideNumber);
+    }
     document.dispatchEvent(new CustomEvent("np-cm-slide-rendered", { detail: { index: slide.index } }));
     if (typeof window.initApCalcLesson === "function") {
       window.initApCalcLesson(bodyEl);
@@ -4350,6 +4360,11 @@
   }
 
   function render() {
+    if (window.NPTurn && slides[idx]) return window.NPTurn.route(slides[idx].index, renderContent);
+    return renderContent();
+  }
+
+  function renderContent() {
     var slide = slides[idx];
     if (!slide) return;
     var kind = slide.kind || "lesson";
@@ -4445,7 +4460,7 @@
 
     if (window.MathJax) {
       if (window.MathJax.typesetClear) window.MathJax.typesetClear([bodyEl, titleEl]);
-      if (window.MathJax.typesetPromise) window.MathJax.typesetPromise([bodyEl, titleEl]).catch(function () {});
+      if (window.MathJax.typesetPromise) return window.MathJax.typesetPromise([bodyEl, titleEl]).catch(function () {});
     }
   }
 
@@ -4466,6 +4481,10 @@
   }
 
   function go(delta) {
+    if (window.Sat11Edition && (idx + delta < 0 || idx + delta >= slides.length)) {
+      if (delta > 0) root.querySelector("[data-cm-next]").click();
+      return;
+    }
     if (resumeOffered || (resumeEl && !resumeEl.hidden)) {
       consumeResumeBanner();
     }
@@ -4589,7 +4608,7 @@
       var target = parseInt(btn.getAttribute("data-cm-index"), 10);
       if (target > 0) {
         guardedGoToSlideNumber(target);
-        if (window.matchMedia && window.matchMedia("(max-width: 1100px)").matches) {
+        if (window.Sat11Studio || (window.matchMedia && window.matchMedia("(max-width: 1100px)").matches)) {
           setOutlineOpen(false);
         }
       }
@@ -4600,6 +4619,7 @@
     var tag = (e.target && e.target.tagName) || "";
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "MATH-FIELD") return;
     if (e.target && e.target.isContentEditable) return;
+    if (e.target && e.target.closest && e.target.closest("#s11-dialog")) return;
     if (e.target && e.target.closest && e.target.closest("#np-board-panel, math-field, [contenteditable='true']")) return;
     if (document.documentElement.classList.contains("np-board-is-open")) {
       // Board owns keyboard while open (typing formulas / pen undo).
@@ -4747,7 +4767,7 @@
     });
   }
   if (window.matchMedia && window.matchMedia("(min-width: 1101px)").matches) {
-    if (!loadFocusMode() && !root.classList.contains("np-cm-viewer--ap-calc")) {
+    if (!window.Sat11Studio && !loadFocusMode() && !root.classList.contains("np-cm-viewer--ap-calc")) {
       setOutlineOpen(true);
     }
   }

@@ -1,0 +1,134 @@
+/* The tutor exposes one growing thread and keeps the reply box in reach. */
+.sat11-studio #np-main #s11-dialog {
+  --c-accent:#6537c2; --c-title:#211834; --c-stone:#5c526e; --c-paper:#fff;
+  --c-mist:#f5f1fd; --c-edge:#e8e1f4; --c-win:#006958; --c-bad:#983e22;
+  width:620px; max-width:calc(100vw - 28px); height:auto; max-height:min(840px,92dvh);
+  color:var(--c-title); background:var(--c-paper); border:0; border-radius:24px;
+  padding:0; box-shadow:0 26px 102px #1d0b4452,0 8px 30px #1d0b4424;
+  overflow:hidden; color-scheme:light;
+}
+.sat11-studio #np-main #s11-dialog[open]{display:flex;flex-direction:column}
+.sat11-studio #np-main #s11-dialog::backdrop{background:#16072f78;backdrop-filter:blur(9px)}
+#s11-dialog * {box-sizing:border-box}
+#s11-dialog button, #s11-dialog summary {cursor:pointer; font:600 14px/1.3 var(--s11-sans); color:var(--c-accent)}
+#s11-dialog button {appearance:none; margin:0; background:transparent; border:0; padding:0; text-transform:none; letter-spacing:normal}
+#s11-dialog :is(button,textarea,summary):focus-visible{outline:3px solid #9674ec;outline-offset:2px}
+#s11-dialog button:disabled {cursor:default}
+#s11-dialog button:enabled:hover {filter:brightness(1.14)}
+#s11-dialog .npc-head{position:relative; isolation:isolate; padding:18px 28px 22px; flex:none; color:#fff; overflow:hidden;
+  background:radial-gradient(ellipse 65% 220% at 88% 115%,#7e41d8,#40187788 56%,transparent 86%),linear-gradient(122deg,#1b0a3b,#321659)}
+#s11-dialog .npc-head::after, #s11-dialog .npc-head::before{
+  content:""; position:absolute; z-index:-1; right:-10%; width:52%; height:124%;
+  border-radius:50%; border:1px solid #f5e4ff5e; box-shadow:0 0 42px #be77ff36,inset 0 0 21px #eaa6ff42; transform:rotate(-27deg); top:3%;
+}
+#s11-dialog .npc-head::after{right:-6%; top:23%; width:58%; border-top-color:#ffd990a6; transform:rotate(-14deg)}
+#s11-dialog .npc-bar,#s11-dialog .npc-brand,#s11-dialog .npc-moves,#s11-dialog .npc-ref,#s11-dialog .npc-entry,#s11-dialog .npc-picks{display:flex; align-items:center;gap:10px}
+#s11-dialog .npc-brand {margin-right:auto;color:#f3d9a6;font:700 12px var(--s11-sans);letter-spacing:.14em;text-transform:uppercase}
+#s11-dialog .npc-brand svg{width:20px;height:20px}
+#s11-dialog .npc-bar button{border:1px solid #dec8f345;color:white;background:#21094155;border-radius:12px;min-height:36px;padding:5px 12px}
+#s11-dialog .npc-bar .npc-close{font:400 26px/1 var(--s11-sans);padding:2px 9px}
+#s11-dialog .npc-head h2{font:620 clamp(27px,3vw,36px)/1.12 var(--title);margin:10px 0 0;letter-spacing:-.035em;color:white}
+#s11-dialog .npc-panel{position:relative; min-height:0; flex:1 1 auto; padding:23px 28px; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin; scrollbar-color:#d7c9ee transparent}
+#s11-dialog .npc-starter, #s11-dialog .npc-response{overflow-wrap:anywhere; font:480 17px/1.55 var(--s11-sans);color:var(--c-title)}
+#s11-dialog .npc-opening {font-size:18px;line-height:1.47}
+#s11-dialog .npc-ref:empty, #s11-dialog .npc-why:empty, #s11-dialog .npc-pending:empty{display:none}
+#s11-dialog .npc-ref {padding-bottom:17px; margin-bottom:15px; border-bottom:1px solid var(--c-edge); flex-wrap:wrap; gap:6px 12px}
+#s11-dialog .npc-ref strong {font-size:21px; font-weight:500; margin-right:auto; overflow:auto;max-width:100%}
+#s11-dialog .npc-kicker{font:700 11px/1.4 var(--s11-sans); color:var(--c-accent); letter-spacing:.12em;text-transform:uppercase}
+#s11-dialog .npc-ref .npc-miss{color:var(--c-bad)}
+.sat11-studio #np-main #s11-dialog .npc-chat {padding:0; margin:0; background:none; border-radius:0}
+#s11-dialog .npc-user{background:var(--c-mist); color:var(--c-title); width:fit-content; max-width:90%;margin:20px 0 22px auto; border-radius:16px 16px 3px 16px;padding:12px 17px; font:500 16px/1.5 var(--s11-sans);overflow-wrap:anywhere; white-space:pre-line}
+#s11-dialog .npc-response{margin-top:20px}
+#s11-dialog .npc-text{margin:5px 0; overflow:auto;}
+#s11-dialog .npc-probe {margin:15px 0 0; background:linear-gradient(125deg,#f6f3ff,#fcf9ff); padding:16px; border-radius:16px; border:1px solid #e9defa}
+#s11-dialog .npc-mini{font-size:16px;font-weight:610}
+#s11-dialog .npc-picks{margin-top:11px;align-items:stretch}
+#s11-dialog .npc-picks button {flex:1; padding:10px; background:#fff; color:#48257d; border:1px solid #deceef; border-radius:11px; font-size:16px; min-height:45px;overflow-wrap:anywhere}
+#s11-dialog .npc-picks button:enabled:hover{border-color:var(--c-accent)}
+#s11-dialog .npc-picks button[data-result=correct]{color:var(--c-win);border-color:#88cebe;background:#e5f9f3;opacity:1}
+#s11-dialog .npc-picks button[data-result=wrong]{color:var(--c-bad);border-color:#d69f88;background:#fff1e7;opacity:1}
+#s11-dialog .npc-picks button[data-result=correct]::before{content:"✓  "}
+#s11-dialog .npc-picks button[data-result=wrong]::before{content:"×  "}
+#s11-dialog .npc-why{margin:12px 0 0;font:500 15px/1.5 var(--s11-sans);color:var(--c-bad)}
+#s11-dialog .npc-why[data-pass=yes]{color:var(--c-win)}
+#s11-dialog :is(.npc-extra,.npc-practice){padding:0; margin:12px 0 0}
+#s11-dialog .npc-practice .s11-retry{padding-top:16px}
+#s11-dialog .npc-pending {padding:14px 0 0; color:var(--c-accent); font-size:15px;}
+#s11-dialog .npc-compose{border-top:1px solid var(--c-edge);background:var(--c-paper);flex:none;padding:10px 28px 17px;margin:0;}
+#s11-dialog .npc-moves {gap:4px 16px; flex-wrap:wrap; margin-bottom:9px}
+#s11-dialog .npc-moves button{padding:6px 0;min-height:35px}
+#s11-dialog .npc-moves .npc-reset{color:var(--c-stone); margin-left:auto}
+#s11-dialog .npc-entry {border:1px solid #d6c9ef; border-radius:16px; box-shadow:0 3px 16px #3b0a8409; padding:9px;gap:7px}
+#s11-dialog .npc-entry:focus-within{border-color:#8e66dc;box-shadow:0 0 0 3px #9a68f01e}
+.sat11-studio #np-main #s11-dialog #s11-question{font:480 16px/1.4 var(--s11-sans);padding:5px 6px; outline:0;border:0;box-shadow:none; height:56px;min-height:40px;resize:none;margin:0;color:#211834;background:#fff}
+#s11-dialog .npc-entry .npc-submit{min-height:46px;padding:9px 17px;background:#5f31bc;color:white;border-radius:11px}
+#s11-dialog .npc-entry .npc-submit:disabled{opacity:.62}
+#s11-dialog .npc-notice{color:var(--c-stone); font-size:12.5px; line-height:1.4; margin-top:10px}
+#s11-dialog .npc-apply{padding-top:7px}
+#s11-dialog .npc-compose :is(button,textarea){touch-action:manipulation}
+@media (max-width:540px), (max-height:540px) {
+  .sat11-studio #np-main #s11-dialog{max-width:calc(100vw - 16px); max-height:96dvh;border-radius:20px;}
+  #s11-dialog .npc-head{padding:11px 16px 16px}
+  #s11-dialog .npc-panel{padding:16px}
+  #s11-dialog .npc-ref {display:grid;grid-template-columns:auto 1fr;gap:6px 14px;padding-bottom:12px}
+  #s11-dialog .npc-compose{padding:7px 16px 12px}
+  #s11-dialog .npc-moves{gap:3px 10px}
+  #s11-dialog .npc-moves button{font-size:13px}
+  #s11-dialog .npc-heading,#s11-dialog .npc-opening{font-size:17px}
+  #s11-dialog .npc-probe{padding:13px}
+  #s11-dialog .npc-entry .npc-submit{padding:7px 12px}
+  #s11-dialog .npc-picks {gap:6px;flex-wrap:wrap}
+  #s11-dialog .npc-picks button{font-size:15px;padding:7px;flex:1 1 105px}
+}
+@media (max-height:505px) {
+  #s11-dialog .npc-head {padding:7px 14px}
+  #s11-dialog .npc-head h2{display:none}
+  #s11-dialog .npc-compose {padding:3px 14px 6px}
+  #s11-dialog .npc-notice {margin-top:4px;font-size:11px}
+  #s11-dialog .npc-moves{margin:0}
+  #s11-dialog .npc-entry{padding:3px}
+  .sat11-studio #np-main #s11-dialog #s11-question{height:42px}
+}
+@media (prefers-reduced-motion:no-preference){
+  #s11-dialog[open]{animation:npc-arrive .28s cubic-bezier(.15,.78,.22,1)}
+  #s11-dialog .npc-bubble:last-child {animation:npc-arrive .3s ease-out}
+}
+@keyframes npc-arrive { from { opacity:0;transform:translateY(8px) } to {opacity:1;transform:translateY(0)} }
+.sat11-studio #np-main #s11-dialog[open]{height:fit-content;min-height:0}
+#s11-dialog .npc-panel{flex:0 1 auto}
+#s11-dialog .npc-balance:empty{display:none}
+#s11-dialog .npc-balance {
+  margin-top:18px;border-radius:16px;display:grid;
+  grid-template-columns:auto minmax(80px,1fr) auto;align-items:center;
+  background:radial-gradient(ellipse at 50% 56%,#66379e80,transparent 67%),linear-gradient(123deg,#1f0d40,#32175b);
+  color:white;gap:18px 14px;padding:18px 21px 14px
+}
+#s11-dialog .npc-side{text-align:center;min-width:47px}
+#s11-dialog .npc-side span{display:block;font:650 11px var(--s11-sans);letter-spacing:.1em;color:#dac6ff}
+#s11-dialog .npc-side b{font:560 30px/1.25 var(--s11-serif)}
+#s11-dialog .npc-beam{align-self:center;position:relative;margin-top:21px;background:linear-gradient(90deg,#ddb174,#fff6d3,#dfa566);height:3px;transform:rotate(-6deg);border-radius:5px}
+#s11-dialog .npc-beam::after,#s11-dialog .npc-beam::before{content:"";position:absolute;bottom:3px;width:25px;height:25px;border-radius:50%;background:radial-gradient(circle at 35% 22%,#f8f3ff,#ad72ff 30%,#5720af 68%,#ddb6ff);box-shadow:0 1px 14px #e3b1ff77}
+#s11-dialog .npc-beam::before{left:1px}
+#s11-dialog .npc-beam::after{right:1px;background:radial-gradient(circle at 35% 22%,#fff9dd,#ffdc9e 30%,#d88543 68%,#ffdb8b);transform:scale(.65);transform-origin:bottom}
+#s11-dialog .npc-balance[data-fixed=yes] .npc-beam{transform:rotate(0)}
+#s11-dialog .npc-balance[data-fixed=yes] .npc-beam::after{transform:scale(1)}
+#s11-dialog .npc-balance .npc-bfix{grid-column:1/-1;background:#ffffff18;border:1px solid #ffffff36;border-radius:10px;color:white;padding:9px;min-height:40px}
+#s11-dialog .npc-bfix:disabled{opacity:1;color:#ffde98}
+#s11-dialog .npc-angle{text-align:left;display:block;width:100%;padding:10px;margin:8px 0;color:var(--c-title);background:var(--c-mist);border-radius:10px;font:500 15px/1.5 var(--s11-sans)}
+@media(prefers-reduced-motion:no-preference) {
+  #s11-dialog .npc-beam,#s11-dialog .npc-beam::after{transition:transform .56s cubic-bezier(.2,.9,.32,1.38)}
+}
+@media (max-height:705px) and (min-height:506px) and (max-width:540px) {
+  #s11-dialog .npc-balance {padding:10px 14px; gap:9px;}
+  #s11-dialog .npc-ref {padding-bottom:8px; margin-bottom:8px;}
+  #s11-dialog .npc-opening {font-size:16px; line-height:1.4;}
+  #s11-dialog .npc-head {padding:9px 16px 10px;}
+  #s11-dialog .npc-head h2 {font-size:23px;margin-top:6px}
+  #s11-dialog .npc-panel {padding:10px 16px}
+  #s11-dialog .npc-compose{padding-top:3px}
+  #s11-dialog .npc-moves{margin-bottom:2px}
+  #s11-dialog .npc-entry {padding:5px}
+  .sat11-studio #np-main #s11-dialog #s11-question{height:48px}
+}
+#s11-dialog .npc-step-menu .npc-angle{display:inline-flex;width:auto;margin:8px 6px 0 0;padding:8px 12px;border:1px solid #dfd5fb;min-height:39px;color:#522595;background:#f6f2ff;font-size:14px}
+#s11-dialog .npc-step-menu .npc-angle:is(:hover,:focus-visible){background:#e9dcff;border-color:#8960cb}

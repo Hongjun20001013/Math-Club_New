@@ -16,6 +16,9 @@ from answer_grader import (
     placement_result_status,
     response_is_correct,
 )
+from sat11_chapter import enhance_sat11
+import sat11_tutor
+import sat11_evidence
 from course_materials_progress import (
     ap_calc_mastery_from_progress,
     build_coach_system_prompt,
@@ -1301,6 +1304,7 @@ def init_db():
           AND password IS NOT NULL AND TRIM(password) != ''
         """
     )
+    sat11_evidence.setup(db)
     _seed_users_if_empty(db)
     _sync_render_users_seed_snapshot(db)
     _maybe_auto_backup_database()
@@ -2850,6 +2854,13 @@ def load_course_materials() -> dict[str, Any]:
     payload = _sanitize_course_materials_payload(
         _sync_course_materials_with_disk(payload)
     )
+    for offset, row in enumerate(payload.get("materials") or []):
+        if row.get("slug") == sat11_tutor.SLUG:
+            lesson = enhance_sat11(row)
+            if lesson is not row:
+                lesson["sat11_studio"] = True
+                payload["materials"][offset] = lesson
+            break
     COURSE_MATERIALS_CACHE = payload
     COURSE_MATERIALS_CACHE_MTIME = json_mtime
     return COURSE_MATERIALS_CACHE
@@ -4640,15 +4651,113 @@ def practice_course_material_classroom_summary_api(slug: str):
     return jsonify(summary), status
 
 
+def _sat11_original(progress):
+    """Only disclose the outcomes of checked course problems, never their keys."""
+    answers = progress.get("answers") if isinstance(progress, dict) else None
+    if not isinstance(answers, dict):
+        return {}
+    return {str(n): a["is_correct"] for n in sat11_evidence.SKILLS
+            if isinstance(a := answers.get(str(n)), dict)
+            and a.get("locked") is True and type(a.get("is_correct")) is bool}
+
+
+def _sat11_result(payload):
+    response = jsonify(payload)
+    response.headers["Cache-Control"] = "private, no-store"
+    return response
+
+
+@app.route("/practice/materials/api/sat11/evidence", methods=["GET", "POST"])
+def sat11_evidence_api():
+    db, uid = get_db(), int(session["user_id"])
+    if request.method == "GET":
+        result = sat11_evidence.profile(sat11_evidence.read(db, uid), int(time.time()))
+        original = _cm_progress_row(db, uid, sat11_tutor.SLUG) or {}
+        result["original"] = _sat11_original(original.get("progress"))
+        return _sat11_result(dict(ok=True, profile=result))
+    if _cm_active_class_session(db, sat11_tutor.SLUG):
+        return jsonify(ok=False, error="Practice resumes after live class."), 409
+    try:
+        return _sat11_result(sat11_evidence.update(db, uid, request.get_json(silent=True)))
+    except sat11_evidence.PracticeError as exc:
+        return jsonify(ok=False, error=str(exc)), exc.status
+
+
+@app.route("/practice/materials/api/sat11/class", methods=["GET", "POST"])
+def sat11_observation_api():
+    # The synthetic student's preview is read-only and only ever shows itself.
+    preview = bool(app.config.get("SAT11_LOCAL_DEMO"))
+    if not current_user_can_access_admin() and not (preview and request.method == "GET"):
+        return jsonify(ok=False, error="Staff only."), 403
+    db = get_db()
+    if request.method == "POST":
+        data = request.get_json(silent=True)
+        student = data.get("student") if isinstance(data, dict) else None
+        if type(student) is not int or not _staff_can_view_student(db, student):
+            return jsonify(ok=False, error="That student is not in your roster."), 403
+        if not db.execute("SELECT 1 FROM users WHERE role='student' AND is_active=1 AND id=?", (student,)).fetchone():
+            abort(404)
+        try:
+            return _sat11_result(sat11_evidence.update(db, student, data, observe=True))
+        except sat11_evidence.PracticeError as exc:
+            return jsonify(ok=False, error=str(exc)), exc.status
+    scope, args = (" AND u.id=?", [session["user_id"]]) if preview else _staff_student_scope_clause(db)
+    now = int(time.time())
+    rows = db.execute("""SELECT u.id, u.username, e.state, e.updated, c.progress_json FROM users u
+           LEFT JOIN sat11_evidence_v1 e ON e.user_id=u.id
+           LEFT JOIN course_material_progress c ON c.user_id=u.id AND c.lesson_slug=?
+           WHERE u.role='student' AND u.is_active=1""" + scope + " ORDER BY e.updated DESC, lower(u.username)",
+           [sat11_tutor.SLUG, *args])
+    students = []
+    for r in rows:
+        try:
+            outcomes = _sat11_original(json.loads(r["progress_json"] or "{}"))
+        except json.JSONDecodeError:
+            outcomes = {}
+        if not (preview or r["state"] or outcomes):
+            continue
+        state = (json.loads(r["state"]) if r["state"] else
+                 {"skills": {}, "context": {}, "recent": [], "revision": 0})
+        profile = sat11_evidence.profile(state, now)
+        profile["original"] = outcomes
+        students.append(dict(id=r["id"], name=r["username"], updated=r["updated"], profile=profile))
+    return _sat11_result(dict(ok=True, preview=preview, students=students))
+
+
 @app.route("/practice/materials/api/coach", methods=["POST"])
 def practice_course_material_coach_api():
     if not require_login():
         return jsonify({"ok": False, "error": "login required"}), 401
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return jsonify(ok=False, error="Expected JSON object."), 400
+    slug = str(data.get("slug") or "").strip()
+    try:
+        slide_index = int(str(data.get("slide_index", "")))
+    except ValueError:
+        return jsonify(ok=False, error="Invalid slide."), 400
+    if slug == sat11_tutor.SLUG:
+        material = _course_material_by_slug(slug)
+        if not material or not material.get("sat11_studio") or slide_index not in sat11_tutor.ROUTES:
+            return jsonify(ok=False, error="Unknown lesson page."), 404
+        if _cm_active_class_session(get_db(), slug):
+            return jsonify(ok=False, error="Independent coaching resumes after live class."), 409
+        message = data.get("question")
+        if not isinstance(message, str) or not message.strip() or len(message) > 480:
+            return jsonify(ok=False, error="Enter a short question."), 400
+        if data.get("mode") == "step":
+            from sat11_steps import check_step
+            original = sat11_tutor.STEPS.get(slide_index)
+            if not original:
+                return jsonify(ok=False, error="This page has no equation checker."), 400
+            result = check_step(original, message.strip(), previous=data.get('previous'), language=data.get('language'))
+            return jsonify(ok=True, **result, **sat11_tutor.step_support(slide_index, result, data.get("language")))
+        return jsonify(sat11_tutor.route_question(
+            slide_index, message.strip(), key=OPENAI_API_KEY, complete=openai_chat_completion,
+            teach=data.get("mode") == "teach", context=data.get("context"),
+        ))
     if not OPENAI_API_KEY:
         return jsonify({"ok": False, "error": "AI coach is not configured on this server."}), 503
-    data = request.get_json(silent=True) or {}
-    slug = str(data.get("slug") or "").strip()
-    slide_index = data.get("slide_index")
     question = str(data.get("question") or "").strip()
     mode = str(data.get("mode") or "explain").strip().lower()
     if not slug or slide_index is None or not question:
@@ -11431,6 +11540,8 @@ def practice_course_material_view(slug: str):
     pace_training = material_phase == 3
     return render_template(
         "course_material_view.html",
+        sat11_team=current_user_can_access_admin() or bool(app.config.get("SAT11_LOCAL_DEMO")),
+        sat11_provider=sat11_tutor.provider(OPENAI_API_KEY) if material.get("sat11_studio") else None,
         material=material,
         pdf_href=pdf_href,
         prev_material=prev_material,

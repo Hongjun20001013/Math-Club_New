@@ -1,0 +1,21 @@
+<footer class="folio-rail" aria-label="Slide navigation">
+  <button type="button" class="folio-contents" data-cm-toggle-outline aria-label="Contents" aria-pressed="false">
+    <svg viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></svg><span>Contents</span>
+  </button>
+  <div class="folio-meter">
+    <div class="folio-ticks" aria-label="Jump to slide">
+    {% for item in material.slides %}
+      <button type="button" title="{{ item.index }} · {{ item.title }}" aria-label="Slide {{ item.index }}, {{ item.title }}" data-page="{{ item.index }}"></button>
+    {% endfor %}
+    </div>
+    <span class="folio-count" data-cm-rail-counter aria-live="polite">1 / {{ material.slide_count }}</span>
+  </div>
+  <div class="folio-flip">
+    <button type="button" data-cm-prev aria-label="Previous slide" title="Previous slide (←)">
+      <svg viewBox="0 0 24 24"><path d="M20 12H4M11 5l-7 7 7 7"/></svg>
+    </button>
+    <button type="button" data-cm-next aria-label="Next slide" title="Next slide (→)">
+      <span>Next</span><svg viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></svg>
+    </button>
+  </div>
+</footer>

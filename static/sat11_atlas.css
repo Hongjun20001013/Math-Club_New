@@ -1,0 +1,99 @@
+/* Skill practice uses its own dialog and never replaces official controls. */
+.sat11-studio :is(.npa-dialog,.npa-dialog *,.npa-strip,.npa-info,.npa-sky *){box-sizing:border-box}
+.sat11-studio .npa-strip{display:flex;gap:12px;align-items:center;margin:16px 3px 0;}
+.sat11-studio .folio-text .npa-strip,.sat11-studio .folio-worked .npa-strip{
+  border-top:1px solid var(--rule);padding-top:14px;margin:16px 0 0;
+}
+.sat11-studio :is(.npa-map-link,.npa-train,.npa-text,.npa-primary,.npa-close){
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  font:620 15px/1.35 var(--s11-sans);letter-spacing:normal;cursor:pointer;border:none;
+  background:none;padding:7px 0;box-shadow:none;color:var(--s11-violet);
+}
+.sat11-studio .npa-map-link{color:var(--sub);font-size:14px;font-variant-numeric:tabular-nums;white-space:pre;}
+.sat11-studio .npa-train{margin-left:auto;font-size:14px;white-space:nowrap;}
+.sat11-studio .npa-mark{font-size:18px;line-height:1;color:var(--s11-violet);}
+.sat11-studio :is(.npa-text,.npa-map-link,.npa-train):enabled:hover{text-decoration:underline;text-underline-offset:4px}
+.sat11-studio .npa-caption,.sat11-studio .npa-gems{display:inline-flex;align-items:center;gap:6px;}
+.sat11-studio .npa-caption .npa-gems{padding-inline:2px;}
+.sat11-studio .npa-gems i{width:8px;height:8px;transform:rotate(45deg);background:transparent;border-radius:1px;border:1.25px solid currentColor;opacity:.28;}
+.sat11-studio .npa-gems .lit{opacity:1;background:var(--s11-violet);border-color:var(--s11-violet);}
+.sat11-studio .npa-gems .lit:last-child,.sat11-studio .npa-gems .due{opacity:1;color:var(--accent);border-color:var(--accent);background:var(--accent);}
+.sat11-studio .npa-gems .due{background:none}
+.sat11-studio .npa-reason{
+  font:500 clamp(15px,1.2vw,18px)/1.55 var(--s11-sans);border-left:2px solid var(--accent);
+  color:var(--ink);margin:16px 0 0;padding-left:14px;letter-spacing:normal;
+}
+.sat11-studio .npa-dialog{
+  position:fixed;inset:0;margin:auto;width:min(92vw,685px);max-width:100vw;max-height:90dvh;
+  border:0;border-radius:25px;padding:0;box-shadow:0 34px 100px #0d052995,0 0 0 1px #ecd1ff40;
+  font:500 16px/1.45 var(--s11-sans);color:var(--ink);background:var(--paper);
+  overscroll-behavior:contain;scrollbar-width:thin;--pad:clamp(22px,3vw,42px);
+}
+.sat11-studio .npa-dialog:not([open]){display:none}
+.sat11-studio .npa-dialog::backdrop{background:#0f0328ad;backdrop-filter:blur(12px) saturate(1.15);}
+.sat11-studio .npa-modal-head{
+  position:relative;color:#fff;overflow:hidden;isolation:isolate;padding:27px var(--pad) 25px;
+  background:radial-gradient(ellipse farthest-side at 70% 100%,#7742cc,#41207983 74%,transparent 124%),
+    linear-gradient(118deg,#130b28,#28134a 52%,#190b3e);
+}
+.sat11-studio .npa-modal-head::before{
+  content:"";display:block;position:absolute;right:-10%;bottom:-90%;width:54%;height:173%;
+  background:repeating-radial-gradient(ellipse at center,transparent 0 5.4%,#e7c0ff69 5.55% 5.75%,transparent 5.95% 7%);
+  transform:rotate(-32deg) skewX(-14deg);z-index:-1;mask-image:linear-gradient(to right,transparent,#000);
+  animation:np-gliss 12s linear infinite alternate;
+}
+@keyframes np-gliss{to{transform:rotate(-9deg) skewX(24deg)}}
+.sat11-studio .npa-modal-head h2{
+  display:inline;vertical-align:middle;margin:0;background:none;font:590 clamp(25px,3vw,38px)/1.14 var(--title);
+  letter-spacing:-.034em;color:#fff;outline:0;-webkit-text-fill-color:currentColor;
+}
+.sat11-studio .npa-small{color:#f7dba2;font-size:11px;line-height:1.45;letter-spacing:.15em;white-space:pre-wrap;
+  font-weight:690;text-transform:uppercase;padding-right:32px;margin-bottom:12px}
+.sat11-studio .npa-modal-head .npa-gems{vertical-align:middle;margin:0 0 0 22px;gap:9px;--s11-violet:#d1b5ff;--accent:#ffd287;}
+.sat11-studio .npa-modal-head .npa-gems i{width:12px;height:12px;opacity:.68}
+.sat11-studio .npa-modal-head .npa-gems .lit{box-shadow:0 0 10px #ffdfbd;opacity:1}
+.sat11-studio .npa-close{width:36px;height:36px;position:absolute;top:16px;right:18px;font:400 25px/1 var(--s11-sans);
+  background:#ffffff12;border:1px solid #eee0ff3d;border-radius:50%;color:white;padding:0;}
+.sat11-studio .npa-close:hover{background:#ffffff30}
+.sat11-studio .npa-form{display:block;margin:0;padding:clamp(23px,3vw,36px) var(--pad) 28px;}
+.sat11-studio .npa-stem{text-wrap:balance;font:490 clamp(18px,1.7vw,22px)/1.6 var(--s11-sans);color:var(--ink);letter-spacing:-.01em;}
+.sat11-studio .npa-stem mjx-container,.sat11-studio .npa-fields mjx-container,.sat11-studio .npa-message mjx-container{max-width:100%;font-size:110%!important;}
+.sat11-studio .npa-fields{margin:24px 0 0;display:grid;gap:10px;}
+.sat11-studio .npa-option,.sat11-studio .npa-input{
+  width:100%;min-width:0;min-height:54px;display:flex;align-items:center;gap:14px;
+  margin:0;border:1px solid var(--rule);border-radius:13px;padding:12px 16px;box-shadow:none;
+  text-align:left;cursor:pointer;background:var(--paper);color:var(--ink);
+  font:530 17px/1.47 var(--s11-sans);transition:border-color .18s,background .18s;
+}
+.sat11-studio .npa-option b{display:grid;place-items:center;width:29px;height:29px;flex:none;border-radius:8px;
+  background:var(--soft);font:650 14px/1 var(--s11-sans);color:var(--sub);}
+.sat11-studio .npa-option:is(:hover:enabled,[aria-pressed=true]){border-color:var(--s11-violet);background:var(--mist);}
+.sat11-studio .npa-option[aria-pressed=true] b{color:var(--s11-on-action);background:var(--s11-action);}
+.sat11-studio .npa-option[data-miss]{border-color:#e79579;color:var(--sub);text-decoration:line-through}
+.sat11-studio .npa-option:disabled{cursor:default;}
+.sat11-studio .npa-input{font-size:19px;cursor:text;}
+.sat11-studio .npa-input::placeholder{color:var(--sub);opacity:.86;font-size:16px}
+.sat11-studio :is(.npa-dialog,.npa-info,.npa-strip,.npa-sky) :focus-visible:not(h2){outline:3px solid #9b78f6;outline-offset:2px;}
+.sat11-studio .npa-message:not(:empty){display:grid;gap:5px;color:var(--ink);font-size:16px;
+  background:var(--soft);padding:17px 19px;border-radius:14px;margin-top:16px;line-height:1.55;}
+.sat11-studio .npa-message strong{color:var(--s11-violet);}
+.sat11-studio .npa-message[data-result=correct] strong{color:var(--s11-mint);}
+.sat11-studio .npa-fine{margin:19px 0 0;font-size:14px;color:var(--sub);}
+.sat11-studio .npa-actions{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  gap:9px;margin-top:18px;padding-top:20px;border-top:1px solid var(--rule);}
+.sat11-studio .npa-primary{color:var(--s11-on-action);background:var(--s11-action);border-radius:12px;min-height:46px;
+  padding:12px 21px;font-weight:630;box-shadow:0 5px 16px #45229215;transition:background .2s,transform .2s;}
+.sat11-studio .npa-primary:hover:enabled{transform:translateY(-1px);filter:brightness(1.1);}
+.sat11-studio .npa-dialog button:disabled:not(.npa-option){opacity:.48;cursor:default;}
+@media(max-width:520px){
+ .sat11-studio .npa-dialog{--pad:18px;border-radius:20px;width:95vw;max-height:94dvh;}
+ .sat11-studio .npa-modal-head .npa-gems{display:none}
+ .sat11-studio .npa-small{font-size:10px;padding-right:43px}
+ .sat11-studio .npa-modal-head{padding-top:19px;padding-bottom:18px}
+ .sat11-studio .npa-dialog .npa-actions button{font-size:14px;}
+ .sat11-studio .npa-primary{padding:10px 14px;}
+ .sat11-studio .npa-option{font-size:16px;gap:11px;padding:10px 12px;}
+ .sat11-studio .npa-strip{gap:6px}
+ .sat11-studio .npa-map-link,.sat11-studio .npa-train{font-size:13px;}
+}
+@media(prefers-reduced-motion:reduce){.sat11-studio .npa-modal-head::before{animation:none}}
