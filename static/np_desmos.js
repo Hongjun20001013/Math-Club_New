@@ -17,7 +17,10 @@
   var desmosApiVersion = config.apiVersion || "v1.13";
   var calculator = null;
   var desmosLoadPromise = null;
-  var LAYOUT_KEY = config.layoutKey || "np-desmos-panel-layout";
+  var lesson = panel.classList.contains("ncalc") && window.NpLessonCalculator
+    ? window.NpLessonCalculator(panel, showDesmos, function () { setOpen(false); }) : null;
+  var LAYOUT_KEY = (config.layoutKey || "np-desmos-panel-layout") + (lesson ? "-desmos-v2" : "");
+  var previousFocus = null;
 
   function isTypingTarget(el) {
     if (!el) return false;
@@ -39,7 +42,7 @@
 
   function decorateToggles() {
     toggles.forEach(function (btn) {
-      btn.setAttribute("title", "Desmos graphing calculator (Shift+D)");
+      btn.setAttribute("title","Desmos graphing calculator (Shift+D)");
       btn.setAttribute("aria-keyshortcuts", "Shift+D");
       if (btn.classList.contains("np-cm-desmos-quick")) return;
       if (btn.querySelector(".np-tool-kbd")) return;
@@ -58,16 +61,24 @@
   }
 
   function setOpen(open) {
+    if (lesson && open && !isOpen()) previousFocus = document.activeElement;
     panel.classList.toggle("is-open", open);
-    panel.setAttribute("aria-hidden", open ? "false" : "true");
     toggles.forEach(function (btn) {
       btn.classList.toggle("is-active", open);
       btn.setAttribute("aria-pressed", open ? "true" : "false");
     });
     if (open) {
+      panel.setAttribute("aria-hidden", "false");
       initPanelControls();
+      if (lesson) {
+        applyLayout({left:panel.offsetLeft, top:panel.offsetTop, width:panel.offsetWidth, height:panel.offsetHeight});
+      }
       window.setTimeout(resizeCalculator, 80);
+    } else if (lesson && panel.contains(document.activeElement)) {
+      if (previousFocus && previousFocus.isConnected) previousFocus.focus({preventScroll:true});
+      if (panel.contains(document.activeElement)) document.activeElement.blur();
     }
+    if (!open) panel.setAttribute("aria-hidden", "true");
   }
 
   function isOpen() {
@@ -86,6 +97,10 @@
     var height = projector
       ? Math.min(820, Math.max(520, window.innerHeight - 88))
       : Math.min(760, Math.max(420, window.innerHeight - 96));
+    if (lesson) {
+      width = Math.min(820,Math.max(594,Math.round(window.innerWidth*.485)),window.innerWidth-20);
+      height = Math.min(810,Math.max(506,window.innerHeight-125),window.innerHeight-32);
+    }
     return {
       left: Math.max(16, window.innerWidth - width - 24),
       top: projector ? 58 : Math.max(16, Math.min(72, window.innerHeight - height - 16)),
@@ -95,6 +110,16 @@
   }
 
   function clampLayout(layout) {
+    if (lesson) {
+      var maxW=window.innerWidth-16, maxH=window.innerHeight-16;
+      var w=Math.min(maxW,Math.max(342,layout.width||450));
+      var h=Math.min(maxH,Math.max(450,layout.height||686));
+      return {
+        width:w,height:h,
+        left:Math.max(8,Math.min(layout.left||8,window.innerWidth-w-8)),
+        top:Math.max(8,Math.min(layout.top||8,window.innerHeight-h-8))
+      };
+    }
     var minW = 360;
     var minH = 360;
     var width = Math.min(Math.max(layout.width || minW, minW), Math.max(minW, window.innerWidth - 24));
@@ -113,6 +138,7 @@
   }
 
   function saveLayout() {
+    if(lesson&&lesson.mode()==="lines")return;
     try {
       localStorage.setItem(
         LAYOUT_KEY,
@@ -141,7 +167,7 @@
   }
 
   function resizeCalculator() {
-    if (calculator && calculator.resize) calculator.resize();
+    if (calculator && calculator.resize && !calcEl.parentNode.hidden) calculator.resize();
   }
 
   function initPanelControls() {
@@ -208,8 +234,8 @@
   }
 
   function ensureDesmosLoaded() {
-    if (!desmosApiKey) return Promise.resolve(false);
     if (window.Desmos) return Promise.resolve(true);
+    if (!desmosApiKey) return Promise.resolve(false);
     if (desmosLoadPromise) return desmosLoadPromise;
 
     desmosLoadPromise = new Promise(function (resolve) {
@@ -223,7 +249,7 @@
       script.onload = function () { resolve(true); };
       script.onerror = function () { resolve(false); };
       document.head.appendChild(script);
-      window.setTimeout(function () { resolve(!!window.Desmos); }, 5000);
+      window.setTimeout(function () { resolve(!!window.Desmos); }, 14000);
     });
 
     return desmosLoadPromise;
@@ -232,15 +258,17 @@
   async function initCalculator() {
     if (calculator) return true;
     setStatus("Loading Desmos...");
-    if (!desmosApiKey) {
-      setStatus("Desmos API key is not configured on the server.");
+    if (!desmosApiKey && !window.Desmos) {
+      setStatus(lesson ? "Desmos is not configured for this class. Open the official calculator below." : "Desmos API key is not configured on the server.");
       return false;
     }
     var ok = await ensureDesmosLoaded();
     if (!ok || !window.Desmos) {
+      desmosLoadPromise=null;
       setStatus("Desmos failed to load. Check your network connection.");
       return false;
     }
+    if (calculator) return true;
     if (statusEl) statusEl.hidden = true;
     calculator = Desmos.GraphingCalculator(calcEl, {
       keypad: true,
@@ -259,14 +287,28 @@
     return true;
   }
 
-  async function toggle() {
-    if (isOpen()) {
-      setOpen(false);
-      return;
+  async function showDesmos() {
+    try {
+      if (!calculator) await initCalculator();
+      else resizeCalculator();
+      return calculator;
+    } catch (err) {
+      setStatus("Desmos could not start. Select Desmos to retry.");
     }
+  }
+
+  function openDesmos(pair){
+    if(lesson&&window.NpBoard?.isOpen())window.NpBoard.close();
+    const fromLab=lesson?.mode()==="lines";
     setOpen(true);
-    if (!calculator) await initCalculator();
-    else resizeCalculator();
+    if(lesson){
+      lesson.select("desmos",pair);
+      if(fromLab)restoreLayout();
+    }else showDesmos();
+  }
+  function toggle() {
+    if (isOpen() && lesson?.mode()!=="lines")setOpen(false);
+    else openDesmos();
   }
 
   function resetPanel() {
@@ -306,6 +348,17 @@
     });
   });
 
-  window.NpDesmos = { toggle: toggle, open: function () { if (!isOpen()) toggle(); }, close: function () { setOpen(false); }, reset: resetPanel, isOpen: isOpen };
+  window.NpDesmos = {toggle:toggle,open:openDesmos,close:function(){setOpen(false);},reset:resetPanel,isOpen:isOpen};
+  if (lesson) {
+    window.NpDesmos.openLines=function(a,b,c,d){
+      if(window.NpBoard?.isOpen())window.NpBoard.close();
+      setOpen(true);
+      lesson.lines(a,b,c,d);
+      const width=Math.min(455,innerWidth-20),height=Math.min(678,innerHeight-28);
+      applyLayout({width,height,left:innerWidth-width-22,top:Math.max(12,(innerHeight-height)/2)});
+    };
+    window.NpDesmos.openDesmos=openDesmos;
+    window.NpDesmos.isGraphing=function(){return isOpen()&&lesson.mode()==="desmos";};
+  }
   window.toggleCalc = toggle;
 })();

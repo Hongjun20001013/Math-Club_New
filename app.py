@@ -3460,14 +3460,17 @@ def _cm_save_slide_ink(
     db: sqlite3.Connection, session_id: int, slide_index: int, strokes: list[Any]
 ) -> str | None:
     safe_strokes: list[Any] = []
-    for stroke in strokes[:120]:
+    for stroke in strokes[:600]:
         if not isinstance(stroke, dict):
             continue
         points = stroke.get("points")
         if not isinstance(points, list) or len(points) < 2:
             continue
         norm_points: list[list[float]] = []
-        for pt in points[:800]:
+        # Keep both endpoints of long stylus strokes when downsampling.
+        if len(points) > 800:
+            points = [points[round(i * (len(points) - 1) / 799)] for i in range(800)]
+        for pt in points:
             if (
                 isinstance(pt, (list, tuple))
                 and len(pt) >= 2
@@ -3480,6 +3483,10 @@ def _cm_save_slide_ink(
                         max(0.0, min(1.0, float(pt[1]))),
                     ]
                 )
+                if len(pt) >= 3 and isinstance(pt[2], (int, float)) and 0 <= pt[2] < 10**14:
+                    norm_points[-1].append(round(pt[2]))
+                    if len(pt) >= 4 and isinstance(pt[3], (int, float)) and 0 <= pt[3] <= 1:
+                        norm_points[-1].append(round(pt[3], 3))
         if len(norm_points) < 2:
             continue
         color = str(stroke.get("color") or "#ef4444")[:16]
@@ -3506,7 +3513,7 @@ def _cm_save_slide_ink(
                     "y": sy,
                     "size": ssize,
                     "color": color,
-                    "width": max(1.0, min(12.0, width)),
+                    "width": max(1.0, min(24.0, width)),
                     "points": [[sx, sy], [sx, sy]],
                     "tool": str(stroke.get("tool") or "math")[:16],
                 }
@@ -3530,7 +3537,7 @@ def _cm_save_slide_ink(
                     "y": sy,
                     "size": ssize,
                     "color": color,
-                    "width": max(1.0, min(12.0, width)),
+                    "width": max(1.0, min(24.0, width)),
                     "points": [[sx, sy], [sx, sy]],
                     "tool": str(stroke.get("tool") or "math")[:16],
                 }
@@ -3540,7 +3547,7 @@ def _cm_save_slide_ink(
             {
                 "points": norm_points,
                 "color": color,
-                "width": max(1.0, min(12.0, width)),
+                "width": max(1.0, min(24.0, width)),
                 **{
                     k: stroke.get(k)
                     for k in (
@@ -3571,12 +3578,12 @@ def _cm_save_slide_ink(
     db.execute(
         """
         INSERT INTO course_class_slide_ink (session_id, slide_index, strokes_json, updated_at)
-        VALUES (?, ?, ?, datetime('now'))
+        VALUES (?, ?, ?, ?)
         ON CONFLICT(session_id, slide_index) DO UPDATE SET
             strokes_json = excluded.strokes_json,
-            updated_at = datetime('now')
+            updated_at = excluded.updated_at
         """,
-        (session_id, slide_index, payload),
+        (session_id, slide_index, payload, datetime.utcnow().isoformat(" ", timespec="microseconds")),
     )
     row = db.execute(
         """
@@ -4224,10 +4231,10 @@ def practice_course_material_classroom_ink_api(slug: str):
             slide_index = int(request.args.get("slide_index") or active["current_slide_index"] or 1)
         except (TypeError, ValueError):
             slide_index = int(active["current_slide_index"] or 1)
-        ink = _cm_slide_ink_payload(db, session_id, slide_index)
         laser = _cm_laser_payload(db, session_id, slide_index)
         if request.args.get("fields") == "laser":
             return jsonify({"ok": True, "session_id": session_id, "slide_index": slide_index, "laser": laser})
+        ink = _cm_slide_ink_payload(db, session_id, slide_index)
         return jsonify(
             {
                 "ok": True,
@@ -4243,6 +4250,8 @@ def practice_course_material_classroom_ink_api(slug: str):
     if staff_redirect:
         return jsonify({"ok": False, "error": "staff required"}), 403
     data = request.get_json(silent=True) or {}
+    if data.get("session_id", session_id) != session_id:
+        return jsonify({"ok": False, "error": "classroom changed"}), 409
     try:
         slide_index = int(data.get("slide_index"))
     except (TypeError, ValueError):
@@ -4256,6 +4265,8 @@ def practice_course_material_classroom_ink_api(slug: str):
     if strokes is not None:
         if not isinstance(strokes, list):
             return jsonify({"ok": False, "error": "strokes must be a list"}), 400
+        if len(strokes) > 600:
+            return jsonify({"ok": False, "error": "slide ink limit reached"}), 413
         updated_at = _cm_save_slide_ink(db, session_id, slide_index, strokes)
     if laser is not None:
         if not isinstance(laser, dict):

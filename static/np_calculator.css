@@ -1,0 +1,127 @@
+/* Lesson calculator. All geometry follows the floating panel, not the page. */
+#np-desmos-panel.ncalc {
+  --nc-ink:#241940;--nc-base:#5a34d6;--nc-muted:#695e83;--nc-tint:#f0ebff;--nc-line:#e2dcef;
+  --nc-surface:#fff;--nc-panel:#faf9fe;--nc-key:#f4f2fa;
+  display:flex;flex-flow:column;gap:13px;padding:16px;
+  box-sizing:border-box;min-width:min(342px,100vw - 16px);min-height:min(450px,100dvh - 16px);
+  max-width:calc(100vw - 16px);max-height:calc(100dvh - 16px);
+  font:500 14px/1.35 "DM Sans",system-ui,sans-serif;letter-spacing:normal;
+  background:var(--nc-surface);color:var(--nc-ink);border:1px solid var(--nc-line);border-radius:20px;
+  box-shadow:0 26px 75px -12px #1b0a5145,0 4px 20px #330c7213;
+  overflow:hidden;container-type:size;scrollbar-width:thin;overscroll-behavior:contain;
+}
+#np-desmos-panel.ncalc [data-calc-screen][hidden],
+#np-desmos-panel.ncalc .ncalc-toast[hidden],
+#np-desmos-panel.ncalc button[hidden]{display:none!important}
+#np-desmos-panel.ncalc :where(button,input):not(.np-desmos-calculator *) {
+  min-width:0;min-height:0;margin:0;padding:0;font:inherit;color:inherit;letter-spacing:inherit;
+  background:none;border:0;border-radius:10px;box-shadow:none;
+}
+#np-desmos-panel.ncalc button:not(.np-desmos-calculator *) {
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;
+  font-weight:600;line-height:1.1;touch-action:manipulation;white-space:nowrap;
+  transition:background-color .14s ease,transform .14s ease,color .14s ease;
+}
+#np-desmos-panel.ncalc button:disabled{opacity:.45;cursor:default}
+#np-desmos-panel.ncalc button:enabled:active{transform:scale(.95)}
+#np-desmos-panel.ncalc :focus-visible{outline:2px solid #9278ec;outline-offset:2px}
+#np-desmos-panel.ncalc button svg:not(.np-desmos-calculator *){width:17px;height:17px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+#np-desmos-panel.ncalc .np-desmos-panel-head{
+  flex:none;gap:8px;cursor:grab;user-select:none;padding:0;margin:0;background:none;color:inherit;
+}
+#np-desmos-panel.ncalc .np-desmos-panel-head strong{font-size:17px;font-weight:720;letter-spacing:-.04em;margin-right:auto}
+#np-desmos-panel.ncalc .ncalc-logo{padding:4px;box-sizing:border-box;border-radius:9px;color:white;background:linear-gradient(130deg,#915ff3,#4e26c6)}
+#np-desmos-panel.ncalc .ncalc-icon{width:32px;height:32px;color:var(--nc-muted)}
+#np-desmos-panel.ncalc .ncalc-icon:hover{background:var(--nc-key);color:var(--nc-base)}
+#np-desmos-panel.ncalc [data-calc-screen]{position:relative;flex:1;min-height:0;overflow:auto;scrollbar-width:thin;scrollbar-color:#c6b7ef transparent;overscroll-behavior:contain}
+#np-desmos-panel.ncalc [data-calc-screen=desmos] .np-desmos-calculator{height:100%;min-height:220px}
+#np-desmos-panel.ncalc .np-desmos-status{padding:20px 12px;font-size:15px;color:var(--nc-muted)}
+#np-desmos-panel.ncalc .ncalc-lines{display:flex;flex-direction:column;gap:10px}
+#np-desmos-panel.ncalc .ncalc-plot{
+  position:relative;flex:none;isolation:isolate;overflow:hidden;color:#fff;border-radius:16px;
+  background:radial-gradient(ellipse at 90% 130%,#6846c766,transparent 70%),linear-gradient(113deg,#191134,#35206b);
+}
+#np-desmos-panel.ncalc .ncalc-actions,#np-desmos-panel.ncalc .ncalc-line-prompt{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;flex:none;
+}
+#np-desmos-panel.ncalc .ncalc-actions button,#np-desmos-panel.ncalc .ncalc-line-prompt button,#np-desmos-panel.ncalc .ncalc-row button{
+  background:var(--nc-tint);color:var(--nc-base);font-size:13px;height:32px;padding:0 12px;
+}
+#np-desmos-panel.ncalc .ncalc-actions button:enabled:hover{filter:brightness(.95)}
+#np-desmos-panel.ncalc button[data-calc-reveal]{
+  color:white;background:linear-gradient(130deg,#7446ee,#5024bd);
+}
+#np-desmos-panel.ncalc .ncalc-line-prompt strong{font-size:16px;letter-spacing:-.03em}
+#np-desmos-panel.ncalc .ncalc-line-prompt button{background:none;padding:0}
+#np-desmos-panel.ncalc .ncalc-plot{flex:1;min-height:188px}
+#np-desmos-panel.ncalc .ncalc-plot svg{display:block;position:absolute;inset:0;width:100%;height:100%;font-size:11px}
+#np-desmos-panel.ncalc .ncalc-pair{display:grid;gap:6px}
+#np-desmos-panel.ncalc .ncalc-coeff{
+  display:grid;align-items:center;justify-items:center;grid-template-columns:38px 18px 14px 1fr 12px 16px 1fr;gap:7px;
+  padding:6px 12px;background:var(--nc-panel);border:1px solid var(--nc-line);border-radius:12px;font-size:18px;
+}
+#np-desmos-panel.ncalc .ncalc-coeff i{font:italic 22px/1 Georgia,serif}
+#np-desmos-panel.ncalc .ncalc-coeff b{
+  display:flex;align-items:center;justify-self:start;gap:6px;font:700 13px/1 "DM Sans",system-ui;color:var(--nc-base);
+}
+#np-desmos-panel.ncalc .ncalc-coeff b::before{content:"";width:17px;border-top:3px solid #a974ff}
+#np-desmos-panel.ncalc .ncalc-coeff:last-child b{color:#9c5900}
+#np-desmos-panel.ncalc .ncalc-coeff:last-child b::before{border-color:#e3a22f;border-top-style:dashed}
+#np-desmos-panel.ncalc .ncalc-coeff input[type=number]{
+  width:100%;height:36px;font-size:16px;font-weight:600;text-align:center;
+  background:var(--nc-surface);border:1px solid var(--nc-line);border-radius:8px;
+}
+#np-desmos-panel.ncalc .ncalc-solution{
+  display:grid;align-content:center;gap:2px;min-height:56px;color:var(--nc-muted);font-size:14px;overflow-wrap:anywhere;
+}
+#np-desmos-panel.ncalc .ncalc-solution strong{font-size:17px;color:var(--nc-ink)}
+#np-desmos-panel.ncalc .ncalc-lines .ncalc-actions button{height:42px;font-size:14px;flex:1}
+#np-desmos-panel.ncalc .ncalc-toast{position:absolute;inset:auto 16px 16px;padding:12px;border-radius:10px;color:#fff;background:#2f195e}
+@container (width < 350px) {
+  #np-desmos-panel.ncalc .ncalc-coeff{padding:5px;gap:5px;grid-template-columns:32px 12px 12px 1fr 12px 13px 1fr}
+  #np-desmos-panel.ncalc .ncalc-line-prompt strong{font-size:14px}
+  #np-desmos-panel.ncalc .ncalc-line-prompt button{font-size:12px}
+}
+@container (height < 620px) {
+  #np-desmos-panel.ncalc .ncalc-lines{gap:6px}
+  #np-desmos-panel.ncalc .ncalc-plot{min-height:150px}
+}
+@media (max-width:530px),(max-height:650px){
+  #np-desmos-panel.ncalc{padding:10px;gap:8px}
+}
+@media (prefers-reduced-motion:reduce){
+  #np-desmos-panel.ncalc,#np-desmos-panel.ncalc button{transition:none}
+}
+html[data-exam-theme=dark] #np-desmos-panel.ncalc{
+  --nc-ink:#f7f2ff;--nc-base:#c5adff;--nc-muted:#d1c6e8;--nc-tint:#35245d;--nc-line:#423555;
+  --nc-surface:#1d172e;--nc-panel:#251e36;--nc-key:#30283f;
+}
+html[data-exam-theme=dark] #np-desmos-panel.ncalc .ncalc-coeff:last-child b{color:#ffc471}
+#np-desmos-panel.ncalc .ncalc-plot{cursor:ns-resize;touch-action:none;user-select:none}
+@media (prefers-reduced-motion:no-preference) {
+ #np-desmos-panel.ncalc .ncalc-point circle:first-child{animation:ncalc-pulse .95s ease-out both}
+ @keyframes ncalc-pulse{from{r:4px;opacity:.6}to{r:14px;opacity:.18}}
+}
+
+#np-desmos-panel.ncalc .ncalc-line-prompt strong{
+ min-width:0;overflow-wrap:anywhere;color:var(--nc-ink);font:600 18px/1.24 'STIX Two Text',Georgia,serif;
+}
+#np-desmos-panel.ncalc .nd-actions:not([hidden]),
+#np-desmos-panel.ncalc .nd-help:not([hidden]){display:flex;gap:5px;align-items:center;flex-wrap:wrap}
+#np-desmos-panel.ncalc .nd-actions button,#np-desmos-panel.ncalc .nd-help button{
+ background:var(--nc-tint);color:var(--nc-base);height:34px;font-size:13px;padding:0 12px;
+}
+#np-desmos-panel.ncalc .nd-actions :is([data-nd-add],[data-nd-check],[aria-pressed=true]){color:white;background:#5838c9}
+#np-desmos-panel.ncalc .nd-actions button:enabled:hover{filter:brightness(.93)}
+#np-desmos-panel.ncalc .nd-actions [data-nd-board]{margin-left:auto}
+#np-desmos-panel.ncalc [data-calc-screen=desmos]{border-radius:12px;border:1px solid var(--nc-line);overflow:hidden}
+#np-desmos-panel.ncalc .nd-help a{color:var(--nc-base);margin-left:10px}
+#np-desmos-panel.ncalc .nd-help{padding:12px}
+#np-desmos-panel.ncalc .np-desmos-status[hidden]{display:none}
+#np-desmos-panel.ncalc .np-desmos-calculator{border:none;min-width:0;min-height:0;background:#fff}
+#np-desmos-panel.ncalc .ncalc-coeff input{min-width:0}
+#np-desmos-panel.ncalc .ncalc-actions [data-nd-plot]{flex:0 0 auto}
+@container (max-width:465px) {
+ #np-desmos-panel.ncalc .nd-actions button{font-size:12px;height:31px;padding-inline:7px}
+ #np-desmos-panel.ncalc .ncalc-actions button{font-size:12px!important;padding-inline:6px}
+}

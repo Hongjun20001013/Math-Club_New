@@ -1,14 +1,70 @@
-<div class="np-desmos-panel" id="np-desmos-panel" aria-label="Desmos graphing calculator" aria-hidden="true">
+{% set np_teach_calc = material is defined and material %}
+{% if np_teach_calc %}<link rel="stylesheet" href="{{ url_for('static', filename='np_calculator.css') }}?v={{ style_css_revision }}-teach4">{% endif %}
+<div class="np-desmos-panel{% if np_teach_calc %} ncalc{% endif %}" id="np-desmos-panel" role="dialog" aria-label="Desmos graphing calculator" aria-hidden="true">
   <div class="np-desmos-panel-head" id="np-desmos-drag-handle">
+    {% if np_teach_calc %}
+    <svg class="ncalc-logo" width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+      <path d="M4 7h6M7 4v6m7-3h6M4.5 14.5l5 5m0-5-5 5M14 15h6m-6 4h6"/>
+    </svg>
+    <strong data-calc-title>Desmos</strong>
+    <button type="button" class="ncalc-icon" data-np-desmos-reset aria-label="Reset panel size and position" title="Reset size and position">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5M4 4l6 6m10-1V4h-5m5 0-6 6M9 20H4v-5m0 5 6-6m10 1v5h-5m5 0-6-6"/></svg>
+    </button>
+    <button type="button" class="ncalc-icon" data-np-desmos-close aria-label="Close calculator" title="Close (Esc)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M6 18 18 6"/></svg>
+    </button>
+    {% else %}
     <div class="np-desmos-panel-title">
       <strong>Desmos</strong>
       <span>Drag header · resize corner · Shift+D to toggle</span>
     </div>
     <button type="button" class="np-desmos-reset" data-np-desmos-reset>Reset</button>
     <button type="button" class="np-desmos-close" data-np-desmos-close aria-label="Close Desmos">×</button>
+    {% endif %}
   </div>
-  <p class="np-desmos-status" data-np-desmos-status>Click Desmos to load the graphing calculator.</p>
+  {% if np_teach_calc %}
+  <div class="nd-actions" data-nd-actions hidden>
+    <button type="button" data-nd-add hidden>Add slide equation</button>
+    <button type="button" data-nd-check hidden aria-pressed="false">Show point</button>
+    <button type="button" data-nd-remove hidden>Remove pair</button>
+    <button type="button" data-nd-board disabled title="Copy the last expression to your board">To board</button>
+    <button type="button" data-nd-project disabled aria-pressed="false" title="Larger labels and thicker lines">Large print</button>
+  </div>
+  <div class="ncalc-lines" data-calc-screen="lines" hidden>
+    <div class="ncalc-line-prompt">
+      <strong>Where do they meet?</strong>
+      <button type="button" data-calc-example>Next pair <span>→</span></button>
+    </div>
+    <div class="ncalc-plot"></div>
+    <div class="ncalc-pair">
+      {% for key,values in [('A',[2,-5]),('B',[0,9])] %}
+      <div class="ncalc-coeff">
+        <b>{{ key }}</b><i>y</i><span>=</span>
+        <input type="number" aria-label="Line {{ key }} slope" step="any" min="-999" max="999" value="{{ values[0] }}">
+        <i>x</i><span>+</span>
+        <input type="number" aria-label="Line {{ key }} intercept" step="any" min="-999" max="999" value="{{ values[1] }}">
+      </div>
+      {% endfor %}
+    </div>
+    <div class="ncalc-solution" role="status">Change a slope or intercept, then predict how many solutions there are.</div>
+    <div class="ncalc-actions">
+      <button type="button" data-calc-reveal aria-pressed="false">Show solution</button>
+      <button type="button" data-calc-post="lines">To board</button>
+      <button type="button" data-nd-plot>Desmos ↗</button>
+    </div>
+  </div>
+  <div data-calc-screen="desmos">
+    <div class="nd-help" data-nd-help hidden>
+      <button type="button" data-nd-retry>Retry</button>
+      <a href="https://www.desmos.com/calculator" target="_blank" rel="noopener noreferrer">Open Desmos ↗</a>
+    </div>
+  {% endif %}
+  <p class="np-desmos-status" data-np-desmos-status role="status">Click Desmos to load the graphing calculator.</p>
   <div id="np-desmos-calculator" class="np-desmos-calculator"></div>
+  {% if np_teach_calc %}
+  </div>
+  <div role="status" class="ncalc-toast" hidden></div>
+  {% endif %}
 </div>
 
 <script>
@@ -19,4 +75,8 @@ window.__NP_DESMOS__ = {
   enableShortcut: {{ np_desmos_shortcut|default(true)|tojson }}
 };
 </script>
-<script defer src="{{ url_for('static', filename='np_desmos.js') }}?v={{ style_css_revision }}"></script>
+{% if np_teach_calc %}
+<script defer src="{{ url_for('static', filename='np_calculator_math.js') }}?v={{ style_css_revision }}-teach4"></script>
+<script defer src="{{ url_for('static', filename='np_calculator.js') }}?v={{ style_css_revision }}-teach4"></script>
+{% endif %}
+<script defer src="{{ url_for('static', filename='np_desmos.js') }}?v={{ style_css_revision }}-teach4"></script>

@@ -613,6 +613,37 @@
     return stroke.points || [];
   }
 
+  // Construct in screen pixels. Only normalized coordinates travel over the wire.
+  function geometry(type,start,end,w,h,lock) {
+    const x=start[0]*w,y=start[1]*h;
+    let dx=end[0]*w-x,dy=end[1]*h-y;
+    const length=Math.hypot(dx,dy);
+    let angle=Math.atan2(dy,dx);
+    if(lock){
+      if(type==="rect"||type==="ellipse"){
+        const size=Math.min(Math.abs(dx),Math.abs(dy));
+        dx=Math.sign(dx)*size;dy=Math.sign(dy)*size;
+      }else{
+        angle=Math.PI/4*Math.round(angle*4/Math.PI);
+        dx=length*Math.cos(angle);dy=length*Math.sin(angle);
+      }
+    }
+    function pt(u,v){return [Math.max(0,Math.min(1,(x+u)/w)),Math.max(0,Math.min(1,(y+v)/h))];}
+    const a=pt(0,0),b=pt(dx,dy);
+    let points=[a,b];
+    if(type==="rect")points=[a,pt(dx,0),b,pt(0,dy),a];
+    if(type==="ellipse"){
+      // Keep the drag origin separate from the first point on the rim.
+      points=Array.from({length:81},(_,i)=>pt(dx*(1+Math.cos(i*Math.PI/40))/2,dy*(1+Math.sin(i*Math.PI/40))/2));
+    }
+    if(type==="arrow"){
+      const head=Math.min(22,length*.32);
+      const wing=t=>pt(dx-head*Math.cos(angle+t),dy-head*Math.sin(angle+t));
+      points=[a,b,wing(.48),b,wing(-.48)];
+    }
+    return {kind:"shape",shape:"draw-"+type,points};
+  }
+
   function sampleStrokePoints(stroke) {
     if (stroke.kind === "stamp" || stroke.kind === "latex") return [[stroke.x, stroke.y]];
     if (stroke.kind === "shape") return shapeToPoints(stroke);
@@ -644,6 +675,11 @@
     var points = stroke.points || [];
     if (points.length < 2) return;
     var baseW = (stroke.width || 3) * (dpr || 1);
+    if(points.length===2 && points[0][0]===points[1][0] && points[0][1]===points[1][1]){
+      ctx.save();ctx.fillStyle=stroke.color;ctx.globalAlpha=stroke.alpha??1;
+      ctx.beginPath();ctx.arc(points[0][0]*bw,points[0][1]*bh,baseW*.65,0,Math.PI*2);ctx.fill();ctx.restore();
+      return;
+    }
     var pro = opts.pro !== false && stroke.tool !== "highlighter";
     ctx.save();
     ctx.strokeStyle = stroke.color || "#5b3df5";
@@ -667,6 +703,7 @@
       var dt = (p1[2] != null && p0[2] != null) ? Math.max(1, p1[2] - p0[2]) : 16;
       var velocity = seg / dt;
       var pressure = Math.max(0.35, Math.min(1.18, 1.08 - velocity * 16));
+      if(p1[3]>0||p0[3]>0)pressure=.35+1.05*((p0[3]||p1[3])+(p1[3]||p0[3]))/2;
       ctx.lineWidth = baseW * pressure;
       ctx.beginPath();
       ctx.moveTo(p0[0] * bw, p0[1] * bh);
@@ -819,6 +856,7 @@
   ];
 
   global.NpInkSmart = {
+    geometry:geometry,
     detectShape: detectShape,
     finalizeStroke: finalizeStroke,
     drawStroke: drawStroke,

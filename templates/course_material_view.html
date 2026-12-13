@@ -9,7 +9,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='ap_calc/ap_calc.css') }}?v={{ style_css_revision }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='ap_calc/ap_calc_lesson_ui.css') }}?v={{ style_css_revision }}">
 {% endif %}
-<script defer src="{{ url_for('static', filename='course_materials_ink_smart.js') }}?v={{ style_css_revision }}"></script>
+<script defer src="{{ url_for('static', filename='course_materials_ink_smart.js') }}?v={{ style_css_revision }}-teach5"></script>
 {% endblock %}
 
 {% block late_css %}
@@ -20,6 +20,7 @@
 {% endfor %}
 {% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='course_materials_dark.css') }}?v={{ style_css_revision }}" type="text/css">
+<link rel="stylesheet" href="{{ url_for('static', filename='np_teach.css') }}?v={{ style_css_revision }}-teach5">
 {% endblock %}
 
 {% block content %}
@@ -449,5 +450,7 @@
 <script defer src="{{ url_for('static', filename='sat11_practice.js') }}?v=21.3"></script>
 <script defer src="{{ url_for('static', filename='sat11.js') }}?v=21.3"></script>
 {% endif %}
-<script defer src="{{ url_for('static', filename='course_materials.js') }}?v={{ style_css_revision }}{% if material.sat11_studio %}-sat20.1{% endif %}"></script>
+{% for file in ['np_ink_journal','np_teach','course_materials'] %}
+<script defer src="{{ url_for('static', filename=file + '.js') }}?v={{ style_css_revision }}-teach5"></script>
+{% endfor %}
 {% endblock %}

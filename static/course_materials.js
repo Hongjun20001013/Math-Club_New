@@ -26,6 +26,8 @@
   var classroomStartApi = root.getAttribute("data-cm-classroom-start-api") || "";
   var classroomSlideApi = root.getAttribute("data-cm-classroom-slide-api") || "";
   var classroomInkApi = root.getAttribute("data-cm-classroom-ink-api") || "";
+  // The full-height studio has a tools menu. Keep live status out of the slide layout.
+  var classroomMenu = root.querySelector(".folio-header .folio-menu .folio-pop");
   var satScoreApi = root.getAttribute("data-cm-sat-score-api") || "";
   var mySatScoreApi = root.getAttribute("data-cm-my-sat-score-api") || "";
   var phase3ScoreSlideIndex = null;
@@ -1351,8 +1353,7 @@
       lastPublishedClassroomSlide = null;
       lastFollowedClassroomSlide = null;
       lastKnownSlideUpdatedAt = null;
-      inkUpdatedAt = null;
-      inkStrokes = [];
+      cancelInkGesture();
       clearLaserTrail(true);
       hideLaserPreview();
       publishLaserState(false);
@@ -1380,7 +1381,7 @@
     if (window.Sat11Studio && currentId !== previousId) window.Sat11Studio.sync(!!classroomSession);
     root.classList.toggle("is-classroom-controller", !!(classroomSession && classroomSlideApi));
     updateClassroomPaceBadge();
-    updateClassroomLiveBanner();
+    if (!classroomMenu) updateClassroomLiveBanner();
     syncInkFromSession(false);
     updateInkDock();
     if (!classroomSession) return;
@@ -1422,8 +1423,26 @@
 
   function updateClassroomPaceBadge() {
     var badge = root.querySelector("[data-cm-classroom-pace]");
+    var menuToggle = classroomMenu && classroomMenu.parentElement.querySelector("summary");
     if (!classroomSession) {
       if (badge) badge.remove();
+      if (menuToggle) menuToggle.removeAttribute("aria-describedby");
+      return;
+    }
+    var slide = parseInt((slides[idx] && slides[idx].index) || classroomSession.current_slide_index || 1, 10) || 1;
+    if (classroomMenu) {
+      if (!badge) {
+        badge = document.createElement("div");
+        badge.id = "nt-class-status";
+        badge.setAttribute("data-cm-classroom-pace", "true");
+        badge.append(document.createElement("strong"), document.createElement("span"));
+        classroomMenu.prepend(badge);
+        if (menuToggle) menuToggle.setAttribute("aria-describedby", badge.id);
+      }
+      var status = (classroomSlideApi ? "Teaching live" : "Following teacher") + " · Slide " + slide;
+      var note = classroomSlideApi ? "Students follow your slides." : "Your answers are recorded.";
+      if (badge.firstChild.textContent !== status) badge.firstChild.textContent = status;
+      if (badge.lastChild.textContent !== note) badge.lastChild.textContent = note;
       return;
     }
     if (!badge) {
@@ -1432,7 +1451,6 @@
       badge.className = "cm-classroom-pace";
       root.appendChild(badge);
     }
-    var slide = parseInt((slides[idx] && slides[idx].index) || classroomSession.current_slide_index || 1, 10) || 1;
     badge.classList.toggle("is-controller", !!classroomSlideApi);
     badge.innerHTML = classroomSlideApi
       ? "<strong>Live Sync</strong><span>Slide " + slide + "</span>"
@@ -1460,9 +1478,9 @@
     var title = classroomSession.title || "Live class";
     var slide = parseInt(classroomSession.current_slide_index, 10) || 1;
     banner.classList.toggle("is-controller", !isFollower);
-    banner.innerHTML = isFollower
-      ? "<strong>Live class active</strong><span>" + title + " · slide " + slide + " · your answers are recorded</span>"
-      : "<strong>Live class running</strong><span>" + title + " · slide " + slide + "</span>";
+    if (!banner.firstChild) banner.append(document.createElement("strong"), document.createElement("span"));
+    banner.firstChild.textContent = isFollower ? "Live class active" : "Live class running";
+    banner.lastChild.textContent = title + " · slide " + slide + (isFollower ? " · your answers are recorded" : "");
   }
 
   var classroomPollFailures = 0;
@@ -1483,11 +1501,8 @@
   var inkSizeKey = "s";
   var inkEnabled = false;
   var inkExpanded = false;
-  var inkUpdatedAt = null;
-  var inkSaveTimer = null;
   var inkCanDraw = false;
   var inkResizeObserver = null;
-  var inkSavePending = false;
   var inkDpr = 1;
   var inkLaserCanvasEl = null;
   var inkLaserCtx = null;
@@ -1504,13 +1519,31 @@
   var inkLaserPollTimer = null;
   var inkClearArmed = false;
   var inkClearArmTimer = null;
-  var inkLocalSlideCache = {};
-  var inkActiveSlideIndex = null;
   var inkPendingStamp = null;
   var inkPendingLatex = null;
   var inkFormulaPlaceMode = false;
   var inkShapeToastTimer = null;
-  var INK_DOCK_VERSION = "v10";
+  var INK_DOCK_VERSION = "v11";
+  var inkShape = "auto";
+  var inkPointer = null;
+  var inkErased = false;
+  var inkFrame = 0;
+  var inkBase = null;
+  var inkLatexLast = [];
+  var inkUser = document.getElementById("cm-lesson-meta-json")?.dataset.learningKey;
+  var inkJournal = window.NpInkJournal({
+    api: classroomInkApi, owner:isInkTeacher(),
+    localKey:inkUser ? "np.ink.1:"+inkUser+":"+lessonSlug+":" : "",
+    status:setInkStatus,
+    busy:function(){return inkDrawing;},
+    laser:function(laser){if(classroomSession){classroomSession.laser=laser;syncRemoteLaser(false);}},
+    changed:function(list){
+      inkStrokes=list;
+      redrawInkCanvas();
+      updateInkActionButtons();
+      updateInkReaderBadge();
+    }
+  });
   var INK_PREFS_KEY = "np-cm-ink-prefs-v2";
 
   var INK_SIZES = { xs: 1.5, s: 2.6, m: 4.8, l: 9 };
@@ -1518,7 +1551,8 @@
   var INK_LASER_SCALE = { xs: 0.45, s: 0.7, m: 0.95, l: 1.3 };
   var INK_SIZE_LABELS = { xs: "Extra fine", s: "Fine", m: "Medium", l: "Bold" };
   var INK_TOOL_LABELS = {
-    pen: "Pro pen",
+    cursor: "Interact",
+    pen: "Pen",
     smart: "Smart shapes",
     math: "Math ink",
     formula: "Formula pad",
@@ -1652,26 +1686,37 @@
     return !!classroomSlideApi;
   }
 
-  function cacheLocalInkForSlide(slideIndex) {
-    if (!isInkTeacher() || classroomSession || slideIndex == null) return;
-    inkLocalSlideCache[String(slideIndex)] = JSON.parse(JSON.stringify(inkStrokes));
+  function selectInkPage(){
+    if(!slides[idx])return;
+    inkJournal.select(classroomSession?.id || null,Number(slides[idx].index));
   }
 
-  function restoreLocalInkForSlide(slideIndex) {
-    if (!isInkTeacher() || classroomSession || slideIndex == null) return;
-    inkStrokes = JSON.parse(JSON.stringify(inkLocalSlideCache[String(slideIndex)] || []));
-    inkCurrentStroke = null;
-    inkUpdatedAt = null;
-    inkActiveSlideIndex = slideIndex;
-    redrawInkCanvas();
-    updateInkActionButtons();
-    updateInkReaderBadge();
+  function cancelInkGesture() {
+    if (inkFrame) cancelAnimationFrame(inkFrame);
+    inkFrame=0;
+    if(inkErased)inkJournal.change(inkStrokes);
+    inkErased=false;
+    inkDrawing=false;
+    inkLaserDragging=false;
+    inkPointer=null;
+    inkPendingLatex=null;
+    inkFormulaPlaceMode=false;
+    inkPendingStamp=null;
+    inkDockEl?.querySelectorAll("[data-ink-stamp]").forEach(b=>b.classList.remove("is-active"));
+    inkBase=null;
+    inkCurrentStroke=null;
+    hideEraserRing();
+    if(inkDockEl)disarmInkClear(inkDockEl.querySelector("[data-ink-clear]"));
   }
 
   function toggleInkToolbar() {
     if (!isInkTeacher()) return;
     updateInkDock();
-    inkExpanded = !inkExpanded;
+    if(inkExpanded){
+      inkDockEl.querySelector("[data-ink-collapse]").click();
+      return;
+    }
+    inkExpanded = true;
     if (inkExpanded) {
       inkEnabled = true;
       ensureInkLayer();
@@ -1742,6 +1787,7 @@
         (INK_SIZE_LABELS[inkSizeKey] || "Fine") +
         extra;
     }
+    window.NpTeach.sync(inkDockEl,{placement:inkPendingLatex||inkPendingStamp,live:!!classroomSession,tool:inkTool,size:inkSizeKey,color:inkColor,shape:inkShape,open:inkExpanded});
     var mathRow = inkDockEl.querySelector("[data-ink-math-row]");
     if (mathRow) {
       mathRow.hidden = inkTool !== "math";
@@ -1750,8 +1796,14 @@
 
   function renderLatexOverlays() {
     if (!inkLatexLayerEl || !slideEl) return;
-    inkLatexLayerEl.innerHTML = "";
     var latexStrokes = inkStrokes.filter(function (s) { return s && s.kind === "latex" && s.latex; });
+    if(inkLatexLast.length===latexStrokes.length && latexStrokes.every((s,i)=>inkLatexLast[i]===s)
+      && Number(inkLatexLayerEl.dataset.height)===slideEl.offsetHeight && Number(inkLatexLayerEl.dataset.width)===slideEl.offsetWidth)return;
+    inkLatexLast=latexStrokes;
+    inkLatexLayerEl.dataset.height=slideEl.offsetHeight;
+    inkLatexLayerEl.dataset.width=slideEl.offsetWidth;
+    if(inkLatexLayerEl.firstChild)window.MathJax?.typesetClear?.([inkLatexLayerEl]);
+    inkLatexLayerEl.replaceChildren();
     if (!latexStrokes.length) return;
     latexStrokes.forEach(function (stroke, idx) {
       var el = document.createElement("div");
@@ -1760,14 +1812,28 @@
       el.style.top = String(stroke.y * 100) + "%";
       el.style.color = stroke.color || inkColor;
       el.style.fontSize = Math.max(14, (stroke.size || 0.038) * slideEl.offsetHeight) + "px";
-      el.style.whiteSpace = "normal";
+      el.style.whiteSpace = "nowrap";
       el.style.maxWidth = Math.max(120, slideEl.offsetWidth * 0.55) + "px";
       el.setAttribute("data-latex-idx", String(idx));
       el.textContent = "\\(" + stroke.latex + "\\)";
       inkLatexLayerEl.appendChild(el);
     });
     if (window.MathJax && window.MathJax.typesetPromise) {
-      window.MathJax.typesetPromise([inkLatexLayerEl]).catch(function () {});
+      window.MathJax.typesetPromise([inkLatexLayerEl]).then(function(){
+        const w=inkLatexLayerEl.clientWidth,h=inkLatexLayerEl.clientHeight;
+        if(!w||!h)return;
+        for(const el of inkLatexLayerEl.children){
+          const stroke=latexStrokes[Number(el.dataset.latexIdx)];
+          if(!stroke||!el.querySelector("mjx-container")||inkLatexLast!==latexStrokes)continue;
+          const width=el.scrollWidth,height=el.offsetHeight;
+          const zoom=Math.min(1,(w-16)/Math.max(1,width),(h-12)/Math.max(1,height));
+          const dx=width*zoom/2+6,dy=height*zoom/2+5;
+          el.style.width=width+"px";el.style.maxWidth="none";
+          el.style.transform="translate(-50%,-50%) scale("+zoom+")";
+          el.style.left=Math.max(dx,Math.min(w-dx,w*stroke.x))+"px";
+          el.style.top=Math.max(dy,Math.min(h-dy,h*stroke.y))+"px";
+        }
+      }).catch(function () {});
     }
   }
 
@@ -1934,6 +2000,12 @@
     if (!input || !smart || !smart.normalizeLatexInput) return;
     var latex = smart.normalizeLatexInput(input.value);
     if (!latex) return;
+    beginFormulaPlacement(latex);
+  }
+
+  function beginFormulaPlacement(latex) {
+    if(!isInkTeacher()||!latex||latex.length>500)return false;
+    if(!inkExpanded)openInkForTeaching({tool:"math"});
     inkPendingLatex = latex;
     inkPendingStamp = null;
     inkFormulaPlaceMode = true;
@@ -1950,6 +2022,7 @@
     updateInkToolHint();
     syncInkDockState();
     if (inkFormulaPadEl) inkFormulaPadEl.hidden = true;
+    return true;
   }
 
   function placeLatexStamp(pt, latex) {
@@ -2080,7 +2153,8 @@
     var now = performance.now();
     inkLaserPos = [pt[0], pt[1]];
     var last = inkLaserTrail.length ? inkLaserTrail[inkLaserTrail.length - 1] : null;
-    if (last && Math.hypot(pt[0] - last.x, pt[1] - last.y) < inkLaserMinStep()) return;
+    if (last && Math.hypot((pt[0] - last.x) * slideEl.offsetWidth,
+                            (pt[1] - last.y) * slideEl.offsetHeight) < 1.25) return;
     inkLaserTrail.push({ x: pt[0], y: pt[1], t: now });
     pruneLaserTrail(now);
     ensureLaserLoop();
@@ -2219,6 +2293,7 @@
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         slide_index: parseInt(slide.index, 10),
+        session_id:classroomSession.id,
         laser: {
           active: !!active,
           x: active && inkLaserPos ? inkLaserPos[0] : null,
@@ -2400,6 +2475,9 @@
         disarmInkClear(inkDockEl.querySelector("[data-ink-clear]"));
         inkExpanded = false;
         inkEnabled = false;
+        cancelInkGesture();
+        closeFormulaPad();
+        redrawInkCanvas();
         publishLaserState(false);
         clearLaserTrail(true);
         hideLaserPreview();
@@ -2410,7 +2488,9 @@
 
     inkDockEl.querySelectorAll("[data-ink-tool]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        if(inkDrawing) return;
         inkTool = btn.getAttribute("data-ink-tool") || "pen";
+        if(inkTool!=="math")closeFormulaPad();
         inkPendingStamp = null;
         inkPendingLatex = null;
         inkFormulaPlaceMode = false;
@@ -2427,9 +2507,7 @@
         } else {
           hideLaserPreview();
         }
-        if (!inkEnabled && inkTool !== "eraser") {
-          inkEnabled = true;
-        }
+        inkEnabled = inkTool!=="cursor";
         if (inkTool !== "laser") {
           publishLaserState(false);
           clearLaserTrail(true);
@@ -2515,12 +2593,7 @@
     var undoBtn = inkDockEl.querySelector("[data-ink-undo]");
     if (undoBtn) {
       undoBtn.addEventListener("click", function () {
-        if (!inkStrokes.length) return;
-        inkStrokes.pop();
-        inkCurrentStroke = null;
-        redrawInkCanvas();
-        scheduleInkSave();
-        updateInkActionButtons();
+        inkJournal.undo(false);
       });
     }
 
@@ -2537,9 +2610,6 @@
         inkCurrentStroke = null;
         redrawInkCanvas();
         scheduleInkSave();
-        if (isInkTeacher() && !classroomSession && slides[idx]) {
-          cacheLocalInkForSlide(slides[idx].index);
-        }
         updateInkActionButtons();
       });
     }
@@ -2550,7 +2620,9 @@
     var undoBtn = inkDockEl.querySelector("[data-ink-undo]");
     var clearBtn = inkDockEl.querySelector("[data-ink-clear]");
     var hasStrokes = inkStrokes.length > 0;
-    if (undoBtn) undoBtn.disabled = !hasStrokes;
+    if (undoBtn) undoBtn.disabled = !inkJournal.canUndo();
+    var redoBtn=inkDockEl.querySelector("[data-ink-redo]");
+    if(redoBtn)redoBtn.disabled=!inkJournal.canRedo();
     if (clearBtn) clearBtn.disabled = !hasStrokes;
   }
 
@@ -2558,9 +2630,13 @@
     if (!inkDockEl) return;
     var statusEl = inkDockEl.querySelector("[data-ink-status]");
     if (!statusEl) return;
-    statusEl.classList.remove("is-synced", "is-pending", "is-drawing");
+    statusEl.classList.remove("is-synced", "is-pending", "is-drawing","is-error");
     if (kind) statusEl.classList.add(kind);
-    if (text) statusEl.setAttribute("title", text);
+    if (text) {
+      statusEl.setAttribute("title", text);
+      statusEl.setAttribute("aria-label",text);
+      statusEl.dataset.caption=text;
+    }
   }
 
   function syncInkDockState() {
@@ -2578,14 +2654,14 @@
     }
     if (!inkExpanded) hideLaserPreview();
     if (!inkDockEl) return;
-    if (inkTool === "laser" && inkExpanded) inkEnabled = true;
+    if (inkExpanded) inkEnabled = inkTool!=="cursor";
     var railEl = inkDockEl.querySelector(".np-cm-ink-rail");
     if (railEl) {
       railEl.classList.toggle("is-laser-tool", inkTool === "laser");
     }
     if (inkTool !== "laser") hideLaserPreview();
-    root.classList.toggle("is-pen-active", !!(inkEnabled && isInkTeacher() && inkTool !== "laser"));
-    root.classList.toggle("is-laser-active", !!(inkEnabled && isInkTeacher() && inkTool === "laser"));
+    root.classList.toggle("is-pen-active", !!(inkExpanded && inkEnabled && isInkTeacher() && inkTool !== "laser"));
+    root.classList.toggle("is-laser-active", !!(inkExpanded && inkEnabled && isInkTeacher() && inkTool === "laser"));
     if (inkCanvasEl) {
       var laserMode = inkTool === "laser" && inkEnabled && inkExpanded;
       var drawable = !!(inkCanDraw && inkEnabled && isInkTeacher() && inkTool !== "eraser" && inkTool !== "laser");
@@ -2650,9 +2726,14 @@
     }
     if (!inkDockEl.innerHTML || inkDockEl.getAttribute("data-cm-ink-version") !== INK_DOCK_VERSION) {
       inkDockEl.innerHTML = buildInkDockHtml();
+      window.NpTeach.prepare(inkDockEl,{
+        shape:function(value){inkShape=value;updateInkToolHint();},
+        redo:function(){inkJournal.undo(true);}
+      });
       inkDockEl.setAttribute("data-cm-ink-version", INK_DOCK_VERSION);
       inkDockEl.removeAttribute("data-cm-ink-bound");
       bindInkDockEvents();
+      inkJournal.notify();
     }
     inkDockEl.querySelectorAll("[data-ink-tool]").forEach(function (b) {
       b.classList.toggle("is-active", b.getAttribute("data-ink-tool") === inkTool);
@@ -2689,7 +2770,11 @@
     if (!inkCtx || !inkCanvasEl) return;
     inkCtx.setTransform(1, 0, 0, 1, 0, 0);
     inkCtx.clearRect(0, 0, inkCanvasEl.width, inkCanvasEl.height);
-    inkStrokes.forEach(function (stroke) { drawInkStroke(stroke); });
+    if (inkBase && inkDrawing && inkCurrentStroke && inkBase.width===inkCanvasEl.width && inkBase.height===inkCanvasEl.height){
+      inkCtx.drawImage(inkBase,0,0);
+    } else {
+      inkStrokes.forEach(function (stroke) { drawInkStroke(stroke); });
+    }
     if (inkCurrentStroke) drawInkStroke(inkCurrentStroke);
     renderLatexOverlays();
   }
@@ -2731,18 +2816,58 @@
     return stroke && stroke.points ? stroke.points : [];
   }
 
-  function eraseStrokesNearPoint(pt, radius) {
-    if (!pt) return false;
-    radius = radius == null ? inkEraserRadius() : radius;
-    var before = inkStrokes.length;
-    inkStrokes = inkStrokes.filter(function (stroke) {
-      var pts = strokeHitPoints(stroke);
-      if (!pts.length) return false;
-      return !pts.some(function (p) {
-        return Math.hypot(p[0] - pt[0], p[1] - pt[1]) <= radius;
+  function eraseStrokesNearPoint(pt) {
+    const w=slideEl.offsetWidth,h=slideEl.offsetHeight;
+    const x=pt[0]*w,y=pt[1]*h,r=Math.max(8,inkEraserRadius()*w);
+    const before=inkStrokes.length;
+    const formulas=inkLatexLayerEl.querySelectorAll("[data-latex-idx]");
+    let index=0;
+    inkStrokes=inkStrokes.filter(function(stroke){
+      if(stroke.kind==="latex"){
+        const el=formulas[index++];
+        if(el){
+          const a=el.getBoundingClientRect(),b=inkCanvasEl.getBoundingClientRect();
+          if(x+b.x+r>=a.left&&x+b.x-r<=a.right&&y+b.y+r>=a.top&&y+b.y-r<=a.bottom)return false;
+        }
+      }
+      const pts=strokeHitPoints(stroke);
+      const radius=r+(stroke.kind==="stamp"?h*stroke.size*.55:stroke.width*.5||0);
+      return !pts.some(function(p,i){
+        const prev=pts[i-1]||p;
+        const a=p[0]*w-x,b=p[1]*h-y;
+        const dx=prev[0]*w-x-a,dy=prev[1]*h-y-b;
+        const t=Math.max(0,Math.min(1,-(a*dx+b*dy)/(dx*dx+dy*dy||1)));
+        return (a+t*dx)**2+(b+t*dy)**2<=radius**2;
       });
     });
-    return inkStrokes.length !== before;
+    if(before!==inkStrokes.length){
+      inkErased=true;
+      redrawInkCanvas();
+    }
+  }
+
+  function updateStrokePosition(e) {
+    const stroke=inkCurrentStroke;
+    if(!stroke)return;
+    const a=stroke.origin||stroke.points[0],w=slideEl.offsetWidth,h=slideEl.offsetHeight;
+    const events=e.getCoalescedEvents?.();
+    const samples=events?.length ? events : [e];
+    for(const sample of samples){
+      const p=inkPointFromEvent(sample);
+      if(!p)continue;
+      const last=stroke.points[stroke.points.length-1];
+      if(Math.hypot((last[0]-p[0])*w,(last[1]-p[1])*h)<.65)continue;
+      if(inkTool==="smart" && inkShape!=="auto"){
+        const shape=window.NpInkSmart.geometry(inkShape,a,p,w,h,e.shiftKey);
+        stroke.origin=a;
+        Object.assign(stroke,shape);
+      }else{
+        p.push(Math.round(sample.timeStamp));
+        if(sample.pointerType==="pen"&&sample.pressure>0)p.push(+sample.pressure.toFixed(3));
+        stroke.points.push(p);
+      }
+    }
+    if(!inkFrame)inkFrame=requestAnimationFrame(function(){inkFrame=0;redrawInkCanvas();});
   }
 
   function inkPointFromEvent(e) {
@@ -2766,29 +2891,10 @@
       if (!inkLaserDragging) hideLaserPreview();
     });
     inkCanvasEl.addEventListener("pointerdown", function (e) {
-      if (!inkCanDraw || !isInkTeacher() || !inkEnabled) return;
+      if (!inkCanDraw || !isInkTeacher() || !inkEnabled || !inkExpanded || inkPointer!==null || !e.isPrimary || e.button!==0) return;
       e.preventDefault();
       var pt = inkPointFromEvent(e);
       if (!pt) return;
-      if (inkTool === "laser") {
-        inkLaserDragging = true;
-        pushLaserTrailPoint(pt);
-        moveLaserPreview(pt);
-        scheduleLaserPublish(true);
-        inkCanvasEl.setPointerCapture(e.pointerId);
-        return;
-      }
-      if (inkTool === "eraser") {
-        inkDrawing = true;
-        moveEraserRing(pt);
-        if (eraseStrokesNearPoint(pt)) {
-          redrawInkCanvas();
-          scheduleInkSave();
-          updateInkActionButtons();
-        }
-        inkCanvasEl.setPointerCapture(e.pointerId);
-        return;
-      }
       if (inkTool === "math" && inkPendingLatex) {
         placeLatexStamp(pt, inkPendingLatex);
         return;
@@ -2811,22 +2917,40 @@
         }
         return;
       }
+      inkPointer=e.pointerId;
+      inkCanvasEl.setPointerCapture(e.pointerId);
+      if(inkTool==="laser"){
+        inkLaserDragging=true;
+        pushLaserTrailPoint(pt);
+        moveLaserPreview(pt);
+        scheduleLaserPublish(true);
+        return;
+      }
       inkDrawing = true;
+      if(inkTool==="eraser"){
+        moveEraserRing(pt);
+        eraseStrokesNearPoint(pt);
+        return;
+      }
       hideEraserRing();
+      if(inkStrokes.length){
+        inkBase=document.createElement("canvas");
+        inkBase.width=inkCanvasEl.width;inkBase.height=inkCanvasEl.height;
+        inkBase.getContext("2d").drawImage(inkCanvasEl,0,0);
+      }
       var style = inkStrokeStyle(inkColor, inkTool);
       inkCurrentStroke = {
-        points: [[pt[0], pt[1], Date.now()]],
+        points: [[pt[0],pt[1],Math.round(e.timeStamp),e.pointerType==="pen"&&e.pressure>0?+e.pressure.toFixed(3):0]],
         color: style.color,
         width: style.width,
         alpha: style.alpha,
         tool: style.tool,
       };
       setInkStatus("is-drawing", "Drawing…");
-      inkCanvasEl.setPointerCapture(e.pointerId);
       redrawInkCanvas();
     });
     inkCanvasEl.addEventListener("pointermove", function (e) {
-      if (!inkEnabled || !inkExpanded) return;
+      if (!inkEnabled || !inkExpanded || !e.isPrimary || (inkPointer!==null && inkPointer!==e.pointerId)) return;
       var pt = inkPointFromEvent(e);
       if (inkTool === "laser") {
         if (!pt) return;
@@ -2845,22 +2969,16 @@
       if (!inkDrawing) return;
       e.preventDefault();
       if (!pt) return;
-      if (inkTool === "eraser") {
-        if (eraseStrokesNearPoint(pt)) {
-          redrawInkCanvas();
-          scheduleInkSave();
-          updateInkActionButtons();
-        }
-        return;
-      }
-      if (!inkCurrentStroke) return;
-      var pts = inkCurrentStroke.points;
-      var last = pts[pts.length - 1];
-      if (Math.hypot(pt[0] - last[0], pt[1] - last[1]) < 0.0012) return;
-      pts.push([pt[0], pt[1], Date.now()]);
-      redrawInkCanvas();
+      if(inkTool==="eraser") eraseStrokesNearPoint(pt);
+      else updateStrokePosition(e);
     });
     function finishStroke(e) {
+      if(inkPointer!==e.pointerId)return;
+      inkPointer=null;
+      if(e.type==="pointerup" && inkCurrentStroke)updateStrokePosition(e);
+      if(inkFrame)cancelAnimationFrame(inkFrame);
+      inkFrame=0;
+      inkBase=null;
       if (inkTool === "laser") {
         inkLaserDragging = false;
         if (inkLaserPreviewEl) inkLaserPreviewEl.classList.remove("is-drawing");
@@ -2873,14 +2991,25 @@
       }
       if (!inkDrawing) return;
       inkDrawing = false;
-      if (inkTool !== "eraser" && inkCurrentStroke && inkCurrentStroke.points.length >= 2) {
+      if(inkErased){
+        inkErased=false;
+        scheduleInkSave();
+        updateInkActionButtons();
+      }
+      if(inkTool!=="eraser" && inkCurrentStroke){
+        if(inkCurrentStroke.points.length===1)inkCurrentStroke.points.push(inkCurrentStroke.points[0].slice());
+        if(inkCurrentStroke.points.length>800){
+          const all=inkCurrentStroke.points;
+          inkCurrentStroke.points=Array.from({length:800},(_,i)=>all[Math.round(i*(all.length-1)/799)]);
+        }
         var smart = inkSmart();
         var finalized = inkCurrentStroke;
-        if (smart && smart.finalizeStroke && inkTool === "smart") {
+        if (smart && smart.finalizeStroke && inkTool === "smart" && inkShape==="auto") {
           finalized = smart.finalizeStroke(inkCurrentStroke, inkTool) || inkCurrentStroke;
           var toast = shapeToastLabel(finalized);
           if (toast) showInkShapeToast(toast);
         }
+        delete finalized.origin;
         inkStrokes.push(finalized);
         scheduleInkSave();
         updateInkActionButtons();
@@ -2889,81 +3018,22 @@
       try { inkCanvasEl.releasePointerCapture(e.pointerId); } catch (err) {}
       redrawInkCanvas();
       updateInkReaderBadge();
-      if (!inkSavePending) setInkStatus("is-synced", inkStrokes.length ? "Synced" : "Ready");
+      inkJournal.notify();
     }
     inkCanvasEl.addEventListener("pointerup", finishStroke);
     inkCanvasEl.addEventListener("pointercancel", finishStroke);
+    inkCanvasEl.addEventListener("lostpointercapture", finishStroke);
   }
 
   function scheduleInkSave() {
-    if (!classroomInkApi || !classroomSlideApi || !classroomSession) return;
-    inkSavePending = true;
-    setInkStatus("is-pending", "Saving…");
-    if (inkSaveTimer) window.clearTimeout(inkSaveTimer);
-    inkSaveTimer = window.setTimeout(publishInkStrokes, 280);
-  }
-
-  function publishInkStrokes() {
-    if (!classroomInkApi || !classroomSession) return;
-    var slide = slides[idx];
-    if (!slide) return;
-    fetch(classroomInkApi, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        slide_index: parseInt(slide.index, 10),
-        strokes: inkStrokes,
-      }),
-    })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        inkSavePending = false;
-        if (data && data.ok && data.updated_at) inkUpdatedAt = data.updated_at;
-        setInkStatus("is-synced", inkStrokes.length ? "Synced · " + inkStrokes.length : "Ready");
-      })
-      .catch(function () {
-        inkSavePending = false;
-        setInkStatus("is-pending", "Sync retry…");
-      });
-  }
-
-  function loadInkForCurrentSlide(force) {
-    if (!classroomInkApi || !classroomSession) return;
-    var slide = slides[idx];
-    if (!slide) return;
-    var slideIndex = parseInt(slide.index, 10);
-    fetch(
-      classroomInkApi + "?slide_index=" + encodeURIComponent(slideIndex),
-      { credentials: "same-origin" }
-    )
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data || !data.ok) return;
-        if (!force && data.updated_at && data.updated_at === inkUpdatedAt) {
-          if (data.laser && classroomSession) classroomSession.laser = data.laser;
-          syncRemoteLaser(false);
-          return;
-        }
-        inkUpdatedAt = data.updated_at || null;
-        inkStrokes = Array.isArray(data.strokes) ? data.strokes : [];
-        inkCurrentStroke = null;
-        if (data.laser && classroomSession) classroomSession.laser = data.laser;
-        ensureInkLayer();
-        redrawInkCanvas();
-        updateInkActionButtons();
-        updateInkReaderBadge();
-        syncRemoteLaser(false);
-        clearLaserTrail(true);
-      })
-      .catch(function () {});
+    inkJournal.change(inkStrokes);
   }
 
   function syncInkFromSession(force) {
+    selectInkPage();
     if (!classroomSession) {
       if (!isInkTeacher()) {
         inkStrokes = [];
-        inkUpdatedAt = null;
         if (inkLayerEl) inkLayerEl.hidden = true;
         clearLaserTrail(true);
         hideEraserRing();
@@ -2977,17 +3047,12 @@
     }
     ensureInkLayer();
     if (inkLayerEl) inkLayerEl.hidden = false;
-    var remoteInkAt = classroomSession.ink_updated_at || null;
-    if (force || remoteInkAt !== inkUpdatedAt) {
-      loadInkForCurrentSlide(force);
-    } else {
-      syncRemoteLaser(force);
-    }
+    inkJournal.refresh(force,classroomSession.ink_updated_at || null);
+    syncRemoteLaser(force);
     if (classroomSlideApi) {
       stopLaserPoll();
     } else {
       startLaserPoll();
-      syncRemoteLaser(force);
     }
   }
   function loadClassroomSession() {
@@ -3795,6 +3860,7 @@
       if (resumeOffered || (resumeEl && !resumeEl.hidden)) {
         consumeResumeBanner();
       }
+      if(idx!==targetIdx)cancelInkGesture();
       idx = targetIdx;
       if (root.classList.contains("np-cm-viewer--ap-calc") && window.ApCalcLessonUI) {
         window.ApCalcLessonUI.markLessonStarted();
@@ -4423,15 +4489,9 @@
     syncPaceTimer(slide);
     updateClassroomPaceBadge();
     publishCurrentClassroomSlide();
-    if (isInkTeacher() && !classroomSession && inkActiveSlideIndex !== null && slide.index !== inkActiveSlideIndex) {
-      cacheLocalInkForSlide(inkActiveSlideIndex);
-    }
     ensureInkLayer();
-    if (isInkTeacher() && !classroomSession) {
-      restoreLocalInkForSlide(slide.index);
-    } else {
-      loadInkForCurrentSlide(true);
-    }
+    selectInkPage();
+    if(classroomSession)inkJournal.refresh(true);
     if (kind === "intro" && !root.classList.contains("np-cm-viewer--ap-calc")) injectIntroOverview();
     if (kind === "closing") injectClosingCheckpointCta();
     if (kind === "score") {
@@ -4488,6 +4548,7 @@
     if (resumeOffered || (resumeEl && !resumeEl.hidden)) {
       consumeResumeBanner();
     }
+    cancelInkGesture();
     idx = (idx + delta + slides.length) % slides.length;
     if (root.classList.contains("np-cm-viewer--ap-calc") && window.ApCalcLessonUI) {
       window.ApCalcLessonUI.markLessonStarted();
@@ -4620,7 +4681,15 @@
     if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || tag === "MATH-FIELD") return;
     if (e.target && e.target.isContentEditable) return;
     if (e.target && e.target.closest && e.target.closest("#s11-dialog")) return;
-    if (e.target && e.target.closest && e.target.closest("#np-board-panel, math-field, [contenteditable='true']")) return;
+    if(e.defaultPrevented||e.isComposing||e.target?.closest?.("#np-board-panel,#np-desmos-panel,math-field,[contenteditable=true],dialog,.np-cm-formula-pad"))return;
+    if(window.NpBoard?.isOpen()||window.NpDesmos?.isOpen())return;
+    if(e.metaKey||e.ctrlKey||e.altKey){
+      if(isInkTeacher()&&inkExpanded&&!e.altKey&&(e.metaKey||e.ctrlKey)&&/^[zy]$/i.test(e.key)){
+        e.preventDefault();
+        inkJournal.undo(e.shiftKey||e.key.toLowerCase()==="y");
+      }
+      return;
+    }
     if (document.documentElement.classList.contains("np-board-is-open")) {
       // Board owns keyboard while open (typing formulas / pen undo).
       if (e.key !== "Escape") return;
@@ -4637,85 +4706,19 @@
       toggleInkToolbar();
       return;
     }
-    if ((e.key === "u" || e.key === "U") && isInkTeacher() && inkStrokes.length) {
-      e.preventDefault();
-      inkStrokes.pop();
-      inkCurrentStroke = null;
-      redrawInkCanvas();
-      scheduleInkSave();
-      updateInkActionButtons();
-      return;
-    }
-    if ((e.key === "l" || e.key === "L") && isInkTeacher() && inkExpanded) {
-      e.preventDefault();
-      inkTool = "laser";
-      inkEnabled = true;
-      if (inkDockEl) {
-        inkDockEl.querySelectorAll("[data-ink-tool]").forEach(function (b) {
-          b.classList.toggle("is-active", b.getAttribute("data-ink-tool") === "laser");
-        });
+    if(isInkTeacher() && inkExpanded && !e.shiftKey){
+      if(e.key==="Escape"&&(inkPendingStamp||inkPendingLatex)){
+        e.preventDefault();inkDockEl.querySelector('[data-ink-tool="math"]').click();return;
       }
-      updateInkToolHint();
-      syncInkDockState();
-      return;
-    }
-    if ((e.key === "e" || e.key === "E") && isInkTeacher() && inkExpanded) {
-      e.preventDefault();
-      inkTool = "eraser";
-      inkEnabled = true;
-      inkPendingStamp = null;
-      if (inkDockEl) {
-        inkDockEl.querySelectorAll("[data-ink-tool]").forEach(function (b) {
-          b.classList.toggle("is-active", b.getAttribute("data-ink-tool") === "eraser");
-        });
+      var letter=e.key.toLowerCase();
+      if(letter==="u"){e.preventDefault();inkJournal.undo(false);return;}
+      var tool={p:"pen",v:"cursor",m:"smart",g:"math",h:"highlighter",e:"eraser",l:"laser",f:"math"}[letter];
+      if(tool){
+        e.preventDefault();
+        inkDockEl.querySelector('[data-ink-tool="'+tool+'"]').click();
+        if(letter==="f")openFormulaPad();
+        return;
       }
-      updateInkToolHint();
-      syncInkDockState();
-      saveInkPrefs();
-      return;
-    }
-    if ((e.key === "m" || e.key === "M") && isInkTeacher() && inkExpanded) {
-      e.preventDefault();
-      inkTool = "smart";
-      inkEnabled = true;
-      inkPendingStamp = null;
-      if (inkDockEl) {
-        inkDockEl.querySelectorAll("[data-ink-tool]").forEach(function (b) {
-          b.classList.toggle("is-active", b.getAttribute("data-ink-tool") === "smart");
-        });
-      }
-      updateInkToolHint();
-      syncInkDockState();
-      saveInkPrefs();
-      return;
-    }
-    if ((e.key === "f" || e.key === "F") && isInkTeacher() && inkExpanded) {
-      e.preventDefault();
-      inkTool = "math";
-      inkEnabled = true;
-      if (inkDockEl) {
-        inkDockEl.querySelectorAll("[data-ink-tool]").forEach(function (b) {
-          b.classList.toggle("is-active", b.getAttribute("data-ink-tool") === "math");
-        });
-      }
-      openFormulaPad();
-      updateInkToolHint();
-      syncInkDockState();
-      return;
-    }
-    if ((e.key === "g" || e.key === "G") && isInkTeacher() && inkExpanded) {
-      e.preventDefault();
-      inkTool = "math";
-      inkEnabled = true;
-      if (inkDockEl) {
-        inkDockEl.querySelectorAll("[data-ink-tool]").forEach(function (b) {
-          b.classList.toggle("is-active", b.getAttribute("data-ink-tool") === "math");
-        });
-      }
-      updateInkToolHint();
-      syncInkDockState();
-      saveInkPrefs();
-      return;
     }
     if ((e.key === "[" || e.key === "]") && isInkTeacher() && inkExpanded) {
       e.preventDefault();
@@ -4778,8 +4781,11 @@
   window.NpInk = {
     available: function () { return isInkTeacher(); },
     toggle: function () { toggleInkToolbar(); },
-    isOpen: function () { return !!inkExpanded; }
+    isOpen: function () { return !!inkExpanded && inkTool!=="cursor"; },
+    isExpanded: function(){return inkExpanded;},
+    placeFormula:beginFormulaPlacement
   };
+  window.NpTeach.mount(root);
   setFocusMode(loadFocusMode(), { fullscreen: false });
   ensurePhase3ScoreSlide();
   if (!progress.answers) progress.answers = {};

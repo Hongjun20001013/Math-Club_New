@@ -47,7 +47,7 @@
   var activeText = null;
   var dpr = Math.max(1, window.devicePixelRatio || 1);
   var lineSeq = 0;
-  var prefs = { theme: "slate", dock: "right", fontStep: 0, input: "math", mode: "type", grid: false };
+  var prefs = { theme: "slate", dock: "right", fontStep: 0, input: "math", mode: "type", paper: "blank" };
   var minimized = false;
   var peeking = false;
   var clearArmed = false;
@@ -65,7 +65,7 @@
         prefs.fontStep = Math.max(-2, Math.min(4, Number(raw.fontStep) || 0));
         prefs.input = raw.input === "text" ? "text" : "math";
         prefs.mode = raw.mode === "draw" ? "draw" : "type";
-        prefs.grid = !!raw.grid;
+        prefs.paper = pageTypes.includes(raw.paper) ? raw.paper : raw.grid ? "grid" : "blank";
       }
     } catch (e) {}
   }
@@ -135,7 +135,7 @@
     panel.classList.toggle("is-fx-input", prefs.input !== "text");
     panel.classList.toggle("is-abc-input", prefs.input === "text");
     panel.querySelectorAll("[data-np-board-input]").forEach(function (btn) {
-      var on = btn.getAttribute("data-np-board-input") === prefs.input;
+      var on = mode === "type" && btn.getAttribute("data-np-board-input") === prefs.input;
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
@@ -151,6 +151,13 @@
       return;
     }
     var textEl = activeText;
+    if (textEl && !textEl.textContent) {
+      var adjacent = neighborSeg(textEl, -1) || neighborSeg(textEl, 1);
+      if (adjacent && adjacent.tagName === "MATH-FIELD") {
+        focusMath(adjacent, "end");
+        return;
+      }
+    }
     if (!textEl && lines.length) {
       var segs = lineSegs(lines[lines.length - 1]);
       textEl = segs.filter(function (el) { return el.classList.contains("np-board-text"); }).pop() || segs[0];
@@ -196,6 +203,7 @@
     var hasInk = strokes.length > 0;
     panel.classList.toggle("has-content", hasWrite || hasInk || lines.length > 1);
     if (emptyHint) emptyHint.hidden = hasWrite || hasInk || lines.length > 1;
+    updatePages();
     scheduleSave();
   }
 
@@ -345,9 +353,188 @@
     });
   }
 
+  // Keep all pages in the same per-tab scratchbook. A pre-upgrade single
+  // page becomes page one. Only mathematical source and strokes are stored.
+  var pages = [{}], pageIndex = 0, redoPages = [];
+  var revealed = 0;
+  var sheet = panel.querySelector(".npb-sheet");
+  var settings = control("settings");
+  var status = control("storage");
+  var axes = document.createElement("canvas");
+  axes.className = "npb-axes";
+  paperEl.appendChild(axes);
+  var pageTypes = ["blank", "grid", "axes", "dots"];
+  function control(name) {
+    return panel.querySelector("[data-np-board-" + name + "]");
+  }
+
+  function openSettings(on) {
+    sheet.hidden = !on;
+    settings.setAttribute("aria-expanded", String(on));
+    if (!on) disarmClear();
+  }
+  settings.setAttribute("aria-controls", sheet.id);
+  openSettings(false);
+  settings.addEventListener("click", function () { openSettings(sheet.hidden); });
+  document.addEventListener("pointerdown", function (e) {
+    if (!sheet.hidden && !sheet.contains(e.target) && !settings.contains(e.target)) openSettings(false);
+  }, true);
+  function updatePages() {
+    control("prev").disabled = !pageIndex;
+    control("next").disabled = pageIndex + 1 >= pages.length;
+    control("page").textContent = (pageIndex + 1) + " / " + pages.length;
+    undoBtn.disabled = !strokes.length;
+    redoBtn.disabled = !redoStack.length;
+    control("reveal").disabled = lines.filter(function (line) { return !lineIsEmpty(line); }).length < 2;
+    copyBtn.disabled = !lines.some(function (line) { return !lineIsEmpty(line); });
+  }
+
+  // During a reveal, handwritten annotations are held back until the final
+  // line. This avoids exposing the worked answer before the class predicts it.
+  function showStep(count) {
+    var written = lines.filter(function (line) { return !lineIsEmpty(line); });
+    revealed = count < written.length ? count : 0;
+    panel.classList.toggle("npb-showing", !!revealed);
+    linesEl.inert = !!revealed;
+    lines.forEach(function (line) {
+      var i = written.indexOf(line);
+      line.row.classList.toggle("npb-covered", !!revealed && i >= revealed);
+    });
+    control("reveal").querySelector("span").textContent = revealed
+      ? "Next · " + revealed + " / " + written.length : "Reveal steps";
+    if (count && written.length) {
+      written[Math.min(count, written.length) - 1].row.scrollIntoView({ block: "nearest" });
+    }
+  }
+  control("reveal").addEventListener("click", function () {
+    showStep(revealed + 1);
+  });
+  control("stop").addEventListener("click", function () { showStep(0); });
+
+  function restorePage(index) {
+    var data = pages[index];
+    pageIndex = index;
+    drawing = null;
+    strokes = Array.isArray(data.strokes) ? data.strokes : [];
+    redoStack = redoPages[index] || [];
+    if (pageTypes.includes(data.paper)) prefs.paper = data.paper;
+    applyGrid();
+    hydrateLines(data);
+    surface.scrollTop = 0;
+    resizeCanvas();
+    redraw();
+    syncContentState();
+  }
+  function showPage(index) {
+    if (!contentReady || restoring || index < 0 || index > pages.length || index === pageIndex) return false;
+    showStep(0);
+    openSettings(false);
+    pages[pageIndex] = serializeContent();
+    redoPages[pageIndex] = redoStack;
+    if (index === pages.length) pages.push({ paper: prefs.paper });
+    restoring = true;
+    restorePage(index);
+    restoring = false;
+    setMode(mode);
+    saveContent();
+    return true;
+  }
+  control("prev").onclick = function () { showPage(pageIndex - 1); };
+  control("next").onclick = function () { showPage(pageIndex + 1); };
+  control("new").onclick = function () { showPage(pages.length); };
+  window.addEventListener("pagehide", saveContent);
+  function openForWriting() {
+    if (!isOpen()) setOpen(true);
+    if (minimized) setMinimized(false);
+    openSettings(false);
+    setPeeking(false);
+    return restoreContent();
+  }
+  async function appendMath(latex) {
+    if (typeof latex !== "string" || !latex.trim()) return false;
+    await openForWriting();
+    if (!contentReady || !await ensureMathLive() || !isOpen() || minimized) return false;
+    if (revealed) showStep(0);
+    applyInputKind("math", false, true);
+    var line = lines[lines.length - 1];
+    if (!line || !lineIsEmpty(line)) line = addLine(false);
+    // Build an independent MathLive field instead of writing over the user's selection.
+    var field = createMathField(latex.trim());
+    line.body.replaceChildren(field);
+    activeField = null;
+    activeText = null;
+    setMode("type");
+    line.row.scrollIntoView({ block: "nearest" });
+    syncContentState();
+    saveContent();
+    return true;
+  }
+
+  function renderAxes() {
+    var w = surface.clientWidth, h = surface.clientHeight;
+    if (prefs.paper !== "axes" || !w || !h) return;
+    var scale = Math.min(3, window.devicePixelRatio || 1);
+    axes.width = Math.round(w * scale);
+    axes.height = Math.round(h * scale);
+    axes.style.width = w + "px";
+    axes.style.height = h + "px";
+    var g = axes.getContext("2d");
+    var dx = w / 2, dy = h / 2;
+    g.setTransform(scale, 0, 0, scale, dx * scale, dy * scale);
+    var unit = graphUnit(w, h);
+    var dark = prefs.theme !== "paper";
+    var faint = dark ? "#b7a5fc32" : "#5a34d621";
+    var strong = dark ? "#c4b9ed" : "#675991";
+    function segment(x, y, a, b, color) {
+      g.strokeStyle = color;
+      g.beginPath();
+      g.moveTo(x, y);
+      g.lineTo(a, b);
+      g.stroke();
+    }
+    g.fillStyle = strong;
+    g.font = '500 11px system-ui, sans-serif';
+    g.textAlign = "center";
+    for (var i = 1; i * unit < Math.max(dx, dy); i++) {
+      [-i, i].forEach(function (k) {
+        var p = k * unit;
+        segment(p, -dy, p, dy, faint);
+        segment(-dx, p, dx, p, faint);
+        segment(p, -3, p, 3, strong);
+        segment(-3, p, 3, p, strong);
+        if (k % 2 === 0) {
+          if (Math.abs(p) < dx - 23) g.fillText(String(k).replace("-", "−"), p, 16);
+          if (Math.abs(p) < dy - 23) g.fillText(String(-k).replace("-", "−"), -14, p + 4);
+        }
+      });
+    }
+    g.fillText("0", -10, 15);
+    g.lineWidth = 1.5;
+    segment(-dx, 0, dx - 6, 0, strong);
+    segment(0, dy, 0, 6 - dy, strong);
+    [-1, 1].forEach(function (sign) {
+      segment(dx - 6, 0, dx - 12, sign * 4, strong);
+      segment(0, 6 - dy, sign * 4, 12 - dy, strong);
+    });
+    g.font = "italic 17px Georgia, serif";
+    g.fillText("x", dx - 16, -9);
+    g.fillText("y", 14, 20 - dy);
+  }
+  function graphUnit(w, h) {
+    return Math.max(20, Math.min(48, Math.floor(Math.min(w, h) / 12)));
+  }
   function applyGrid() {
-    if (paperEl) paperEl.classList.toggle("is-grid", !!prefs.grid);
-    if (gridBtn) gridBtn.classList.toggle("is-active", !!prefs.grid);
+    panel.dataset.paper = prefs.paper;
+    coordinate.hidden = true;
+    var label = { blank: "Blank", grid: "Grid", axes: "Axes", dots: "Dots" };
+    var next = pageTypes[(pageTypes.indexOf(prefs.paper) + 1) % pageTypes.length];
+    gridBtn.querySelector("span").textContent = label[prefs.paper];
+    gridBtn.title = "Switch to " + label[next].toLowerCase();
+    gridBtn.setAttribute("aria-label", label[prefs.paper] + " paper. " + gridBtn.title);
+    themeBtn.title = prefs.theme === "paper" ? "Switch to slate" : "Switch to light paper";
+    themeBtn.setAttribute("aria-label", themeBtn.title);
+    renderAxes();
+    redraw();
   }
 
   function setPeeking(on) {
@@ -358,7 +545,13 @@
 
   function setMinimized(on) {
     minimized = !!on;
+    panel.setAttribute("aria-hidden", String(!isOpen() || minimized));
+    toggles.forEach(function (btn) {
+      btn.classList.toggle("is-active", isOpen() && !minimized);
+      btn.setAttribute("aria-pressed", String(isOpen() && !minimized));
+    });
     panel.classList.toggle("is-minimized", minimized);
+    if (minimized) openSettings(false);
     if (restoreBtn) restoreBtn.hidden = !minimized;
     document.documentElement.classList.toggle("np-board-is-minimized", minimized);
     document.documentElement.classList.toggle("np-board-is-open", isOpen() && !minimized);
@@ -383,15 +576,22 @@
           try { return { k: "m", v: String(el.getValue("latex") || "") }; } catch (err) { return { k: "m", v: "" }; }
         });
       }),
+      paper: prefs.paper,
       strokes: strokes
     };
   }
 
   function saveContent() {
-    if (restoring) return;
+    if (restoring || !contentReady) return;
+    pages[pageIndex] = serializeContent();
     try {
-      sessionStorage.setItem(CONTENT_KEY, JSON.stringify(serializeContent()));
-    } catch (e) {}
+      sessionStorage.setItem(CONTENT_KEY, JSON.stringify({ pages: pages, index: pageIndex }));
+      status.textContent = "Pages are saved in this tab.";
+      panel.classList.remove("npb-unsaved");
+    } catch (e) {
+      status.textContent = "Storage is full or unavailable. Copy your work before reloading.";
+      panel.classList.add("npb-unsaved");
+    }
   }
 
   function scheduleSave() {
@@ -429,40 +629,30 @@
 
   function restoreContent() {
     if (restorePromise) return restorePromise;
-    var data = null;
-    try { data = JSON.parse(sessionStorage.getItem(CONTENT_KEY) || "null"); } catch (e) { data = null; }
-    if (!data || typeof data !== "object") {
-      contentReady = true;
-      restorePromise = Promise.resolve(false);
-      return restorePromise;
-    }
     restoring = true;
-    var hasMath = Array.isArray(data.lines) && data.lines.some(function (row) {
-      return (row || []).some(function (seg) { return seg && seg.k === "m"; });
+    var data;
+    try { data = JSON.parse(sessionStorage.getItem(CONTENT_KEY) || "null"); } catch (e) {}
+    if (data && typeof data === "object") {
+      pages = Array.isArray(data.pages) && data.pages.length ? data.pages : [data];
+      pageIndex = pages[data.index] ? data.index : 0;
+    }
+    var hasMath = pages.some(function (page) {
+      return Array.isArray(page.lines) && page.lines.some(function (row) {
+        return row.some(function (seg) { return seg.k === "m"; });
+      });
     });
-    function apply() {
-      if (Array.isArray(data.lines) && data.lines.length) hydrateLines(data);
-      strokes = Array.isArray(data.strokes) ? data.strokes : [];
-      redoStack = [];
+    restorePromise = (hasMath ? ensureMathLive() : Promise.resolve(true)).then(function (ok) {
+      if (!ok) {
+        // Preserve the existing tab data if the math engine cannot be reached.
+        restoring = false;
+        restorePromise = null;
+        return false;
+      }
+      restorePage(pageIndex);
       restoring = false;
       contentReady = true;
-      redraw();
-      syncContentState();
       return true;
-    }
-    if (hasMath) {
-      restorePromise = ensureMathLive().then(function (ok) {
-        if (!ok) {
-          restoring = false;
-          contentReady = true;
-          return false;
-        }
-        return apply();
-      });
-      return restorePromise;
-    }
-    apply();
-    restorePromise = Promise.resolve(true);
+    });
     return restorePromise;
   }
 
@@ -546,14 +736,15 @@
       applyFontStep();
       applyInputKind(null, true, true);
       nudgeAwayFromDesmos();
-      restoreContent().then(function () {
+      restoreContent().then(function (ok) {
+        if (!ok || !isOpen() || minimized) return;
         resizeCanvas();
         setMode(prefs.mode || "type");
-        if (mode === "type" && prefs.input === "math" && lines.length && !activeField) enterMathInput();
         syncContentState();
       });
       ensureMathLive();
     } else {
+      openSettings(false);
       drawing = null;
       activeField = null;
       activeText = null;
@@ -624,9 +815,9 @@
 
   function resizeCanvas() {
     if (!canvas || !ctx || !surface) return;
-    var rect = surface.getBoundingClientRect();
-    var w = Math.max(1, Math.round(rect.width));
-    var h = Math.max(1, Math.round(rect.height));
+    var w = Math.max(1, surface.clientWidth);
+    var h = Math.max(1, surface.clientHeight, linesEl.offsetHeight);
+    renderAxes();
     dpr = Math.max(1, window.devicePixelRatio || 1);
     var needW = Math.round(w * dpr);
     var needH = Math.round(h * dpr);
@@ -639,14 +830,59 @@
     redraw();
   }
 
+  var snap = true;
+  var coordinate = control("point");
+  var clearPoint;
+  control("snap").onclick = function () {
+    snap = !snap;
+    this.setAttribute("aria-pressed", String(snap));
+    coordinate.hidden = true;
+  };
+
+  function slopeLabel(rise, run) {
+    if (!run) return rise ? "Vertical · undefined slope" : "";
+    if (!rise) return "m = 0";
+    var a = Math.abs(rise), b = Math.abs(run);
+    while (b) {
+      var remainder = a % b;
+      a = b;
+      b = remainder;
+    }
+    var num = Math.abs(rise) / a, den = Math.abs(run) / a;
+    return "m = " + (rise * run < 0 ? "−" : "") + num + (den === 1 ? "" : "/" + den);
+  }
   function pointerPos(event) {
     var rect = canvas.getBoundingClientRect();
-    return { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    var pt = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    if (prefs.paper !== "axes" || tool !== "line" || !snap) return pt;
+    var w = surface.clientWidth, h = surface.clientHeight;
+    var unit = graphUnit(w, h);
+    function grid(value, dim) {
+      var max = Math.floor((dim / 2 - 2) / unit);
+      return Math.max(-max, Math.min(max, Math.round(value / unit)));
+    }
+    var x = grid(pt.x - w / 2, w), y = grid(h / 2 - pt.y, h);
+    pt = { x: w / 2 + x * unit, y: h / 2 - y * unit };
+    var start = drawing && drawing.points[0];
+    var label = start && slopeLabel(Math.round((start.y - pt.y) / unit), Math.round((pt.x - start.x) / unit));
+    window.clearTimeout(clearPoint);
+    coordinate.textContent = ("(" + x + ", " + y + ")").replace(/-/g, "−") + (label ? "    " + label : "");
+    coordinate.hidden = false;
+    return pt;
   }
 
   function drawStroke(stroke) {
     if (!ctx || !stroke || !stroke.points || !stroke.points.length) return;
     ctx.save();
+    if (stroke.graph && prefs.paper === "axes") {
+      var f = graphUnit(surface.clientWidth, surface.clientHeight) / stroke.graph.unit;
+      ctx.translate(surface.clientWidth / 2, surface.clientHeight / 2);
+      ctx.scale(f, f);
+      ctx.translate(-stroke.graph.x, -stroke.graph.y);
+    }
+    var palette = {"#f8fafc":"#241940", "#1c1917":"#241940", "#fbbf24":"#ad6500", "#f87171":"#ca2c3d", "#34d399":"#008068", "#60a5fa":"#155ed4"};
+    var pigment = prefs.theme === "paper" ? palette[stroke.color] || stroke.color
+      : stroke.color === "#1c1917" ? "#f8fafc" : stroke.color;
     if (stroke.tool === "eraser") {
       ctx.globalCompositeOperation = "destination-out";
       ctx.strokeStyle = "rgba(0,0,0,1)";
@@ -654,12 +890,12 @@
       ctx.globalAlpha = 1;
     } else if (stroke.tool === "highlighter") {
       ctx.globalCompositeOperation = "source-over";
-      ctx.strokeStyle = stroke.color;
+      ctx.strokeStyle = pigment;
       ctx.lineWidth = Math.max(14, stroke.size * 3.4);
       ctx.globalAlpha = 0.38;
     } else {
       ctx.globalCompositeOperation = "source-over";
-      ctx.strokeStyle = stroke.color;
+      ctx.strokeStyle = pigment;
       ctx.lineWidth = stroke.size;
       ctx.globalAlpha = 1;
     }
@@ -667,8 +903,11 @@
     ctx.lineJoin = "round";
     ctx.beginPath();
     ctx.moveTo(stroke.points[0].x, stroke.points[0].y);
+    if (stroke.points.length === 1) ctx.lineTo(stroke.points[0].x + 0.01, stroke.points[0].y);
     for (var i = 1; i < stroke.points.length; i++) {
-      ctx.lineTo(stroke.points[i].x, stroke.points[i].y);
+      var pt = stroke.points[i], next = stroke.points[i + 1];
+      if (next) ctx.quadraticCurveTo(pt.x, pt.y, (pt.x + next.x) / 2, (pt.y + next.y) / 2);
+      else ctx.lineTo(pt.x, pt.y);
     }
     ctx.stroke();
     ctx.restore();
@@ -681,6 +920,8 @@
   }
 
   function setMode(next) {
+    if (revealed) showStep(0);
+    var wasDrawing = mode === "draw";
     mode = next === "draw" ? "draw" : "type";
     prefs.mode = mode;
     savePrefs();
@@ -691,16 +932,26 @@
       btn.classList.toggle("is-active", on);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
+    applyInputKind(null, true, true);
     if (mode === "type") {
-      if (lines.length) focusLine(lines[lines.length - 1], "end");
-      else addLine(true);
+      coordinate.hidden = true;
+      if (!lines.length) addLine(true);
+      else if (wasDrawing || (!activeField && !activeText)) {
+        var last = lines[lines.length - 1];
+        var math = lineSegs(last).filter(function (el) { return el.tagName === "MATH-FIELD"; }).pop();
+        if (prefs.input === "math" && math) focusMath(math, "end");
+        else focusLine(last, "end");
+      }
     } else {
       drawing = null;
     }
+    resizeCanvas();
   }
 
   function setTool(next) {
-    tool = next === "eraser" ? "eraser" : next === "highlighter" ? "highlighter" : "pen";
+    coordinate.hidden = true;
+    tool = ["eraser", "highlighter", "line"].includes(next) ? next : "pen";
+    panel.dataset.nib = tool;
     panel.classList.toggle("is-eraser", tool === "eraser");
     panel.classList.toggle("is-highlighter", tool === "highlighter");
     panel.querySelectorAll("[data-np-board-tool]").forEach(function (btn) {
@@ -878,11 +1129,14 @@
     sel.addRange(range);
   }
 
+  // Move the caret before the next key event. Waiting for a rendered frame
+  // can leave the first keystroke after Enter on the preceding line.
   function focusText(el, where) {
     if (!el) return;
     activeText = el;
     activeField = null;
-    window.requestAnimationFrame(function () {
+    queueMicrotask(function () {
+      if (!el.isConnected || activeText !== el || !isOpen() || minimized || mode !== "type" || revealed) return;
       try {
         el.focus();
         if (where === "start") setCaretOffset(el, 0);
@@ -891,11 +1145,27 @@
     });
   }
 
+  // MathLive may defer native focus until the newly attached field has
+  // finished mounting. Keep fast typing after Enter on the intended row.
+  var pendingMath = null;
+  linesEl.addEventListener("keydown", function (event) {
+    var next = pendingMath;
+    if (!next || next !== activeField || !next.isConnected || event.target === next ||
+        event.target.tagName !== "MATH-FIELD" || event.isComposing ||
+        event.ctrlKey || event.metaKey || event.altKey || event.key.length !== 1) return;
+    event.preventDefault();
+    event.stopPropagation();
+    next.executeCommand(["typedText", event.key]);
+    syncContentState();
+  }, true);
+
   function focusMath(field, where) {
     if (!field) return;
     activeField = field;
+    pendingMath = document.activeElement === field ? null : field;
     activeText = null;
-    window.requestAnimationFrame(function () {
+    queueMicrotask(function () {
+      if (!field.isConnected || activeField !== field || !isOpen() || minimized || mode !== "type" || revealed) return;
       try {
         field.focus();
         if (where === "start" && field.executeCommand) field.executeCommand("moveToMathfieldStart");
@@ -953,8 +1223,7 @@
       if (event.key === "Enter" && !event.shiftKey) {
         event.preventDefault();
         buf = "";
-        var created = addLine(true);
-        if (created) focusLine(created, "start");
+        addLine(true);
         return;
       }
       if (event.key === "$") {
@@ -1057,6 +1326,7 @@
       try { field.setValue(latex); } catch (e) {}
     }
     field.addEventListener("focus", function () {
+      pendingMath = null;
       var line = lineFromEl(field);
       if (line) line.row.classList.add("is-active");
       activeField = field;
@@ -1217,7 +1487,8 @@
     var before = full.slice(0, cut);
     var after = full.slice(offset);
     ensureMathLive().then(function (ok) {
-      if (!ok || !textEl || !textEl.parentNode) return;
+      if (!ok || !textEl || !textEl.isConnected || !isOpen()) return;
+      if (full !== textEl.textContent || minimized) return;
       textEl.textContent = before;
       var field = createMathField(latex || "");
       var afterEl = createTextSeg(after);
@@ -1356,6 +1627,7 @@
   }
 
   function clearBoard() {
+    showStep(0);
     strokes = [];
     redoStack = [];
     drawing = null;
@@ -1428,28 +1700,31 @@
     return false;
   }
 
+  function startStroke(event) {
+    if (mode !== "draw" || !event.isPrimary || event.button !== 0 || drawing || revealed) return;
+    event.preventDefault();
+    redoStack = [];
+    var p = pointerPos(event);
+    drawing = {
+      pointerId: event.pointerId,
+      tool: tool,
+      color: color,
+      size: size,
+      graph: prefs.paper === "axes" ? {x: surface.clientWidth / 2, y: surface.clientHeight / 2,
+        unit: graphUnit(surface.clientWidth, surface.clientHeight)} : null,
+      points: [p]
+    };
+    try { canvas.setPointerCapture(event.pointerId); } catch (e) {}
+    drawStroke(drawing);
+  }
+
   function initDrawing() {
     if (!canvas || canvas.dataset.ready === "1") return;
     canvas.dataset.ready = "1";
-
-    canvas.addEventListener("pointerdown", function (event) {
-      if (mode !== "draw") return;
-      event.preventDefault();
-      redoStack = [];
-      var p = pointerPos(event);
-      drawing = {
-        pointerId: event.pointerId,
-        tool: tool,
-        color: color,
-        size: size,
-        points: [p]
-      };
-      try { canvas.setPointerCapture(event.pointerId); } catch (e) {}
-      drawStroke(drawing);
-    });
-
+    canvas.addEventListener("pointerdown", startStroke);
     canvas.addEventListener("pointermove", function (event) {
       if (!drawing || drawing.pointerId !== event.pointerId) return;
+      if (drawing.tool === "line" || event.shiftKey) drawing.points.length = 1;
       drawing.points.push(pointerPos(event));
       redraw();
       drawStroke(drawing);
@@ -1457,7 +1732,11 @@
 
     function endStroke(event) {
       if (!drawing || drawing.pointerId !== event.pointerId) return;
-      if (drawing.points.length > 1) strokes.push(drawing);
+      if (event.type !== "pointercancel") {
+        if (drawing.tool === "line") drawing.points = [drawing.points[0], pointerPos(event)];
+        strokes.push(drawing);
+      }
+      clearPoint = window.setTimeout(function () { coordinate.hidden = true; }, 2100);
       drawing = null;
       redraw();
       syncContentState();
@@ -1521,6 +1800,7 @@
         event.preventDefault();
         event.stopPropagation();
         applyDock(btn.getAttribute("data-np-board-dock"));
+        openSettings(false);
       });
     });
 
@@ -1548,9 +1828,10 @@
       gridBtn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
-        prefs.grid = !prefs.grid;
+        prefs.paper = pageTypes[(pageTypes.indexOf(prefs.paper) + 1) % pageTypes.length];
         savePrefs();
         applyGrid();
+        saveContent();
       });
     }
 
@@ -1558,7 +1839,9 @@
       peekBtn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
-        setPeeking(!peeking);
+        openSettings(false);
+        setPeeking(true);
+        window.setTimeout(function () { setPeeking(false); }, 2100);
       });
     }
 
@@ -1574,8 +1857,9 @@
       newlineBtn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
+        var existing = lines.length;
         setMode("type");
-        addLine(true);
+        if (existing) addLine(true);
       });
     }
 
@@ -1591,8 +1875,14 @@
       btn.addEventListener("click", function (event) {
         event.preventDefault();
         event.stopPropagation();
-        setMode("type");
-        applyInputKind(btn.getAttribute("data-np-board-input"));
+        var kind = btn.getAttribute("data-np-board-input");
+        if (!lines.length) {
+          applyInputKind(kind, false, true);
+          setMode("type");
+        } else {
+          setMode("type");
+          applyInputKind(kind);
+        }
       });
     });
 
@@ -1604,10 +1894,18 @@
       });
       ro.observe(panel);
       if (surface) ro.observe(surface);
+      if (linesEl) ro.observe(linesEl);
     }
 
+    var compact = window.matchMedia("(max-width: 720px), (max-height: 470px)");
+    var wasCompact = compact.matches;
     window.addEventListener("resize", function () {
       if (!isOpen()) return;
+      if (compact.matches || wasCompact || prefs.dock === "present" || prefs.dock === "wide") {
+        wasCompact = compact.matches;
+        applyDock(prefs.dock, true);
+        return;
+      }
       applyLayout({
         left: panel.offsetLeft,
         top: panel.offsetTop,
@@ -1618,11 +1916,12 @@
     });
 
     surface.addEventListener("pointerdown", function (event) {
-      if (event.pointerType === "pen" && mode === "type") {
+      if (event.pointerType === "pen" && mode === "type" && !revealed && !event.target.closest("button")) {
         setMode("draw");
+        startStroke(event);
         return;
       }
-      if (mode !== "type") return;
+      if (mode !== "type" || revealed) return;
       if (event.target.closest("math-field, .np-board-text, button")) return;
       if (!lines.length) {
         addLine(true);
@@ -1709,11 +2008,20 @@
         togglePenOrInk();
         return;
       }
-      if (!isOpen() || minimized) return;
+      if (!isOpen() || minimized || e.target.closest?.("#np-desmos-panel")) return;
+      if (revealed && !typing && !e.metaKey && !e.ctrlKey && !e.altKey &&
+          (e.key === "ArrowRight" || e.key === "ArrowLeft")) {
+        e.preventDefault();
+        e.stopPropagation();
+        showStep(e.key === "ArrowRight" ? revealed + 1 : Math.max(1, revealed - 1));
+        return;
+      }
       if (e.key === "Escape") {
         e.preventDefault();
         e.stopPropagation();
-        setMinimized(true);
+        if (!sheet.hidden) openSettings(false);
+        else if (revealed) showStep(0);
+        else setMinimized(true);
         return;
       }
       if (e.key === "Alt") {
@@ -1750,6 +2058,11 @@
     close: function () { setOpen(false); },
     minimize: function () { if (isOpen()) setMinimized(true); },
     openPen: openInPenMode,
+    appendMath: appendMath,
+    newPage: async function () {
+      await openForWriting();
+      return showPage(pages.length);
+    },
     clear: clearBoard,
     setMode: setMode,
     isOpen: function () { return isOpen() && !minimized; },
