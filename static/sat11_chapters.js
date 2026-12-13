@@ -81,7 +81,11 @@
   map.insertAdjacentHTML('beforeend','<svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true" fill="currentColor"><path d="M0 0h5v5H0zm7 0h5v5H7zM0 7h5v5H0zm7 0h5v5H7z"/></svg>');
   one('.folio-heading').append(map);
   const links=units.slice(1).map(u=>{
-    const b=button('np-unit-link','',()=>go(u.start));
+    const b=button('np-unit-link','',()=>{
+      // Replaying a chapter opener should not reset the current exercise.
+      if(page===u.start&&window.NPTurn?.replay)return window.NPTurn.replay(page);
+      go(u.start);
+    });
     b.dataset.to=u.start;
     b.title=u.title+' · '+range(u);
     b.setAttribute('aria-label',b.title);

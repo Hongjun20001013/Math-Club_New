@@ -14,9 +14,9 @@
 
 {% block late_css %}
 {% if material.sat11_studio %}
-<link rel="stylesheet" href="{{ url_for('static', filename='sat11.css') }}?v=21.2">
+<link rel="stylesheet" href="{{ url_for('static', filename='sat11.css') }}?v=21.3">
 {% for file in ['sat11_objects','sat11_price','sat11_distance','sat11_graph','sat11_motion','sat11_match','sat11_popcorn','sat11_atlas','sat11_finale','sat11_journey','sat11_triptych','sat11_lab','sat11_machine','sat11_spreads','sat11_cinema','sat11_coach','sat11_repair','sat11_evidence','sat11_gallery','sat11_chapters','sat11_challenge','np_path','sat11_mentor'] %}
-<link rel="stylesheet" href="{{ url_for('static', filename=file + '.css') }}?v=21.2">
+<link rel="stylesheet" href="{{ url_for('static', filename=file + '.css') }}?v=21.3">
 {% endfor %}
 {% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='course_materials_dark.css') }}?v={{ style_css_revision }}" type="text/css">
@@ -444,10 +444,10 @@
 {% endif %}
 {% if material.sat11_studio %}
 {% for file in ['sat11_objects','sat11_price','sat11_distance','sat11_graph','sat11_kinetic','sat11_motion','sat11_match','sat11_popcorn','sat11_repair','sat11_evidence','sat11_jewel','sat11_atlas','sat11_finale','sat11_journey','sat11_triptych','sat11_lab','sat11_machine','sat11_spreads','sat11_cinema','sat11_edition','sat11_gallery','sat11_chapters','sat11_challenge','np_path','sat11_mentor'] %}
-<script defer src="{{ url_for('static', filename=file + '.js') }}?v=21.2"></script>
+<script defer src="{{ url_for('static', filename=file + '.js') }}?v=21.3"></script>
 {% endfor %}
-<script defer src="{{ url_for('static', filename='sat11_practice.js') }}?v=21.2"></script>
-<script defer src="{{ url_for('static', filename='sat11.js') }}?v=21.2"></script>
+<script defer src="{{ url_for('static', filename='sat11_practice.js') }}?v=21.3"></script>
+<script defer src="{{ url_for('static', filename='sat11.js') }}?v=21.3"></script>
 {% endif %}
 <script defer src="{{ url_for('static', filename='course_materials.js') }}?v={{ style_css_revision }}{% if material.sat11_studio %}-sat20.1{% endif %}"></script>
 {% endblock %}

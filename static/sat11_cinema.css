@@ -73,7 +73,28 @@ html[data-np-cut="proof"]::view-transition-image-pair(np-sum){
 @keyframes np-out-focus{0%{opacity:1}68%,100%{opacity:0;transform:translateY(-10px) scale(.99)}}
 @keyframes np-in-focus{0%,26%{opacity:0;transform:translateY(22px) scale(1.014)}100%{opacity:1;transform:none}}
 @keyframes np-gild{0%,100%{transform:none}43%{transform:scale(1.05);filter:drop-shadow(0 0 10px #c3a4ff)}}
-.sat11-studio .np-silk.np-local{animation:np-passage var(--np-dur) var(--np-curve) both}
+/* The classroom sheet sits between the lesson and its controls. Its edge
+   follows the same curve as the snapshot turn, even in reverse. */
+.sat11-studio .np-local-turn{
+ position:fixed;z-index:5;overflow:hidden;contain:strict;isolation:isolate;
+ pointer-events:none!important;animation:np-sheet-finish var(--np-dur) linear both;
+}
+.sat11-studio .np-local-turn *{pointer-events:none!important}
+.sat11-studio .np-local-turn::before{
+ content:"";position:absolute;inset:0;
+ background:linear-gradient(120deg,#8854f133,transparent 44%,#cba9ff52),var(--paper);
+ opacity:.8;animation:np-peel var(--np-dur) var(--np-curve) both;
+}
+.sat11-studio .np-silk.np-local{
+ position:absolute;view-transition-name:none;animation:np-passage var(--np-dur) var(--np-curve) both;
+}
+html[data-np-cut="soft"] .sat11-studio .np-local-turn::before{
+ background:var(--paper);animation:np-dissolve var(--np-dur) ease-out both;
+}
+@keyframes np-sheet-finish{0%,82%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+ .sat11-studio .np-local-turn{display:none!important}
+}
 
 /* Chapter threshold. All motion is local to the stage. The dock, header,
    shortcuts and projector controls remain available throughout the cut. */
@@ -84,6 +105,9 @@ html[data-np-cut="instrument"] .sat11-studio .npc-interlude {
   animation:npc-finish var(--npc-d) both;
 }
 .sat11-studio .npc-interlude *{pointer-events:none!important;box-sizing:border-box}
+html[data-np-cut="instrument"] .sat11-studio .npt-slot :is(.npt-cover,.npt-ticks){
+  animation-play-state:paused;
+}
 .sat11-studio .npc-interlude .npc-cloth{
   position:absolute;inset:0;overflow:hidden;
   background:

@@ -35,8 +35,9 @@
   };
   preference();
   q('.folio-pop').append(menu);
-  reduce.addEventListener('change',()=>{preference();flight?.skipTransition?.();if(flight?.instrument)clear();});
+  reduce.addEventListener('change',()=>{preference();flight?.skipTransition?.();if(flight?.local)clear();});
   const reduced=()=>reduce.matches||mode===2;
+  const teaching=()=>root.matches('.is-classroom-live,.is-focus-mode')||window.NpInk?.isOpen?.();
   const seams=new Map();
   // The edge of each sheet follows the same cubic curve as the page mask.
   // Static vector light paths ride on a single composited surface.
@@ -181,7 +182,7 @@
     const layer=document.createElement('div');
     layer.className='npc-interlude';
     layer.setAttribute('aria-hidden','true');layer.inert=true;layer.dataset.model=i;
-    const duration=1050;
+    const duration=teaching()?960:1050;
     const w=area.width,h=area.height;
     const size=Math.min(w*.77,h*.66,548);
     const y=h*(w<h*.8 ? .391 : .366);
@@ -226,6 +227,10 @@
       echo.append(map);layer.prepend(echo);layer.classList.add('npc-shared');
       q('.npc-cloth',layer).insertAdjacentHTML('afterend','<div class="npc-iris"></div>');
     }
+    playLayer(layer,id,duration,'npc-finish');
+    return pending;
+  }
+  function playLayer(layer,id,duration,finish){
     root.append(layer);
     const end=()=>{
       if(id!==token)return;
@@ -235,24 +240,49 @@
     // it before the event reaches any of the normal classroom controls.
     const abort=new AbortController(),opts={capture:true,passive:true,signal:abort.signal};
     const timeout=setTimeout(end,duration+60);
-    flight={instrument:true,skipTransition(){
+    flight={local:true,instrument:finish==='npc-finish',skipTransition(){
       clearTimeout(timeout);abort.abort();layer.remove();
     }};
     for(const name of ['pointerdown','wheel','keydown','resize','pagehide'])window.addEventListener(name,end,opts);
     document.addEventListener('visibilitychange',end,opts);
     layer.addEventListener('animationend',event=>{
-      if(event.animationName==='npc-finish')end();
+      if(event.animationName===finish)end();
       if(event.animationName==='npc-echo')event.target.remove();
     },opts);
-    return pending;
+  }
+  // Draw immediately for sync and ink. A clipped sheet of light carries
+  // the turn without moving the canvas or copying student work.
+  function stageTurn(effect,id){
+    const area=q('.np-cm-slide-stage')?.getBoundingClientRect();
+    if(!area?.width||!area.height){clear();return;}
+    const layer=document.createElement('div');
+    layer.className='np-local-turn';
+    layer.inert=true;
+    layer.setAttribute('aria-hidden','true');
+    layer.style.cssText=`left:${area.x}px;top:${area.y}px;width:${area.width}px;height:${area.height}px`;
+    if(effect!=='soft'){
+      const seam=document.createElement('div');
+      seam.className='np-silk np-local';
+      seam.innerHTML=glass(effect);
+      layer.append(seam);
+    }
+    playLayer(layer,id,900,'np-sheet-finish');
+  }
+  function replay(n){
+    if(mode!==0||reduced()||document.hidden||!entries.has(n)||Number(root.dataset.s11)!==n)return;
+    if(flight){flight.skipTransition?.();clear();}
+    interlude(n,()=>{},++token,n);
   }
   function route(n,draw){
-    const id=++token,prev=Number(root.dataset.s11);
+    const prev=Number(root.dataset.s11);
+    // A second sync timestamp for the current page is a refresh, not a turn.
+    if(n===prev&&flight?.local)return draw();
+    const id=++token;
     const now=performance.now(),rush=now-stamp<(flight?.instrument?400:235);
     if(flight){flight.skipTransition?.();clear();}
-    if(!prev||n===prev||reduced()||document.hidden||root.classList.contains('is-classroom-live')||window.NpInk?.isOpen?.()){
-      return draw();
-    }
+    if(n===prev||reduced()||document.hidden)return draw();
+    // A link to a chapter opener should have the same entrance as the map.
+    if(!prev&&(mode!==0||!entries.has(n)))return draw();
     stamp=now;
     if(!rush && mode===0 && entries.has(n))return interlude(n,draw,id,prev);
     const dir=n<prev?'back':'next';
@@ -262,12 +292,16 @@
     if(effect==='skip'){html.dataset.npCut='skip';try{return draw();}finally{clear();}}
     html.dataset.npCut=effect;
     html.dataset.npDir=dir;
-    const native=typeof document.startViewTransition==='function';
+    if(teaching()||typeof document.startViewTransition!=='function'){
+      const pending=draw();
+      if(id===token)stageTurn(effect,id);
+      return pending;
+    }
     const paint=()=>{
       if(id!==token)return;
       const pending=draw();
-      if(pair&&native)return Promise.resolve(pending).then(()=>{if(id===token)pickMath();});
-      if(effect!=='soft' && (effect!=='proof' || !native)){
+      if(pair)return Promise.resolve(pending).then(()=>{if(id===token)pickMath();});
+      if(effect!=='soft' && effect!=='proof'){
         const overlay=document.createElement('div');
         overlay.className='np-silk';overlay.setAttribute('aria-hidden','true');
         overlay.innerHTML=glass(effect);
@@ -275,13 +309,6 @@
       }
       return pending;
     };
-    if(!native){
-      const pending=paint();
-      q('.np-silk')?.classList.add('np-local');
-      const end=setTimeout(()=>{if(id===token)clear();},boundary?870:630);
-      flight={skipTransition(){clearTimeout(end);}};
-      return pending;
-    }
     if(pair)pickMath();
     let rendered=false;
     try{
@@ -304,5 +331,5 @@
       if(!rendered)draw();
     }
   }
-  window.NPTurn={route,reduced};
+  window.NPTurn={route,reduced,replay};
 })();

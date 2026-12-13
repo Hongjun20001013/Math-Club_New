@@ -147,8 +147,7 @@
     if(stops.length!==4||layout.classList.contains('nj-map'))return;
     layout.classList.add('nj-map');
     // A cinematic wipe already supplies the entrance animation.
-    if(!window.NPTurn?.reduced() && !document.documentElement.hasAttribute('data-np-cut') &&
-       !body.closest('.is-classroom-live')) layout.classList.add('nj-intro');
+    if(!window.NPTurn?.reduced() && !document.documentElement.hasAttribute('data-np-cut')) layout.classList.add('nj-intro');
     layout.querySelector('.folio-title').innerHTML='What will you <em>learn?</em>';
     layout.querySelector('.folio-copy').textContent='Start with the balance or pick a question.';
     stops.forEach(exhibit);
