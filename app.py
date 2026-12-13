@@ -727,10 +727,11 @@ def _backup_database_now(
             return None
     stamp = datetime.utcnow().strftime("%Y%m%dT%H%M%SZ")
     dest = os.path.join(RENDER_BACKUP_DIR, f"sat-{stamp}.db")
-    db = g.pop("db", None)
+    # Flush the request's writes for the separate read-only snapshot connection.
+    # init_db() and other callers still own this handle until Flask teardown.
+    db = g.get("db")
     if db is not None:
         db.commit()
-        db.close()
     _sqlite_backup_file(DB_PATH, dest)
     with open(marker, "w", encoding="utf-8") as fh:
         fh.write(stamp)
