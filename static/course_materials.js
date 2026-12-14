@@ -1385,6 +1385,7 @@
     syncInkFromSession(false);
     updateInkDock();
     if (!classroomSession) return;
+    if (window.NPRoute && checkpointState.active) closeCheckpoint();
     var remoteSlide = parseInt(classroomSession.current_slide_index, 10) || 0;
     var currentSlide = slides[idx] ? parseInt(slides[idx].index, 10) : 0;
     if (classroomSlideApi) {
@@ -3178,6 +3179,17 @@
   }
 
   var livePopoverOpen = false;
+  var studioLiveButton = null;
+  if (classroomMenu && classroomSummaryApi && liveResultsEl) {
+    studioLiveButton = document.createElement("button");
+    studioLiveButton.type = "button";
+    studioLiveButton.className = "nt-live-results";
+    studioLiveButton.hidden = true;
+    studioLiveButton.onclick = function () {
+      liveResultsEl.querySelector("[data-cm-live-open]")?.click();
+    };
+    classroomMenu.prepend(studioLiveButton);
+  }
   var liveSections = { dist: true, students: true, overview: false, missing: true };
 
   function liveSection(key, title, badge, inner) {
@@ -3196,6 +3208,7 @@
 
   function renderLiveResults(slide) {
     if (!liveResultsEl || !classroomSummaryApi || !slide) return;
+    if (studioLiveButton) studioLiveButton.hidden = true;
     var isQuestion = slide.kind === "question" || slide.kind === "practice" || slide.kind === "example";
     if (!isQuestion) {
       liveResultsEl.hidden = true;
@@ -3336,6 +3349,11 @@
     var popover = liveResultsEl.querySelector("[data-cm-live-popover]");
     var closeBtn = liveResultsEl.querySelector("[data-cm-live-close]");
     if (!openBtn || !popover) return;
+    if (studioLiveButton) {
+      studioLiveButton.hidden = false;
+      studioLiveButton.textContent = classroomSession ? "Live results" : "Live class controls";
+      openBtn.hidden = true;
+    }
     openBtn.onclick = function () {
       livePopoverOpen = popover.hidden;
       popover.hidden = !popover.hidden;
@@ -3549,23 +3567,24 @@
     if (counter) counter.textContent = (pos + 1) + " / " + total;
     if (bar) bar.style.width = String(Math.round((pos / total) * 100)) + "%";
     if (sub) {
-      sub.textContent = "Drawn from this lesson — " + total + " questions from your slides.";
+      sub.textContent = window.NPRoute ? "Five fresh questions · Practice only" : "Drawn from this lesson — " + total + " questions from your slides.";
     }
 
     var mcq = body.querySelector("[data-cm-mcq]");
-    initCheckpointMcq(mcq, function (isCorrect) {
+    initCheckpointMcq(mcq, function (isCorrect, selected) {
       checkpointState.results.push({
         slide_index: item.slide_index,
         title: item.title,
         correct: isCorrect,
         answer_index: item.answer_index
       });
-      if (isCorrect && progress.done.indexOf(item.slide_index) === -1) {
+      if (item.feedback) window.NPRoute.feedback(body, item, selected, isCorrect);
+      if (!item.feedback && isCorrect && progress.done.indexOf(item.slide_index) === -1) {
         markDone(item.slide_index);
       }
       if (nextBtn) {
         nextBtn.hidden = false;
-        nextBtn.textContent = pos + 1 >= total - 1 ? "See results" : "Next question →";
+        nextBtn.textContent = pos + 1 >= total ? "See results" : "Next question →";
       }
       if (window.MathJax && window.MathJax.typesetPromise) {
         window.MathJax.typesetPromise([body]).catch(function () {});
@@ -3592,7 +3611,8 @@
     if (body) body.innerHTML = "";
     if (foot) foot.hidden = true;
     if (bar) bar.style.width = "100%";
-    if (counter) counter.textContent = score + " / " + total;
+    if (counter) counter.textContent = window.NPRoute ? total + " / " + total : score + " / " + total;
+    if (window.NPRoute) checkpointEl.querySelector(".np-cm-checkpoint-dialog").scrollTop = 0;
 
     var rec = loadCheckpointRecord();
     if (score > rec.best_score || !rec.best_total) {
@@ -3636,7 +3656,9 @@
         " of " +
         total +
         " correct on this run.</p>" +
-        (rec.best_score > score
+        (window.NPRoute
+          ? '<p class="np-cm-checkpoint-best">Practice only. Check your independent progress in My plan.</p>'
+          : rec.best_score > score
           ? "<p class=\"np-cm-checkpoint-best\">Best: " + rec.best_score + "/" + rec.best_total + "</p>"
           : "<p class=\"np-cm-checkpoint-best\">New personal best!</p>") +
         "</div>" +
@@ -3685,7 +3707,8 @@
 
   function openCheckpoint() {
     if (!checkpointEl || !checkpointItems.length) return;
-    checkpointState.order = shuffleArray(checkpointItems);
+    if (window.NPRoute && classroomSession) return;
+    checkpointState.order = window.NPRoute ? window.NPRoute.review() : shuffleArray(checkpointItems);
     checkpointState.cursor = 0;
     checkpointState.results = [];
     checkpointState.active = true;
@@ -3880,6 +3903,7 @@
 
   function findNextChallenge(fromIdx) {
     for (var i = fromIdx + 1; i < slides.length; i++) {
+      if (window.NPRoute?.optional(slides[i].index)) continue;
       var k = slides[i].kind;
       if (k === "question" || k === "practice" || k === "example") return slides[i];
     }
@@ -4529,6 +4553,9 @@
       loadClassroomSession();
       return;
     }
+    // Only sequential moves follow the course route. Direct links and live
+    // classroom messages keep their original slide IDs, including extensions.
+    if (window.NPRoute && window.NPRoute.move(slides[idx].index, delta)) return;
     go(delta);
   }
 
@@ -4699,6 +4726,7 @@
       closeCheckpoint();
       return;
     }
+    if (checkpointState.active && window.NPRoute) return;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); guardedNavigate(1); }
     if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); guardedNavigate(-1); }
     if ((e.key === "p" || e.key === "P") && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && isInkTeacher() && !window.NpBoard) {

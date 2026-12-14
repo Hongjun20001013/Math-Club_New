@@ -15,7 +15,7 @@
   let page, host, answers, requesting;
 
   const review = [9, 11, 14, 16, 19, 21, 23, 25, 27];
-  const names = ['Inequalities','Counterexamples','Elapsed time','Discounts','Identities','Fractions','Signs','Absolute value','Shares'];
+  const names = ['No solution','Counterexamples','Elapsed time','Discounts','Identities','Fractions','Signs','Absolute value','Shares'];
   const start = {4:'3x+4=13', 5:'2x-5=9', 30:'3(2x-1)=4x+9'};
   const raw = String.raw;
   function el(tag, css, text) {
@@ -111,7 +111,7 @@
     feedback.setAttribute('aria-live','polite');
     feedback.tabIndex = -1;
     feedback.setAttribute('role','status');
-    const coach = btn('Ask about this step','s11-link', () => openCoach());
+    const coach = btn('Ask about this step','s11-link', () => openCoach(null,'',false,state.solved));
     coach.hidden = true;
     const state=sessionFor(index);
     if(state.lastTex){
@@ -129,7 +129,8 @@
           state.last=candidate;state.lastTex=data.tex;state.error=null;
           evidence(index,data.status==='solved'?'step_solved':'step_success',data.reason);
         } else if(data.status==='invalid'){
-          state.error={...data,lang:locale};
+          state.error={...data,lang:locale};state.issue=data.reason;
+          state.compare={before:state.lastTex||start[index],after:data.tex};
           evidence(index,'step_error',data.reason);
         } else state.error={...data,lang:locale};
         feedback.dataset.result = next ? 'correct' : 'wrong';
@@ -146,7 +147,9 @@
             if (fromCoach||input.value.trim() === candidate) input.value = '';
           } else feedback.prepend(display);
         }
-        coach.hidden = next;
+        coach.hidden = next&&!state.solved;
+        coach.classList.toggle('npt-solved',state.solved);
+        coach.textContent = state.solved?use('Explain this step →','讲一讲这一步 →'):use('Ask about this step','请帮我检查这一步');
         typeset(feedback);
         window.NPMotion?.pop(feedback);
         if (data.status === 'solved') {
@@ -255,7 +258,7 @@
   }
 
   function practiceList(target) {
-    const missed = review.filter(i => answers[i] && !answers[i].is_correct);
+    const missed = review.filter(i => ![16,25].includes(i) && answers[i] && !answers[i].is_correct);
     if (!missed.length) return;
     const list = el('section', 's11-personal s11-revisit');
     list.append(el('h3','', 'Revisit your missed skills'));
@@ -279,7 +282,7 @@
     8:['Match coefficients','比较系数'],13:['Start the clock','从何时开始计时？'],
     18:['Test a prediction','检验你的猜想'],29:['Connect the ideas','联系知识点'],30:['Build an equation','构造方程']
   };
-  const zhNames = ['不等式','反例','总用时','连续折扣','恒等式','分数','正负号','绝对值','平分'];
+  const zhNames = ['无解条件','反例','总用时','连续折扣','恒等式','分数','正负号','绝对值','平分'];
   const cue = {
     1:['How can you show that both expressions agree for every input?', '怎样证明对每一个输入，两边都相等？'],
     2:['Tell me which equation or word problem you want to start with.', '告诉我你想从哪道方程或应用题开始。'],
@@ -310,7 +313,7 @@
   function evidence(i,kind,topic) {
     if (!live()) window.NPEvidence?.log(i,kind,topic);
   }
-  function openCoach(q, draft, teach = false) {
+  function openCoach(q, draft, teach = false, rehearse = false) {
     if (live() || !page) return;
     close();
     const index=page.index;
@@ -318,7 +321,7 @@
     const skill=review.indexOf(origin);
     const canRetry=skill>=0 && !!answers[origin] && !!window.sat11Practice;
     const canRepair=canRetry&&!answers[origin].is_correct&&!!window.NPRepair;
-    dialog.classList.remove('npr-active');
+    dialog.classList.remove('npr-active','npt-active');
     const state=sessionFor(origin);
     const summary=window.NPEvidence?.context(origin)||{};
     const eq=!!start[origin];
@@ -334,7 +337,12 @@
     if(mark)brand.append(mark);
     const brandName=el('span');
     brand.append(brandName);
-    const lang=btn('', 'npc-lang',()=>{locale=locale==='zh'?'en':'zh';translate();if(!repairHost.hidden)repair();});
+    let reflection;
+    const lang=btn('', 'npc-lang',()=>{
+      locale=locale==='zh'?'en':'zh';translate();
+      if(!repairHost.hidden)repair();
+      else reflection?.translate();
+    });
     const x=btn('×','npc-close',close);
     const title=el('h2');
     title.id='s11-dialog-title';
@@ -387,7 +395,18 @@
     }
     const repairButton=btn('','npr-open',repair);
     if(canRepair)moves.append(repairButton);
-    moves.append(first);
+    const explain=btn('','npt-open',discuss);
+    function discuss(){
+      if(live()||reflection||send.disabled)return;
+      reflection=window.NPMentor.rehearsal({
+        origin,issue:state.error?.reason||state.issue||state.topic||tracked,compare:state.compare,
+        dialog,board,title,use,post,typeset,el,btn,close,live,log:evidence,notice,
+        language:()=>locale,changeLanguage(){locale='zh';translate();},
+        track(controller,prior){if(prior&&prior!==requesting)return;requesting=controller;lang.disabled=!!controller;},
+        back(){reflection=null;translate();explain.focus({preventScroll:true});}
+      });
+    }
+    moves.append(first,explain);
     if(skill>=0 && window.NPAtlas?.practice)moves.append(independent);
     moves.append(reset);
     starter.append(prev,question,cues);
@@ -433,6 +452,9 @@
         const smaller=use('Can we try a smaller step?', '能再拆小一步吗？');
         cues.append(btn(prompt,'',()=>ask(false,prompt)),btn(smaller,'',()=>ask(false,smaller)));
       }
+      // The last message already states the diagnosis for a typed move.
+      // Keep the two expressions visible but avoid reading the same prompt twice.
+      question.hidden=!!state.error&&state.turns.at(-1)?.reply===state.error.feedback;
       board.render(locale);
       plan.textContent=use('My plan ↗','学习计划 ↗');
       if(origin===3&&root.querySelector('.npo[data-state="error"]')){
@@ -441,6 +463,7 @@
       retrySummary.textContent=use('Guided practice in English', '英文引导练习');
       repairButton.textContent=repairLabel();
       first.textContent=use('One hint','给我一点提示');
+      explain.textContent=use('Explain it back','讲给我听');
       if(eq&&!state.error&&state.last&&state.turns.length){
         question.textContent=state.solved?use('Can you explain why your substitution works?','你能说说代回原式为什么可以验证答案吗？'):use('What can you undo next?', '下一步可以抵消哪个运算？');
       }
@@ -534,6 +557,7 @@
         }
         if(turn.solved&&turn===state.turns.at(-1)){
           const id=window.NPMentor.skillFor(origin);
+          msg.append(btn(use('Explain this move →','讲讲这一步 →'),'npt-discuss',discuss));
           msg.append(btn(use('Try it without help →','换道题，自己来 →'),'npc-apply',()=>{
             if(live())return;
             close();
@@ -557,9 +581,12 @@
       const note=hint?use('Give me a first hint.','请给我一个提示。'):shortcut||input.value.trim().replace(/＝/g,'=');
       if(!note){input.focus();return;}
       if(/[\u3400-\u9fff]/.test(note)&&locale!=='zh'){locale='zh';translate();}
-      const line=eq&&!hint&&/^[\d０-９xX𝑥𝐱𝒙ｘＸ𝑋\s+–−\-×·⋅÷*/.()＝=＋－＊／（）．]+[,，]?\s*(?:为什么(?:不对|错了?|这样)|对(?:吗|不对)|可以吗|错在哪(?:里)?|why (?:is (?:it|this|that) )?(?:wrong|incorrect)|is (?:it|this|that) (?:right|correct))?\s*[?？]?$/iu.test(note)&&/[=＝]/.test(note);
+      // Only strip anchored phrases. Never extract a preferred fragment from
+      // multiple guesses, an explanation, or a question about someone else's work.
+      const typed=note.replace(/^(?:i (?:got|wrote|found)|my answer is|我(?:写了?|得到|算出(?:来)?(?:是)?|认为|觉得)|答案是)[：:\s]*(?=[\d０-９xX𝑥𝐱𝒙ｘＸ𝑋(（+-])/iu,'');
+      const line=eq&&!hint&&/^[\d０-９xX𝑥𝐱𝒙ｘＸ𝑋\s+–−\-×·⋅÷*/.()＝=＋－＊／（）．]+[,，]?\s*(?:为什么(?:不对|错了?|这样)|对(?:吗|不对)|可以吗|错在哪(?:里)?|why (?:is (?:it|this|that) )?(?:wrong|incorrect)|is (?:it|this|that) (?:right|correct))?\s*[?？]?$/iu.test(typed)&&/[=＝]/.test(typed);
       const controller=new AbortController();
-      requesting=controller;send.disabled=first.disabled=lang.disabled=true;
+      requesting=controller;send.disabled=first.disabled=explain.disabled=lang.disabled=true;
       pending.textContent=use(line?'Checking your equation…':'Choosing a question…',line?'正在验证等式…':'正在选择追问…');
       follow(pending);
       const prior=state.turns.at(-1);
@@ -568,7 +595,7 @@
       const topic=state.topic||({'unequal-change':'balance','one-side':'balance','distribution':'expand',
         'scale':'balance','coefficient':eq?'check':'coefficient'}[last])||tracked;
       try{
-        const data=await post(origin,line?'step':isTeach?'teach':'ask',note,controller.signal,{
+        const data=await post(origin,line?'step':isTeach?'teach':'ask',line?typed:note,controller.signal,{
           previous:state.last,language:locale,context:{language:locale,topic,branch:state.branch,retry:!!summary.errors,turn:!!state.topic&&!!prior,
             lastReason:state.error?.reason,attempt,depth:state.depth||0,probeResult:prior?.done?'pass':prior?.miss?'miss':undefined}
         });
@@ -577,7 +604,7 @@
           const ok=['valid','solved'].includes(data.status);
           state.turns.push({ask:note,label:use(ok?'Verified move':'Check this line',ok?'这一步已验证':'检查这一行'),reply:data.feedback,move:ok,solved:data.status==='solved',topic:data.topic,probe:data.probe,order:Math.random()<.5?[0,1]:[1,0]});
           state.branch=null;state.topic=data.topic||'';state.depth=0;
-          state.apply?.(data,note,true);
+          state.apply?.(data,typed,true);
         }else{
           const reply=data.clarify?use('I’m unsure which step you mean. Pick the question closest to your work.','我还没听明白你卡在哪一步。选一个最接近你想法的问题。'):data.reply||data.choices?.[0]||use(...cue[origin]);
           const ai=['cloud','device'].includes(data.source);
@@ -595,7 +622,7 @@
           pending.textContent=use('Unable to connect. Try again or return to the question.','连接暂不可用。请重试或回到原题。');
       }finally{
         if(chat.isConnected){
-          send.disabled=first.disabled=lang.disabled=false;
+          send.disabled=first.disabled=explain.disabled=lang.disabled=false;
           if(controller.signal.aborted)pending.textContent='';
         }
       }
@@ -607,6 +634,7 @@
     dialog.showModal();translate();draw();
     if(innerWidth>650)input.focus({preventScroll:true});else x.focus({preventScroll:true});
     if (!state.turns.length)panel.scrollTop=0;
+    if(rehearse)discuss();
   }
 
   toggle.onclick = () => openCoach();

@@ -64,3 +64,85 @@
  #s11-dialog .npc-brand{white-space:nowrap}
  #s11-dialog .npm-quick button{font-size:13px}
 }
+
+/* One quiet lesson experiment within the coach. The equation remains on
+   an opaque paper surface, even over the dark chapter backgrounds. */
+.sat11-studio #np-main .s11-write.s11-solved button.npt-solved:not([hidden]){display:inline-flex!important;align-items:center;color:var(--s11-violet)}
+#s11-dialog .npc-moves .npt-open{color:var(--c-accent);font-weight:650}
+#s11-dialog .npc-moves .npt-open:before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#8d5eee;box-shadow:0 0 0 3px #9e72f328}
+#s11-dialog .npt-discuss{margin-right:18px;color:var(--c-accent);padding:8px 0}
+#s11-dialog.npt-active :is(.npc-compose,.npc-panel){display:none!important}
+#s11-dialog .npt-reason{
+  min-height:0;display:flex;flex:1 1 auto;flex-direction:column;background:
+    radial-gradient(ellipse at 6% 30%,#eee7ff9c,transparent 56%),linear-gradient(122deg,#fff,#fcfbff);
+  text-align:left;--npt-x:clamp(17px,2.3vw,33px);
+}
+#s11-dialog .npt-guide{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:44px;margin:8px var(--npt-x) 0;font-size:13px;color:var(--c-stone)}
+#s11-dialog .npt-guide .npt-close{font-size:14px;min-height:36px;}
+#s11-dialog .npt-meter{display:flex;gap:6px;margin-inline:var(--npt-x)}
+#s11-dialog .npt-meter i{height:4px;flex:1;background:#ded8f2;border-radius:10px}
+#s11-dialog .npt-meter i[data-on=true]{background:linear-gradient(110deg,#613daa,#9153e1 60%,#c8a1f3)}
+#s11-dialog .npt-reason[data-step=checked] .npt-meter i{background:linear-gradient(110deg,#056956,#35b289)}
+#s11-dialog .npt-work{min-height:0;flex:1;overflow:auto;padding:25px var(--npt-x);overscroll-behavior:contain;scrollbar-width:thin;overflow-wrap:anywhere}
+#s11-dialog .npt-kind{font:700 12px/1.4 var(--s11-sans);letter-spacing:.12em;text-transform:uppercase;color:var(--c-accent)}
+#s11-dialog .npt-ask{font:530 clamp(20px,1.6vw,26px)/1.5 var(--s11-sans);text-wrap:pretty;margin:9px 0 12px;color:var(--c-title)}
+#s11-dialog .npt-thought summary{color:#65587c;min-height:30px;line-height:1.6}
+#s11-dialog .npt-thought p{font-size:15px;margin:4px 0 12px;white-space:pre-wrap}
+#s11-dialog .npt-line{font-size:18px;font-weight:600;margin:8px 0}
+#s11-dialog .npt-status:not(:empty){font:500 16px/1.55 var(--s11-sans);padding:14px 18px;margin:8px 0 0;color:#4f3284;border-radius:14px;background:#ede8fa;border:1px solid #e4dcf6}
+#s11-dialog .npt-status[data-kind=retry]{color:#7a3b0e;background:#fff4e2;border-color:#f8e0bf}
+#s11-dialog .npt-status[data-kind=yes]{color:#025745;background:#e1f8f1;border-color:#c2efdf}
+#s11-dialog .npt-actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}
+#s11-dialog .npt-boundary{margin:4px 0 6px;font:500 15px/1.4 var(--s11-sans);color:var(--c-stone)}
+#s11-dialog .npt-actions .npt-lab,#s11-dialog .npt-compose .npt-tip{padding:7px 2px;min-height:36px}
+#s11-dialog .npt-compose{flex:none;padding:16px var(--npt-x) 19px;margin:0;border-top:1px solid #e8e1f4;background:#fff}
+#s11-dialog .npt-entry{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid #d9ceee;box-shadow:0 1px 4px #2910480a;border-radius:16px;padding:9px}
+#s11-dialog .npt-entry:focus-within{box-shadow:0 0 0 3px #8150ee18;border-color:#8053cf}
+.sat11-studio #np-main #s11-dialog .npt-entry .npt-answer{
+  width:0;min-width:0;flex:1;resize:none;min-height:56px;height:56px;margin:0;padding:4px 7px;border:0;background:none;color:#201632;
+  outline:0;box-shadow:none;font:500 16px/1.4 var(--s11-sans)
+}
+#s11-dialog :is(.npt-submit,.npt-next){font:650 15px/1.3 var(--s11-sans);padding:12px 17px;color:white;
+  border-radius:12px;background:linear-gradient(124deg,#7d4bdd,#5426a8);box-shadow:inset 0 1.4px 1px #d6b7ff75,0 6px 16px #52288d20;
+  min-height:44px
+}
+#s11-dialog .npt-footer{color:var(--c-stone);font-size:13px;line-height:1.4;margin:8px 0 0}
+#s11-dialog .npt-reason [hidden]{display:none!important}
+@media(min-width:851px) and (min-height:601px){
+ #s11-dialog.npt-active .npt-reason{grid-row:2/4;grid-column:2}
+ #s11-dialog .npm-board .npm-choices button:not([data-pick]){
+  background:linear-gradient(165deg,#fbf5ff25,#aa8aff0e);backdrop-filter:blur(8px);box-shadow:inset 0 1px 1px #ffffff5c,inset 0 -2px 6px #c8aaff1c,0 6px 14px #0a041025
+ }
+}
+@media(max-width:850px),(max-height:600px){
+ #s11-dialog.npt-active:has(.npm-open) .npt-reason{display:none}
+ #s11-dialog.npt-active .npt-reason{height:min(70dvh,570px);min-height:0}
+ #s11-dialog .npt-work{padding-block:14px}
+ #s11-dialog .npt-compose{padding-block:10px}
+ #s11-dialog .npt-guide{min-height:36px;margin-top:4px}
+ #s11-dialog .npt-ask{font-size:18px}
+ #s11-dialog .npt-status:not(:empty){font-size:15px;padding:10px 12px}
+ #s11-dialog .npt-submit{padding-inline:10px;font-size:14px;max-width:42%}
+}
+@media(max-height:553px){
+ #s11-dialog.npt-active .npt-reason{overflow:auto;display:block}
+ #s11-dialog.npt-active .npt-work{overflow:visible;flex:none}
+}
+@media(prefers-reduced-motion:no-preference){
+ #s11-dialog .npt-body{animation:npt-in .32s cubic-bezier(.18,.8,.1,1)}
+ @keyframes npt-in{from{opacity:0;transform:translateY(6px)}}
+}
+#s11-dialog .npt-compare{display:flex;align-items:stretch;gap:12px;margin-top:18px}
+#s11-dialog .npt-compare>div{flex:1 1 0;display:grid;min-width:0;gap:7px;justify-items:start;overflow:auto;padding:13px 15px;border-radius:14px;color:var(--c-title);background:linear-gradient(132deg,#fff,#efe9ff);border:1px solid #e3d8f7;box-shadow:inset 0 1px 1px white,0 4px 14px #36206409}
+#s11-dialog .npt-compare>div:last-child{background:linear-gradient(132deg,#fffaf8,#fff1df);border-color:#f4dec6;color:#8f451c}
+#s11-dialog .npt-compare span,#s11-dialog .npt-lead span{font:680 12px/1.4 var(--s11-sans);letter-spacing:.035em}
+#s11-dialog .npt-compare strong{font:500 19px/1.4 var(--s11-sans)}
+#s11-dialog .npt-reason .npt-lead{display:grid;width:100%;text-align:left;gap:3px;margin:18px 0 0;padding:10px 15px;border-left:3px solid #b492f2;color:var(--c-accent);background:#eee8fb88;border-radius:0 12px 12px 0}
+#s11-dialog .npt-lead em{font:italic 510 17px/1.45 var(--s11-serif);color:var(--c-title)}
+#s11-dialog .npt-lead:hover{background:#e7ddfd}
+@media(max-width:520px){
+ #s11-dialog .npt-compare{gap:7px}
+ #s11-dialog .npt-compare>div{padding:9px}
+ #s11-dialog .npt-compare strong{font-size:16px}
+ #s11-dialog .npt-reason .npt-lead{margin-top:10px}
+}

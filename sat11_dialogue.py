@@ -3,6 +3,7 @@
 An attempt can suggest a *question*, never a grade or a claim about intention.
 Only short, authored constants leave this module. No transcripts are retained.
 """
+from dataclasses import dataclass
 from fractions import Fraction
 import re
 
@@ -703,3 +704,212 @@ def prepare(info,n,lang):
             # An unrelated hint is worse than asking the learner to try again.
             if probe['q'] == _local(cue[0],lang):
                 probe['hint']=_local(cue[3],lang)
+
+# Guided teach-back. Every prompt changes the numbers from the student's
+# actual problem. The written explanation informs one question, never a grade.
+# A separate exact check uses the expected sides of a line or a rational.
+
+
+@dataclass(frozen=True)
+class Rehearsal:
+    title: str
+    ask: str
+    contrast: str
+    task: str
+    expected: str
+    clue: str
+    model: str
+
+
+REHEARSE = {
+    'balance': Rehearsal(
+        'Preserve equality|保持等式平衡',
+        r'Why must the right side change when you add 3 to the left? Explain it to a classmate.|只给左边加 3，右边为什么也要变？请给同桌讲一讲。',
+        r'Picture \(8=8\). If only the left gains 3, which side is heavier?|想象 \(8=8\)。只有左边增加 3，哪一边更重？',
+        r'Start with \(3x-4=11\). Add 4 on both sides. Write the new equation, before dividing.|从 \(3x-4=11\) 开始。两边同时加 4，写出除法前的等式。',
+        '3x=15',
+        r'Pair \(-4\) with \(+4\). What does the right side gain?|用 \(+4\) 抵消 \(-4\)，右边也要增加多少？',
+        r'Adding the same amount keeps the difference at zero. Here \(11+4=15\), so \(3x=15\).|两边增加相同的量，差仍为零。这里 \(11+4=15\)，所以 \(3x=15\)。'),
+    'copies': Rehearsal(
+        'Count the copies|数一数有几份',
+        r'A friend subtracts 4 to undo \(4x\). How would you explain the operation they need?|同学想用减 4 来抵消 \(4x\) 的 4。你会怎样解释该用什么运算？',
+        r'Compare \(4+x\) with \(x+x+x+x\). Which one means four equal copies?|比较 \(4+x\) 和 \(x+x+x+x\)。哪一个表示四份相同的量？',
+        r'If \(4x=36\), write the equation with \(x\) alone.|已知 \(4x=36\)，写出让 \(x\) 单独在一边的等式。',
+        'x=9',r'Check whether four copies of your value total 36.|把你的数加四遍，看总和是不是 36。',
+        r'Four equal groups make 36. Dividing both sides by 4 gives \(x=9\).|四份合计 36，两边同时除以 4，得到 \(x=9\)。'),
+    'expand': Rehearsal(
+        'Reach every term|分配到每一项',
+        r'A student writes \(3(x-2)=3x-2\). What is missing, and why?|有人写成 \(3(x-2)=3x-2\)。哪一步漏掉了？为什么？',
+        r'Three bags each lose two tiles. How many times should you count that loss?|三个袋子每袋少两块积木。这个减少量要算几次？',
+        r'Expand only the left side of \(4(2x-3)=20\). Write the full equation without parentheses.|只展开 \(4(2x-3)=20\) 的左边，写出不带括号的完整等式。',
+        '8x-12=20',r'Check the two products separately. Keep the sign of \(-3\).|分开检查两个乘积，保留 \(-3\) 的负号。',
+        r'Each of the four groups contains both terms. \(4(2x)+4(-3)=8x-12\).|四组中每一组都含有两项，所以 \(4(2x)+4(-3)=8x-12\)。'),
+    'terms': Rehearsal(
+        'Collect like terms|合并同类项',
+        r'If both sides contain \(x\), why can’t we simply erase every \(x\)?|等号两边都有 \(x\)，为什么不能直接把所有的 \(x\) 划掉？',
+        r'Imagine five identical boxes opposite two. Remove two from each side. What remains?|想象一边五个相同的盒子，另一边两个。两边各拿走两个，还剩什么？',
+        r'From \(7x+1=3x+17\), subtract \(3x\) from both sides. Write just that line.|从 \(7x+1=3x+17\) 开始，两边同时减 \(3x\)，只写这一步。',
+        '4x+1=17',r'Count \(7x-3x\). The two constants stay where they are.|数一数 \(7x-3x\) 还剩几份，两个常数位置不变。',
+        r'We removed three copies from each side. Four copies remain on the left, giving \(4x+1=17\).|两边各去掉三份，左边还剩四份，所以 \(4x+1=17\)。'),
+    'fraction': Rehearsal(
+        'The whole numerator|整个分子',
+        r'In \(\frac{x+5}{3}\), why can’t we divide just the 5 by 3?|在 \(\frac{x+5}{3}\) 中，为什么不能只把 5 除以 3？',
+        r'Imagine sharing every item in a bag equally. Which items are inside the bag?|把袋里的东西都平均分，先看看袋子里包括哪些东西。',
+        r'Multiply both sides of \(\frac{2x-7}{3}=5\) by 3. Write only this new equation.|把 \(\frac{2x-7}{3}=5\) 两边同时乘 3，只写这一步得到的等式。',
+        '2x-7=15',r'On the left the 3 cancels the denominator. On the right it multiplies the whole side.|左边的 3 抵消分母，右边的 3 要乘整个右侧。',
+        r'The fraction bar groups both terms. Multiplying by 3 gives \(2x-7=15\).|分数线把两项归为一组，两边乘 3 后得到 \(2x-7=15\)。'),
+    'classify': Rehearsal(
+        'When x disappears|未知数消去以后',
+        r'How could canceling the variable leave either no solutions or infinitely many?|消去未知数后，为什么可能无解，也可能有无穷多解？',
+        r'Compare \(0=0\) and \(0=4\). Can changing the input change either statement?|比较 \(0=0\) 和 \(0=4\)。换一个输入，等式的真假会变化吗？',
+        r'In \(5x+7=5x+b\), choose any number for \(b\) that gives no solution.|在 \(5x+7=5x+b\) 中，随意选一个使方程无解的 \(b\) 值。',
+        'not7',r'After subtracting \(5x\), can the two constants agree if there is no solution?|减去 \(5x\) 以后，如果要求无解，两个常数还能相等吗？',
+        r'Canceling \(5x\) leaves \(7=b\). Any value except 7 makes that statement false for every \(x\).|消去 \(5x\) 后只剩 \(7=b\)。只要 \(b\) 不等于 7，所有的 \(x\) 都无法让它成立。'),
+    'identity': Rehearsal(
+        'Always or just once?|恒成立还是只成立一次？',
+        r'Why isn’t checking \(x=0\) enough to prove two linear expressions are identical?|为什么只代入 \(x=0\) 一次不能证明两个一次式恒等？',
+        r'Compare \(x+2\) and \(3x+2\) at zero and at one.|分别把 0 和 1 代入 \(x+2\) 和 \(3x+2\)。',
+        r'Choose \(b\) so that \(2(x-4)=2x+b\) for every real \(x\). Enter a number.|想让 \(2(x-4)=2x+b\) 对所有实数都成立，\(b\) 应该是多少？',
+        '-8',r'Check the constant at zero and the change per unit.|检查在零处的常数项，再看每增加一个单位时两边的变化量。',
+        r'Both sides increase by 2 per unit. Setting \(b=-8\) also matches their starting value.|两边每次都增加 2。取 \(b=-8\) 后，起始值也相同。'),
+    'time': Rehearsal(
+        'Start the clock|从哪里开始计时',
+        'How would you explain the difference between total time and additional time?|怎样向同学解释总用时和额外用时的区别？',
+        'Mark the beginning, first reading and finish on a timeline. Where does each interval start?|在时间轴上标出起点、首次查看和终点。两段计时分别从哪里开始？',
+        'At hour 4 a tank holds 90 L. It loses 10 L each hour. At what hour will 60 L remain? Enter the clock reading.|第 4 小时水箱有 90 升水，每小时减少 10 升。第几小时还剩 60 升？填时钟读数。',
+        '7',r'First find the time for 30 L to drain, then check where the clock started.|先算流走 30 升需要多久，再看起始读数是几。',
+        r'The final interval lasts \(30/10=3\) hours. The clock reads \(4+3=7\).|最后一段用了 \(30/10=3\) 小时，时钟读数为 \(4+3=7\)。'),
+    'base': Rehearsal(
+        'Name the base|找准百分比基数',
+        'Why might adding two discount percentages give the wrong price?|为什么把两次降价的百分数相加可能得到错误的价格？',
+        'Read the price tag just before each discount. Are the two tags identical?|读一读每次折扣前的标价，两次的数字相同吗？',
+        'An 80-dollar coat drops to 50 dollars. A coupon takes another 10% off. How many dollars does that coupon save?|一件 80 元的外套降到 50 元，再打九折。这张券单独省了多少钱？',
+        '5','Which price is on the receipt before the coupon?|用券前的价格是多少？',
+        r'The coupon acts on 50. It saves \(0.10\times50=5\).|这张券按 50 元计算，所以省了 \(0.10\times50=5\) 元。'),
+    'distance': Rehearsal(
+        'Distance and position|距离与位置',
+        'Why can a positive distance correspond to two different positions on a line?|同一个正距离，为什么可能对应数轴上两个位置？',
+        'Stand at the center. In which directions can you walk three steps?|从中心出发，可以向哪些方向走三步？',
+        r'For \(\lvert x-2\rvert=5\), give the negative solution.|给出 \(\lvert x-2\rvert=5\) 的负数解。',
+        '-3','Start at 2. Which direction gets you below zero?|从 2 出发，往哪个方向走会到零以下？',
+        r'The positions are \(2-5=-3\) and \(2+5=7\). Only \(-3\) satisfies the sign condition.|两个位置是 \(2-5=-3\) 和 \(2+5=7\)。只有 \(-3\) 满足符号条件。'),
+    'share': Rehearsal(
+        'From a share to a total|从个人份额推回总量',
+        'Two people split the leftovers. If you know one share, how do you get back to the original amount before anyone ate?|两个人平分剩余量。知道一人的份额，怎样倒推最初的总量？',
+        'First put the two shares back together. What fraction of the original do they represent?|先把两份合起来，这相当于原来总量的几分之几？',
+        r'Guests eat 60% of a bowl. Two friends split the rest, 6 ounces each. How many ounces were in the bowl at the start?|客人吃掉总量的 60%，两人平分余下的部分，每人 6 盎司。最初有多少盎司？',
+        '30',r'The two shares make 12 ounces. Is that 60% or 40% of the original?|两人合计 12 盎司。这是原来的 60% 还是 40%？',
+        r'If the original amount is \(x\), then \(0.40x=12\). Hence \(x=30\) ounces.|设最初有 \(x\) 盎司，则 \(0.40x=12\)，所以 \(x=30\) 盎司。')
+}
+
+
+def rehearsal_key(page, issue):
+    from sat11_reteach import origin
+    n = origin(page)
+    if n in (4, 5, 30):
+        if issue in ('distribution', 'expand'): return 'expand'
+        if issue in ('scale', 'fraction'): return 'fraction'
+        if issue in ('coefficient', 'arithmetic'): return 'copies'
+        if issue == 'terms': return 'terms'
+        if issue in ('unequal-change', 'one-side', 'balance'): return 'balance'
+    return {1:'identity',2:'balance',3:'balance',4:'copies',5:'balance',6:'classify',
+            7:'classify',8:'expand',9:'classify',11:'classify',13:'time',14:'time',
+            16:'base',18:'classify',19:'identity',21:'fraction',23:'classify',
+            25:'distance',27:'share',29:'classify',30:'expand'}[n]
+
+
+def rehearse(index, message, ctx, lang, classify):
+    key = rehearsal_key(index,ctx.get('issue'))
+    card = REHEARSE[key]
+    stage = ctx['rehearse']
+    tr = lambda text: _local(text,lang)
+    line = '=' in card.expected
+    packet = dict(ok=True, source='reviewed', target=key, title=tr(card.title),
+                  format='equation' if line else 'number', ask=tr(card.ask), task=tr(card.task))
+    if stage == 'begin':
+        return dict(packet, stage='describe')
+    if stage == 'describe':
+        # The model may suggest a counterexample. Never ask it to approve
+        # student reasoning or display any of its prose, even on a match.
+        q = _clean(message)
+        unclear = (_HELP.fullmatch(q) or len(q)<3 or
+                   re.search(r'^(i (?:do not|don.t) know|no idea|不懂|还是不会|随便|不知道|直接给答案)',q))
+        # Short, unambiguous misconceptions take priority. A small local
+        # model can miss the scope of 只 in "我只给左边加数".
+        one_side = key == 'balance' and re.search(
+            r'^(?:我(?:觉得)?|应该|可以)?只(?:给|在|改|动|加|减)?(?:左|右)边|'
+            r'^(?:(?:i|we) (?:can |should )?)?(?:chang(?:e|ed) |add .{1,16} to )?only (?:the )?(?:left|right)\b', q)
+        one_term = key == 'expand' and re.search(
+            r'^(?:我|应该|可以)?只(?:给|让|乘)?(?:x|第一项)|'
+            r'^(?:multiply )?only (?:x|the first term)\b', q)
+        if unclear or one_side or one_term:
+            return dict(packet,stage='describe',reply=tr(card.contrast))
+        code, source = classify(card, message)
+        if code in ('1', '2'):
+            packet['source'] = source
+        # A negative classification can be noisy. When the learner already
+        # mentions distributing to every term, let the math probe decide.
+        mentions_both = key == 'expand' and re.search(
+            r'\b(?:each|both|every|all) (?:terms?|parts?)\b|每(?:一)?项|两项都', q)
+        if (code == '2' and not mentions_both) or (code != '1' and re.search(
+                r'only (the )?(left|right)|只[改加减动](?:左|右)边|(?:只|就)乘第一项|multiply only the first|'
+                r'(?:must be|只能是|必须是) (?:0|zero)|(?:x|𝑥)只能是0', q)):
+            return dict(packet,stage='describe',reply=tr(card.contrast))
+        return dict(packet,stage='show',reply=tr(
+            'Test that reasoning with different numbers. Only the math in this example will be checked.|换一组数来验证你的思路。这里只核对新例子的数学结果。'))
+    if stage == 'hint':
+        return dict(packet,stage='show',reply=tr(card.clue))
+    ok, feedback = False, tr(card.clue)
+    if line:
+        from sat11_steps import _Parser, _Unsupported
+        try:
+            parser = _Parser(message, learner=True)
+            a, b = parser.equation()
+            left, right = _Parser(card.expected).equation()
+            pair = lambda u,v: (u.a,u.b,v.a,v.b)
+            # A learner may swap sides. Also require the specified move,
+            # e.g. the correct root alone cannot demonstrate expansion.
+            ok = pair(a,b) in (pair(left,right),pair(right,left))
+            if key == 'expand' and '(' in parser.tokens:
+                ok = False
+                feedback = tr('Multiply out the group. Write the result without parentheses.|把括号展开，结果里不要留下括号。')
+            elif not ok and a.a != b.a and (b.b-a.b)/(a.a-b.a) == (right.b-left.b)/(left.a-right.a):
+                feedback = tr('The solution is the same. Can you show just the requested move?|这个方程的解相同。能只写题目要求的那一步吗？')
+            elif not ok and key == 'balance' and pair(a,b) == (3,0,0,7):
+                feedback = tr(r'You added 4 on the left but subtracted 4 on the right. What is \(11+4\)?|你在左边加了 4，右边却减了 4。\(11+4\) 是多少？')
+            elif not ok and key == 'expand' and pair(a,b) == (8,-3,0,20):
+                feedback = tr(r'You multiplied \(2x\) by 4. How many copies of \(-3\) are there?|你已经把 \(2x\) 乘了 4。还有几份 \(-3\)？')
+            elif not ok and key == 'terms' and pair(a,b) == (10,1,0,17):
+                feedback = tr(r'The right side lost \(3x\). Did the left side gain or lose those three copies?|右边拿走了 \(3x\)。你给左边加了三份，还是减去了三份？')
+            elif not ok and key == 'copies' and pair(a,b) == (1,0,0,32):
+                feedback = tr(r'Subtracting 4 would undo \(x+4\). What operation undoes \(4x\)?|减去 4 能还原 \(x+4\)。什么运算能还原 \(4x\)？')
+            elif not ok and (a.a,a.b)==(left.a,left.b):
+                feedback = tr('Your left side matches. Check the right side.|左边已经符合要求，再检查右边。')
+        except _Unsupported:
+            feedback = tr('Write one equation in x. Use / for division.|请写一个含 x 的等式，除法用 / 表示。')
+    else:
+        raw = message.lower().translate(_MARK).strip()
+        allowed = {'identity':'b','classify':'b','time':'t','distance':'x','share':'x'}.get(key)
+        if allowed:
+            raw = re.sub(r'^'+allowed+r'\s*=\s*','',raw)
+        if re.fullmatch(r'[+-]?(?:\d{1,8}(?:\.\d{1,8})?|\d{1,8}\s*/\s*\d{1,8})',raw):
+            try:
+                number=Fraction(re.sub(r'\s+', '', raw))
+                ok = (number != 7) if card.expected=='not7' else number==Fraction(card.expected)
+                details = {
+                    ('identity',-4): 'The constant inside the parentheses still needs the outside factor.|括号里的常数也要乘括号外的数。',
+                    ('classify',7): 'That makes the expressions identical. Which constant could you change?|这样两边就完全一样了。你可以把常数换成什么数？',
+                    ('time',3): 'That is the length of the final interval. What did the clock read when that interval began?|这是最后一段的时长。这段开始时，时钟读数是多少？',
+                    ('base',45): 'That is what the buyer pays. What is the difference from the price before the coupon?|这是买家支付的金额。它和用券前的价格差了多少？',
+                    ('share',12): 'That is what the two friends keep. What percentage of the original is that?|这是两人合起来留下的量。它占原来总量的百分之几？',
+                    ('distance',7): 'That is one of the two positions. Which position is negative?|这是其中一个位置。哪个位置是负数？'
+                }
+                if (key,number) in details:
+                    feedback = tr(details[key,number])
+            except (ValueError,ZeroDivisionError):
+                pass
+        else:
+            feedback = tr('Enter a single number or fraction. Leave out the units.|只填一个数或分数，不用写单位。')
+    if ok:
+        return dict(packet, stage='checked', reply=tr(card.model))
+    return dict(packet, stage='show', reply=feedback)

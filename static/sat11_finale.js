@@ -17,6 +17,7 @@
     let jewel;
     try{jewel=window.NPJewel?.(host,seal);}catch{jewel=null;}
     let selected=0,states=[],t=0,turn=0,fx=0,fy=0,dx=0,dy=0,frame=0,last=0,w=0,h=0,z=0;
+    const possible=seal?3:window.NPEvidence.coreSkills.length*window.NPEvidence.milestonesText.length;
     let pause=stopped||reduce.matches;
     const move=el('button','np-motion-switch');
     move.type='button';
@@ -55,7 +56,7 @@
       const a=pause?1:1-Math.exp(-dt*6);
       fx=lerp(fx,dx,a);fy=lerp(fy,dy,a);
       turn=lerp(turn,selected,a);
-      const pct=states.reduce((acc,n)=>acc+n,0)/(seal?3:36);
+      const pct=states.reduce((acc,n)=>acc+n,0)/possible;
       jewel?.draw(t,dt,turn*.71,fx,fy,pct,pause);
       g.clearRect(0,0,w,h);
       const cx=w*.50,cy=h*(seal?.50:.49);
@@ -81,7 +82,7 @@
           g.globalAlpha=i%3===0?.61:.32;g.beginPath();g.moveTo(cos(a)*w*r,sin(a)*h*r*.98);
           g.lineTo(cos(a)*w*.337,sin(a)*h*.33);g.stroke();
         }
-        const az=(turn/9-.25)*tau;
+        const az=(turn/(states.length||4)-.25)*tau;
         g.strokeStyle='#ffdb91';g.globalAlpha=.89;g.lineWidth=2;
         g.beginPath();g.ellipse(0,0,w*.348,h*.341,0,az-.205,az+.205);g.stroke();
         star(cos(az)*w*.348,sin(az)*h*.341,7,1,true);
@@ -125,7 +126,9 @@
     move.onclick=()=>{pause=!pause;stopped=pause;icon();restart();};
     host.addEventListener('pointermove',e=>{
       const rect=host.getBoundingClientRect();
+      if(pause||!w||!h)return;
       dx=(e.clientX-rect.left)/w-.5;dy=(e.clientY-rect.top)/h-.5;
+      if(!seal)host.style.setProperty('--lens-x',Math.round(51+dx*88)+'%');
     },{signal,passive:true});
     host.addEventListener('pointerleave',()=>{dx=dy=0;},{signal});restart();
     return {change(i,s){selected=i;states=s;if(pause)draw();},

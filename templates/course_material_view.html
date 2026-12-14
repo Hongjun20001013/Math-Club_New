@@ -9,18 +9,23 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='ap_calc/ap_calc.css') }}?v={{ style_css_revision }}">
 <link rel="stylesheet" href="{{ url_for('static', filename='ap_calc/ap_calc_lesson_ui.css') }}?v={{ style_css_revision }}">
 {% endif %}
-<script defer src="{{ url_for('static', filename='course_materials_ink_smart.js') }}?v={{ style_css_revision }}-teach5"></script>
+<script defer src="{{ url_for('static', filename='course_materials_ink_smart.js') }}?v={{ style_css_revision }}-teach6"></script>
 {% endblock %}
 
 {% block late_css %}
 {% if material.sat11_studio %}
-<link rel="stylesheet" href="{{ url_for('static', filename='sat11.css') }}?v=21.3">
+<link rel="stylesheet" href="{{ url_for('static', filename='sat11.css') }}?v=22.1">
 {% for file in ['sat11_objects','sat11_price','sat11_distance','sat11_graph','sat11_motion','sat11_match','sat11_popcorn','sat11_atlas','sat11_finale','sat11_journey','sat11_triptych','sat11_lab','sat11_machine','sat11_spreads','sat11_cinema','sat11_coach','sat11_repair','sat11_evidence','sat11_gallery','sat11_chapters','sat11_challenge','np_path','sat11_mentor'] %}
-<link rel="stylesheet" href="{{ url_for('static', filename=file + '.css') }}?v=21.3">
+<link rel="stylesheet" href="{{ url_for('static', filename=file + '.css') }}?v=22.1">
 {% endfor %}
 {% endif %}
 <link rel="stylesheet" href="{{ url_for('static', filename='course_materials_dark.css') }}?v={{ style_css_revision }}" type="text/css">
-<link rel="stylesheet" href="{{ url_for('static', filename='np_teach.css') }}?v={{ style_css_revision }}-teach5">
+<link rel="stylesheet" href="{{ url_for('static', filename='np_teach.css') }}?v={{ style_css_revision }}-teach6">
+{% if material.sat11_studio %}
+{% for name in ['sat11_workshop','sat11_glass'] %}
+<link rel="stylesheet" href="{{ url_for('static', filename=name + '.css') }}?v=22.1">
+{% endfor %}
+{% endif %}
 {% endblock %}
 
 {% block content %}
@@ -96,7 +101,7 @@
           <span class="np-cm-btn-label">Study mode</span>
         </button>
         {% if material.checkpoint_count %}
-        <button type="button" class="np-cm-btn np-cm-btn--checkpoint" data-cm-open-checkpoint title="Quick review quiz from this lesson's practice questions">
+        <button type="button" class="np-cm-btn np-cm-btn--checkpoint" data-cm-open-checkpoint title="Quick review of the core lesson">
           <span aria-hidden="true">✓</span>
           <span class="np-cm-btn-label">Lesson check ({{ material.checkpoint_count }})</span>
         </button>
@@ -445,12 +450,14 @@
 {% endif %}
 {% if material.sat11_studio %}
 {% for file in ['sat11_objects','sat11_price','sat11_distance','sat11_graph','sat11_kinetic','sat11_motion','sat11_match','sat11_popcorn','sat11_repair','sat11_evidence','sat11_jewel','sat11_atlas','sat11_finale','sat11_journey','sat11_triptych','sat11_lab','sat11_machine','sat11_spreads','sat11_cinema','sat11_edition','sat11_gallery','sat11_chapters','sat11_challenge','np_path','sat11_mentor'] %}
-<script defer src="{{ url_for('static', filename=file + '.js') }}?v=21.3"></script>
+<script defer src="{{ url_for('static', filename=file + '.js') }}?v=22.1"></script>
 {% endfor %}
-<script defer src="{{ url_for('static', filename='sat11_practice.js') }}?v=21.3"></script>
-<script defer src="{{ url_for('static', filename='sat11.js') }}?v=21.3"></script>
+<script defer src="{{ url_for('static', filename='sat11_practice.js') }}?v=22.1"></script>
+{% for name in ['sat11_workshop','sat11_route','sat11_glass','sat11'] %}
+<script defer src="{{ url_for('static', filename=name + '.js') }}?v=22.1"></script>
+{% endfor %}
 {% endif %}
 {% for file in ['np_ink_journal','np_teach','course_materials'] %}
-<script defer src="{{ url_for('static', filename=file + '.js') }}?v={{ style_css_revision }}-teach5"></script>
+<script defer src="{{ url_for('static', filename=file + '.js') }}?v={{ style_css_revision }}-teach6"></script>
 {% endfor %}
 {% endblock %}

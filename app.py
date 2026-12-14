@@ -19,6 +19,7 @@ from answer_grader import (
 from sat11_chapter import enhance_sat11
 import sat11_tutor
 import sat11_evidence
+import sat11_workshop
 from course_materials_progress import (
     ap_calc_mastery_from_progress,
     build_coach_system_prompt,
@@ -1306,6 +1307,7 @@ def init_db():
         """
     )
     sat11_evidence.setup(db)
+    sat11_workshop.setup(db)
     _seed_users_if_empty(db)
     _sync_render_users_seed_snapshot(db)
     _maybe_auto_backup_database()
@@ -4677,6 +4679,9 @@ def _sat11_result(payload):
     response = jsonify(payload)
     response.headers["Cache-Control"] = "private, no-store"
     return response
+
+
+sat11_workshop.register(app, get_db, _cm_active_class_session)
 
 
 @app.route("/practice/materials/api/sat11/evidence", methods=["GET", "POST"])

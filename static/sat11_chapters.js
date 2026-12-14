@@ -23,8 +23,8 @@
     ['Start','Lesson overview',[[1,'Predict'],[2,'Explore the map']]],
     ['Solve','Solve an equation',[[3,'Balance'],[4,'Test a value'],[5,'Undo each step']]],
     ['Solutions','Count the solutions',[[6,'Three cases'],[7,'Graph both sides'],[9,'No solution'],[11,'Test a claim']]],
-    ['Model','Build a model',[[13,'Set the clock'],[14,'Elapsed time'],[16,'Discounts']]],
-    ['Practice','Mixed practice',[[18,'Find the error'],[19,'Compare both sides'],[25,'Filter roots'],[27,'Share a total']]],
+    ['Model','Build a model',[[13,'Set the clock'],[14,'Elapsed time'],[15,'Check the model']]],
+    ['Practice','Mixed practice',[[18,'Find the error'],[19,'Compare both sides'],[23,'Check signs'],[27,'Work backward']]],
     ['Review','Mastery check',[[29,'Review skills'],[30,'Exit ticket']]]
   ].map(([short,title,parts],i,rows)=>({
     i,short,title,parts,start:parts[0][0],end:(rows[i+1]?.[2][0][0]||31)-1
@@ -45,7 +45,7 @@
     ['Explain','Build a model','Find a counterexample'],
     ['Explore','Try it','Choose a starting time'],
     ['Try it','See why','Measure the total time'],
-    ['Explain','Try discounts','Distinguish total and extra time'],
+    ['Explain','Mixed practice','Distinguish total and extra time'],
     ['Try it','See why','Find the price before two discounts'],
     ['Explain','Mixed practice','Work backward from the sale price'],
     ['Diagnose','Try an identity','Find the flaw in a proof'],
@@ -54,17 +54,17 @@
     ['Try it','See why','Distribute the fraction'],
     ['Explain','Test the signs','Compare the remaining constants'],
     ['Try it','See why','Choose the pair with no solution'],
-    ['Explain','Filter roots','Check the sign after distribution'],
+    ['Explain','Share a total','Check the sign after distribution'],
     ['Try it','See why','Pick the positive solution'],
     ['Explain','Share a total','Read distance in both directions'],
     ['Try it','See why','How much does each person keep?'],
     ['Explain','Review skills','Separate the total from each share'],
-    ['Choose a skill','Exit ticket','Your nine skills'],
+    ['Choose a skill','Exit ticket','Four core abilities'],
     ['Exit ticket','Review','Change the number of solutions']
   ];
   let go,page=1;
   const section=n=>units.find(u=>n<=u.end);
-  const range=u=>pad(u.start)+'–'+pad(u.end);
+  const range=u=>u.i===3?'13–15':u.i===4?'18–24, 27–28':pad(u.start)+'–'+pad(u.end);
   const symbol=u=>{
     const span=el('span','npc-glyph');
     span.setAttribute('aria-hidden','true');
@@ -160,12 +160,13 @@
     root.dataset.phase=phase;
     map.setAttribute('aria-current',u.i?'false':'location');
     links.forEach((b,i)=>b.setAttribute('aria-current',u.i===i+1?'location':'false'));
-    if(path.dataset.unit!==String(u.i)){
+    if(path.dataset.unit!==String(u.i)||path.dataset.extra){
+      delete path.dataset.extra;
       path.dataset.unit=u.i;
       path.hidden=u.i===0;
       path.replaceChildren();
       if(u.i)for(const [target,name] of u.parts){
-        const compact={4:'Substitute',5:'Isolate',6:'Cases',7:'Graphs',11:'Claims',13:'Start time',18:'Errors',19:'Compare',25:'Roots',27:'Shares'};
+        const compact={4:'Substitute',5:'Isolate',6:'Cases',7:'Graphs',11:'Claims',13:'Start',15:'Check',18:'Errors',19:'Compare',23:'Signs',27:'Shares'};
         const b=button('npc-part','',()=>go(target));
         b.append(el('span','npc-full',name),el('span','npc-mini',compact[target]||name));
         b.dataset.to=target;
@@ -280,7 +281,7 @@
     const next=button('npc-continue',index?pages[n][1]+'  →':'Try the second question  →',()=>{
       if(!index){quiz(n,1);return;}
       modal.close();
-      go(n+1);
+      if(!window.NPRoute?.move(n,1))go(n+1);
     });
     next.hidden=true;
     options.forEach((text,i)=>{
@@ -316,5 +317,6 @@
     go=navigate;page=n;
     location(n,section(n),body);
     support(body,n);
+    window.NPRoute?.enter(n,body,navigate);
   }};
 })();

@@ -5,7 +5,7 @@
   const root=document.querySelector('[data-lesson-slug="1-1-linear-equations"]');
   if(!root||!meta?.evidence)return;
   const skills=[
-    [9,'Inequalities','Check which values the condition rules out.','Bounds','Ask why the excluded endpoint changes the solution count.'],
+    [9,'No solution','Match the coefficients, then show why the constants must differ.','No solution','Ask which constant would give an identity and why it is excluded.'],
     [11,'Counterexamples','Find one case that disproves a claim.','Logic','Ask for a counterexample and the claim it disproves.'],
     [14,'Elapsed time','Decide when the clock starts.','Time','Mark the start and the reading on the same timeline.'],
     [16,'Successive discounts','Find the amount each discount acts on.','Price','Have the student identify the base of the second discount.'],
@@ -13,17 +13,32 @@
     [21,'Fractional coefficients','Track the multiplier outside the parentheses.','Fractions','Ask which terms share the denominator.'],
     [23,'Signs and constants','Substitute a negative number and check the sign.','Signs','Have the student point to a number and its opposite.'],
     [25,'Absolute value','Check every location against the sign condition.','Distance','Ask for both locations before keeping the positive one.'],
-    [27,'Equal shares','Separate the total, the remainder and each share.','Shares','Have the student draw the amount left and split it.']
+    [27,'Equal shares','Find one share. Can you work back to the original amount?','Shares','Have the student draw the amount left and split it.']
   ];
   const foundations=[
     [5,'Keeping balance','Undo one operation on both sides, then substitute.','Balance','Ask which move keeps the two sides equal.'],
     [6,'Solution count','Decide whether the two sides agree once, never or always.','Solutions','Ask the student to change just the constant.']
   ];
   const allSkills=[...foundations,...skills];
+  // Keep historical slide IDs and the API's two arrays intact. The course
+  // groups are a view of existing evidence, never a migration of that evidence.
+  const domains=[
+    {name:'Solve',topic:'equations',ids:[5,21]},
+    {name:'Understand',topic:'solutions',ids:[6,19]},
+    {name:'Analyze',topic:'conditions',ids:[9,11,23]},
+    {name:'Model',topic:'situations',ids:[14,27]}
+  ];
+  const coreSkills=domains.flatMap(d=>d.ids.map(id=>allSkills.find(s=>s[0]===id)));
+  const extensions=allSkills.filter(s=>!coreSkills.includes(s));
+  const ordered=[...coreSkills,...extensions];
+  const code=id=>{
+    const i=ordered.findIndex(s=>s[0]===id);
+    return i<coreSkills.length?String(i+1).padStart(2,'0'):'E'+(i+1-coreSkills.length);
+  };
   const aloud={
     5:'Why must both sides change together? Check one example by substitution.',
     6:'What happens if the variable terms cancel but the constants disagree?',
-    9:'Which boundary value changes the number of solutions? Show what happens at that value.',
+    9:'Which value would make both sides identical? Why is that value excluded?',
     11:'Which part of the claim fails in your example? Which original conditions still hold?',
     14:'Point to the two times you used. What does their difference measure?',
     16:'What price is the second percentage based on? Explain why that matters.',
@@ -167,7 +182,7 @@
     const p=team?drawTeam():state;
     if(!p){switcher.hidden=true;foot.textContent='';content.replaceChildren(el('p','npl-empty','Student records appear after the first practice activity.'));return;}
     const prev=content.scrollTop,focus=document.activeElement?.dataset?.row;
-    const list=allSkills.map(([n])=>read(n,p)),summary=el('section','npl-summary');
+    const list=coreSkills.map(([n])=>read(n,p)),summary=el('section','npl-summary');
     const totals=[1,2,3,4].map(j=>list.filter(s=>s.level>=j).length);
     const counts=[...totals,list.filter(s=>s.proof).length];
     ['Solved','Transferred','Day 1','Week 1','Taught aloud'].forEach((v,i)=>{
@@ -175,12 +190,12 @@
       bar.style.setProperty('--earned',counts[i]/list.length*100+'%');
       stat.append(el('span','',v),el('b','',counts[i]+' / '+list.length),bar);summary.append(stat);
     });
-    const recommend=team?[...allSkills].sort(([a],[b])=>score(p,a)-score(p,b))[0]:allSkills.find(([n])=>n===window.NPPath.recommend());
+    const recommend=team?[...coreSkills].sort(([a],[b])=>score(p,a)-score(p,b))[0]:coreSkills.find(([n])=>n===window.NPPath.recommend());
     const [id,name,,short,help]=recommend,s=read(id,p);
     const line=el('div','npl-task');
     const call=el('div','');
     const priority=score(p,id);
-    const latest=priority>0&&Object.entries(p.context).filter(([,c])=>c.unresolved??c.last==='step_error').sort((a,b)=>b[1].at-a[1].at)[0];
+    const latest=priority>0&&Object.entries(p.context).filter(([n,c])=>!extensions.some(([id])=>id===+n||id+1===+n)&&(c.unresolved??c.last==='step_error')).sort((a,b)=>b[1].at-a[1].at)[0];
     const allWaiting=priority>=7;
     let label=name,copy=team?help:window.NPPath.task(id).why,action=team?'Open lesson ↗':'Practise →';
     if(latest){
@@ -202,17 +217,21 @@
     call.append(el('small','',team?'Teaching suggestion':'Your next step'),el('strong','',label),el('span','',copy));
     line.append(call,btn('npl-go',action,()=>latest||team?jump(latest?Number(latest[0]):id):problem(id)));
     const table=el('div','npl-grid');
-    table.append(el('h3','','Two foundations · Nine applications'));
+    table.append(el('h3','','Four abilities · Nine core skills'));
     const head=el('div','npl-row npl-labels');
     for(const label of ['Skill','Evidence','Next step','Errors / hints','Last time',team?'Observed':''])head.append(el('span','',label));
     table.append(head);
-    for(const [i,[n,name,goal,ab,tip]] of allSkills.entries()){
-      const row=el('div','npl-row'),sk=list[i],status=el('div','npl-progress');
+    for(const [i,[n,name,goal,ab,tip]] of ordered.entries()){
+      const domain=domains.find(d=>d.ids[0]===n);
+      if(domain)table.append(el('h4','npl-area',domain.name+' '+domain.topic));
+      if(i===coreSkills.length)table.append(el('h3','','Optional extensions · Tracked separately'));
+      const row=el('div','npl-row'),sk=read(n,p),status=el('div','npl-progress');
       const note=el('div','npl-state',describe(sk,p.now));
       const course=p.original?.[n];
       if(p.context[n]?.corrected)note.append(el('small','npl-course','Corrected with help · first try kept'));
       else if(typeof course==='boolean')note.append(el('small','npl-course',course?'Original problem correct':'Original problem missed'));
       if(sk.flag)note.classList.add('npl-flag');
+      if(sk.guided)note.append(el('small','','Guided attempts · '+sk.guided));
       if(sk.reasonErrors)note.append(el('small','',sk.reasonErrors+' reasoning '+(sk.reasonErrors===1?'miss':'misses')));
       if(team&&sk.flag)note.append(el('small','',tip));
       else if(sk.level>=2&&!sk.proof){
@@ -223,7 +242,7 @@
         note.append(ask);
       }
       const topic=el('div','npl-name',name);
-      const mark=el('span','',i<2?'F'+(i+1):String(i-1).padStart(2,'0'));
+      const mark=el('span','',code(n));
       topic.prepend(mark);
       const progress=marks(sk);
       progress.forEach((done,j)=>{
@@ -261,7 +280,7 @@
       const classList=el('div','npl-group');
       const heading=el('h3','','Who needs a check-in?');
       classList.append(heading);
-      for(const [n,name] of allSkills){
+      for(const [n,name] of coreSkills){
         const group=roster.filter(r=>{
           const sk=read(n,r.profile);
           return sk.flag||phase(sk,r.profile.now)==='due'||(sk.level===0&&r.profile.original?.[n]===false);
@@ -314,7 +333,7 @@
     content.scrollTop=0;poll();clearInterval(loop);
     if(team)loop=setInterval(()=>{if(!document.hidden)poll();},10000);
   }
-  window.NPEvidence={marks,milestonesText,allSkills,foundations,get profile(){return state;},read,context,phase,describe,date,skills,stage,aloud,send,load,log,open,
+  window.NPEvidence={domains,coreSkills,extensions,code,milestones,marks,milestonesText,allSkills,foundations,get profile(){return state;},read,context,phase,describe,date,skills,stage,aloud,send,load,log,open,
     get ready(){return state.revision>=0&&!offline;},get offline(){return offline;},
     live(active){panel.disabled=active;if(active&&!team&&overview.open)overview.close();}};
   const requested=new URL(location.href).searchParams.get('panel');

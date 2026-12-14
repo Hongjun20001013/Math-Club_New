@@ -280,7 +280,16 @@ def check_step(original: str, candidate: str, *, previous=None, language=None) -
             if (u.a, u.b) == (6, 3):
                 return retry("sign", r"The \(x\) term is right. What sign does \(3\cdot(-1)\) have?",
                              r"含 \(x\) 的项算对了。\(3\cdot(-1)\) 的符号是正还是负？")
+            if (u.a, u.b) == (5, -3):
+                return retry("distribution",
+                             r"The constant is right. Compare \(3+2\) and \(3\cdot2\). Which operation makes three copies of \(2x\)?",
+                             r"常数项正确。比较 \(3+2\) 和 \(3\cdot2\)，哪种运算表示三份 \(2x\)？")
         if (left.a, left.b, right.a, right.b) == (6, -3, 4, 9):
+            if (u.a, u.b, v.a, v.b) == (6, -3, 13, 0):
+                return retry("terms",
+                             r"Compare \(4x+9\) with \(13x\) at \(x=0\). Which term counts individual units?",
+                             r"把 \(x=0\) 分别代入 \(4x+9\) 和 \(13x\)。哪一项表示单独的常数？")
+
             if not v.a and v.b == 9 and u.b == -3 and u.a != 2:
                 return retry("terms",
                              r"The right side lost \(4x\). Subtract it on the left too. In \(6x-4x\), which coefficient comes first?",
@@ -295,6 +304,14 @@ def check_step(original: str, candidate: str, *, previous=None, language=None) -
                          rf"The right side and the variable were divided by \({_tex(left.a)}\). What should happen to the constant \({_tex(left.b)}\) on the left?",
                          rf"右边和左边的未知数项都除以了 \({_tex(left.a)}\)。左边的常数项 \({_tex(left.b)}\) 应该怎样变化？")
         if guess is not None:
+            if (left.a, left.b, right.a, right.b) == (2, -5, 0, 9) and guess == 2:
+                return retry("check",
+                             r"At \(x=2\), \(2(2)-5=-1\), not \(9\). Were you using \(9-5\)? What must you add to cancel \(-5\)?",
+                             r"代入 \(x=2\)，\(2(2)-5=-1\)，与 \(9\) 不等。你用的是 \(9-5\) 吗？要抵消 \(-5\)，应当加上什么？")
+            if not right.a and not left.b and left.a > 1 and right.b and guess == left.a/right.b:
+                return retry("arithmetic",
+                             rf"Which number is the total? Divide the total \({_tex(right.b)}\) into \({_tex(left.a)}\) equal groups. Multiply back to check.",
+                             rf"哪个数是总量？把总量 \({_tex(right.b)}\) 分成 \({_tex(left.a)}\) 等份。用乘法倒推检查。")
             if (left.a, left.b, right.a, right.b) == (3, 4, 0, 13) and line.tokens == ["x","=","13","-","4","/","3"]:
                 return retry("fraction", r"In \(13-4/3\), the division affects only 4. How could you divide the entire difference by 3?",
                              r"在 \(13-4/3\) 中，除法只作用在 4 上。怎样让整个差都除以 3？")

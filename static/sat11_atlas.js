@@ -5,9 +5,8 @@
   const root=document.querySelector('[data-lesson-slug="1-1-linear-equations"]');
   if(!root)return;
   const evidence=window.NPEvidence;
-  const skills=evidence.skills;
-  const byId=new Map(skills.map((s,i)=>[s[0],{id:s[0],name:s[1],goal:s[2],short:s[3],i}]));
-  for(const [j,[id,name,goal,short]] of evidence.foundations.entries())byId.set(id,{id,name,goal,short,i:j,base:true});
+  const {coreSkills:skills,domains,extensions}=evidence;
+  const byId=new Map([...skills,...extensions].map(([id,name,goal,short],i)=>[id,{id,name,goal,short,optional:i>=skills.length}]));
   const item=(tag,cls,txt='')=>{const el=document.createElement(tag);el.className=cls;el.textContent=txt;return el;};
   const button=(cls,txt,fn)=>{
     const el=item('button',cls,txt);el.type='button';el.onclick=fn;return el;
@@ -22,8 +21,7 @@
     }).catch(()=>{});
   };
   const clear=node=>{window.MathJax?.typesetClear?.([node]);node.replaceChildren();};
-  const two=n=>String(n).padStart(2,'0');
-  const num=id=>byId.get(id).base?'F'+(byId.get(id).i+1):two(byId.get(id).i+1);
+  const num=evidence.code;
   let chosen=0,refresh=()=>{},go=()=>{},page=0,answers={};
   const dialog=item('dialog','npa-dialog');
   dialog.setAttribute('aria-labelledby','npa-question');
@@ -37,17 +35,6 @@
   document.body.append(dialog);
   const {read,phase}=evidence;
   const status=s=>evidence.offline?'Reconnect to check your record':evidence.describe(s);
-  function nextSkill(exclude){
-    const score=id=>{
-      const s=read(id),p=phase(s);
-      if(p==='due')return 0;
-      if(p==='revisit')return 1;
-      if(p==='wait'||p==='kept')return p==='wait'?6:7;
-      if(answers[id]?.is_correct===false)return 2;
-      return s.level||s.inFlight?3:answers[id]?4:5;
-    };
-    return skills.map(s=>s[0]).filter(i=>i!==exclude).sort((a,b)=>score(a)-score(b))[0];
-  }
   function diamonds(s){
     const d=item('span','npa-gems');
     d.setAttribute('aria-label',status(s));
@@ -61,13 +48,15 @@
   let generation=0;
   function session(id,gate=null){
     if(off()||!byId.has(id))return;
-    if(!byId.get(id).base)chosen=id;dialog.dataset.skill=id;
+    if(!byId.get(id).optional)chosen=id;
+    dialog.dataset.skill=id;
     const current=++generation;
     clear(dialog);
     const wrap=item('div','npa-wrap'),head=item('div','npa-modal-head');
     const close=button('npa-close','×',()=>dialog.close());close.setAttribute('aria-label','Close practice');
     const title=item('h2','',byId.get(id).name);title.id='npa-question';title.tabIndex=-1;
-    const label=item('div','npa-small','Skill '+num(id));
+    const skillLabel=(byId.get(id).optional?'Extension ':'Skill ')+num(id);
+    const label=item('div','npa-small',skillLabel);
     head.append(label,title,diamonds(read(id)),close);
     const form=item('form','npa-form'),prompt=item('div','npa-stem','Preparing your question…');
     const prior=item('div','npa-prior'),fields=item('div','npa-fields');
@@ -87,7 +76,7 @@
     function renderCard(card){
       const fresh=!a||a.reason!==card.reason;
       a=card;selected=null;window.NPPath.paint(wrap,id,a);
-      label.textContent='Skill '+num(id)+'   /   '+(a.extra?'Warm-up':stages[a.stage])+(a.reason?'   /   Explain':'');
+      label.textContent=skillLabel+'   /   '+(a.extra?'Warm-up':stages[a.stage])+(a.reason?'   /   Explain':'');
       if(fresh){
         clear(msg);clear(aid);clear(prompt);clear(prior);clear(fields);
         prior.textContent=a.stem;prompt.textContent=a.q;
@@ -140,17 +129,23 @@
         worked:'Worked example',guided:'Correct with help',warmup:'Warm-up correct'};
       notify(verdict[d.tag],[d.why,d.explanation].filter(Boolean).join(' '),success||d.tag==='warmup'?'correct':'hint');
       head.querySelector('.npa-gems').replaceWith(diamonds(s));window.NPPath.paint(wrap,id);
-      note.textContent=wait||kept?status(s):success?'Now apply the idea in a different setting.':
-        'This was guided. Your next independent check uses a new question.';
       if(success&&[1,3].includes(d.stage)){
         const aloud=item('div','npa-say');
         aloud.append(item('strong','','Explain it aloud'),item('div','',evidence.aloud[id]));
         aid.append(aloud);math(aloud);
       }
       if(success&&!reduced.matches)window.NPMotion?.celebrate(title);
-      line.replaceChildren(button('npa-text',byId.get(id).base?'My plan':'Skill map',()=>{dialog.close();if(byId.get(id).base)window.NPPath.open(id);else if(page!==29)go(29);else refresh();}));
+      line.replaceChildren(button('npa-text',byId.get(id).optional?'My plan':'Skill map',()=>{dialog.close();if(byId.get(id).optional)window.NPPath.open(id);else if(page!==29)go(29);else refresh();}));
       if((wait||kept)&&!gate)line.append(button('npa-text','Warm up',()=>session(id)));
       const plan=window.NPPath.next(id);
+      const step=window.NPPath.workshop?.(id);
+      if(!success&&step&&d.tag!=='warmup'&&step.rank<4){
+        const support=button('npa-text','Review · '+step.name,()=>{
+          if(off())return;
+          dialog.close();window.NPWorkshop?.open(step.level);
+        });
+        line.append(support);
+      }
       note.textContent=!success&&d.tag!=='warmup'?'This attempt stays guided. Try a fresh question without help.':plan.why;
       const action=button('npa-primary',plan.label+'  →',()=>{dialog.close();window.NPPath.run(plan);});
       line.append(action);action.focus({preventScroll:true});
@@ -200,12 +195,16 @@
   }
   function strip(id){
     const band=item('div','npa-strip s11-personal');
-    const map=button('npa-map-link','',()=>{chosen=id;go(29);});
+    const optional=byId.get(id).optional;
+    const map=button('npa-map-link','',()=>{
+      if(optional){window.NPPath.open(id);return;}
+      chosen=id;go(29);
+    });
     const act=button('npa-train','',()=>startRecommended(id));
     const led=item('span','npa-caption');
-    map.setAttribute('aria-label','Open skill map for '+byId.get(id).name);
+    map.setAttribute('aria-label',(optional?'Open optional practice for ':'Open skill map for ')+byId.get(id).name);
     const dots=item('span','npa-mark','✦');
-    map.append(dots,item('span','','Skill '+num(id)+'  /  09'));
+    map.append(dots,item('span','',optional?'Extension '+num(id):'Skill '+num(id)+'  /  09'));
     band.append(map,led,act);
     refresh=()=>{
       const s=read(id);
@@ -221,81 +220,141 @@
     details.append(item('summary','','When can I divide?'));
     for(const el of [q('.s11-lead',left),q('.s11-math',left),q('.stem-table-wrap',right)])if(el)details.append(el);
     const revisit=q('.s11-revisit',right);
-    if(!chosen)chosen=nextSkill();
     const graph=item('div','npa-sky');
+    graph.setAttribute('role','group');
+    graph.setAttribute('aria-label','Choose one of four abilities');
     const canvas=item('canvas','npa-orbit');
     canvas.setAttribute('aria-hidden','true');graph.append(canvas);
-    const pins=[];
-    for(const [id] of skills){
-      const skill=byId.get(id);
-      const pin=button('npa-pin','',()=>{
-        if(chosen===id&&!off()){startRecommended(id);return;}
-        chosen=id;refresh();window.NPMotion?.pop(info);
-        if(innerWidth<=800)info.scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'});
-      });
-      pin.dataset.star=id;
-      const a=(-90+skill.i*40)*Math.PI/180;
-      pin.style.setProperty('--px',(50+39.8*Math.sin(a+Math.PI/2))+'%');
-      pin.style.setProperty('--py',(49+39*Math.sin(a))+'%');
-      pin.style.setProperty('--delay',skill.i*55+'ms');
-      pin.append(item('span','npa-diamond',num(id)),item('span','npa-pin-name',skill.short));
-      graph.append(pin);pins.push(pin);
-    }
-    right.append(graph);
-    q('.folio-title',body).innerHTML='Your skill<br><em>constellation.</em>';
+    let liveSelection=0,rendered=-1,wasLive=off();
+    const current=()=>off()?(liveSelection||5):chosen||window.NPPath.recommend();
+    const heading=q('.folio-title',body);
     const total=item('div','npa-total');
     const info=item('section','npa-info');
-    const sub=item('div','npa-track');
+    const choices=item('div','npa-choices');
+    choices.setAttribute('role','group');
     const name=item('h2','npa-name');
     const goal=item('div','npa-goal');
     const path=item('div','npa-ledger');
     const state=item('div','npa-status');
     const actions=item('div','npa-act');
-    const play=button('npa-primary s11-personal','',()=>startRecommended(chosen));
-    const source=button('npa-text s11-personal','Original problem',()=>go(chosen));
-    const desc=item('div','npa-small-note s11-personal');
-    const logs=button('npa-log s11-personal','My plan · All 11 skills  ↗',()=>window.NPPath.open());
+    const play=button('npa-primary s11-personal','',()=>startRecommended(current()));
+    const source=button('npa-text s11-personal','See lesson  ↗',()=>go(current()));
+    const support=button('npa-log s11-personal','',()=>{
+      const step=window.NPPath.workshop?.(current());
+      if(step&&!off())window.NPWorkshop?.open(step.level);
+    });
+    const tools=item('div','npa-resources');
+    const logs=button('npa-log s11-personal','My plan  ↗',()=>window.NPPath.open(current()));
     actions.append(play,source);
-    info.append(sub,name,goal,path,state,actions,desc);
+    info.append(choices,name,goal,path,state,actions,support);
     info.setAttribute('aria-live','polite');
-    left.append(total,info,logs,details);
+    tools.append(logs,details);
+    left.append(total,info,tools);
     if(revisit)left.append(revisit);
+    const moveTo=id=>{
+      chosen=id;refresh();
+      if(!reduced.matches&&!graph.classList.contains('npa-still'))window.NPMotion?.pop(info);
+    };
+    function select(id){
+      if(off()){
+        liveSelection=id;
+        refresh();
+      }else moveTo(id);
+    }
+    const pins=domains.map((domain,i)=>{
+      const pin=button('npa-pin','',()=>{
+        if(!domain.ids.includes(current())){
+          select(off()?domain.ids[0]:window.NPPath.recommend(undefined,domain.ids));
+        }
+        if(innerWidth<=800)info.scrollIntoView({block:'nearest',behavior:reduced.matches?'instant':'smooth'});
+      });
+      pin.dataset.ability=domain.name;
+      const a=(-90+i*360/domains.length)*Math.PI/180;
+      pin.style.setProperty('--px',(50+35.3*Math.cos(a))+'%');
+      pin.style.setProperty('--py',(49+37*Math.sin(a))+'%');
+      pin.style.setProperty('--delay',i*94+'ms');
+      pin.append(item('strong','',domain.name),item('small',''));
+      graph.append(pin);return pin;
+    });
+    right.append(graph);
     const visual=window.NPFinale?.orbit?.(graph,canvas);
     refresh=()=>{
-      let achieved=0,delayed=0,week=0;
-      const data=skills.map(([id],i)=>{
-        const skill=byId.get(id),s=read(id),p=phase(s);
-        const node=pins[i];
-        const v=s.level;
-        achieved+=Number(!!s.journey?.complete);delayed+=Number(s.level>=3);week+=Number(s.level===4);
-        node.dataset.stars=off()?0:v;
-        node.setAttribute('aria-pressed',String(chosen===id));
-        node.setAttribute('aria-label',num(id)+' '+skill.name+(off()?'':', '+status(s)));
-        node.title=skill.name+(off()?'':' · '+status(s));
-        node.classList.toggle('npa-due',p==='due'&&!off());
-        return off()?0:v;
-      });
-      const skill=byId.get(chosen),s=read(chosen),next=window.NPPath.task(chosen);
-      total.textContent=off()?'Explore all nine skills':!evidence.ready?(evidence.offline?'Reconnect to see progress':'Loading your record…'):achieved+'/9 complete   ·   '+delayed+'/9 day checks   ·   '+week+'/9 week checks';
-      sub.textContent='Application  '+num(chosen)+'   /   09';
-      name.textContent=skill.name;goal.textContent=skill.goal;
-      path.replaceChildren();
-      for(const [j,title] of evidence.milestonesText.entries()){
-        const done=evidence.marks(s)[j];
-        const h=item('span',done?'is-earned':'');
-        h.append(item('i','',done?'✓':''),item('span','',title));path.append(h);
+      const live=off();
+      if(live!==wasLive){liveSelection=0;wasLive=live;}
+      const id=current(),skill=byId.get(id);
+      const i=domains.findIndex(d=>d.ids.includes(id));
+      const domain=domains[i];
+      if(rendered!==i){
+        heading.replaceChildren(document.createTextNode(domain.name),item('br',''),item('em','',domain.topic+'.'));
+        choices.setAttribute('aria-label',domain.name+' skills');
+        choices.replaceChildren(...domain.ids.map(n=>{
+          const s=byId.get(n);
+          const choice=button('npa-choose',s.short,()=>select(n));
+          choice.dataset.star=n;choice.setAttribute('aria-label',s.name);
+          return choice;
+        }));
+        rendered=i;
       }
-      path.hidden=off();
-      state.textContent=off()?'Independent checks resume after class.':status(s);
-      source.textContent='Original problem  ↗';
-      play.textContent=next.label+'  →';
-      desc.textContent=s.proof?'Your teacher verified your explanation.':s.level>=2?
-        'Day 1 '+(s.level>=3?'✓':'pending')+'   ·   Week 1 '+(s.level>=4?'✓':'pending'):
-        'Pass transfer to schedule both recall checks.';
-      visual?.change(skill.i,data);
+      const ready=!live&&evidence.ready;
+      let achieved=0,due=0;
+      const data=domains.map(({ids,name},j)=>{
+        const node=pins[j];
+        const complete=ready?ids.filter(n=>read(n).journey?.complete).length:0;
+        const waiting=ready?ids.filter(n=>read(n).journey?.due).length:0;
+        achieved+=complete;due+=waiting;
+        const caption=ready?complete+' / '+ids.length+' done':ids.length+' skills';
+        node.lastChild.textContent=caption;
+        node.setAttribute('aria-pressed',String(i===j));
+        node.setAttribute('aria-label',name+', '+caption+(waiting?', '+waiting+' due':''));
+        node.classList.toggle('npa-due',!!waiting);
+        node.classList.toggle('npa-done',complete===ids.length);
+        return ready?ids.reduce((sum,n)=>sum+evidence.marks(read(n)).filter(Boolean).length,0):0;
+      });
+      for(const el of choices.children){
+        const n=+el.dataset.star;
+        el.setAttribute('aria-pressed',String(id===n));
+        const done=ready&&read(n).journey?.complete;
+        el.classList.toggle('npa-done',!!done);
+        el.classList.toggle('npa-due',ready&&!!read(n).journey?.due);
+        el.title=byId.get(n).name+(ready?' · '+status(read(n)):'');
+      }
+      total.textContent=live?'Four abilities  ·  Nine core skills':!ready?(evidence.offline?'Reconnect to see progress':'Loading your record…'):
+        achieved+' of '+skills.length+' core skills complete'+(due?'   ·   '+due+' due for recall':'');
+      name.textContent=skill.name;goal.textContent=skill.goal;
+      path.replaceChildren();path.hidden=!ready;
+      play.disabled=!ready;
+      state.textContent=live?'Independent checks resume after class.':'';
+      support.hidden=true;support.textContent='';
+      if(!live){
+        const step=window.NPPath.workshop?.(id);
+        if(step&&!step.complete){
+          support.hidden=false;support.textContent=step.action+' · '+step.name+'  ↗';
+        }
+        const s=read(id);
+        const values=evidence.marks(s);
+        if(ready)for(const [j,title] of evidence.milestonesText.entries()){
+          const m=item('span',values[j]?'is-earned':'');
+          m.append(item('i','',values[j]?'✓':''),item('span','',title));
+          if(!values[j]&&evidence.milestones[j]===(s.journey?.target||'concept'))m.setAttribute('aria-current','step');
+          m.setAttribute('aria-label',title+(values[j]?' passed':' pending'));
+          path.append(m);
+        }
+        if(ready){
+          state.textContent=s.journey?.waiting||s.journey?.due?status(s):
+            s.journey?.complete?(s.proof?'All five passed · explanation verified':'Both recall checks passed · teach it back'):
+            s.last==='guided'||s.last==='worked'?'Your guided attempt is saved. Try a fresh question.':
+            s.needsReason?'Explain your answer to finish this check.':
+            (s.inFlight||s.journey?.continuing?.length)?'Your previous question is saved.':
+            s.level>=2?'Recall checks on day one and week one.':'Independent work earns each check.';
+        }
+        play.textContent=window.NPPath.task(id).label+'  →';
+      }
+      visual?.change(i,data);
     };
+    window.addEventListener('np-workshop',refresh);
     refresh();
-    return ()=>visual?.stop();
+    const repaint=refresh;
+    return ()=>{window.removeEventListener('np-workshop',repaint);visual?.stop();};
   }
   let release;
   function enter(n,body,navigate){
@@ -310,7 +369,7 @@
     const left=q('.folio-text',body);
     if(n===id){
       const kicker=q('.folio-kicker',left);
-      kicker.textContent='Practice   /   '+byId.get(id).name;
+      kicker.textContent=(byId.get(id).optional?'Extension':'Practice')+'   /   '+byId.get(id).name;
       const block=q('.cm-question-interact',body);
       if(n>=19)block.classList.add('npa-paper');
       block.append(strip(id));
@@ -324,6 +383,6 @@
   function sync(active){evidence.live(active);if(active&&dialog.open)dialog.close();queueMicrotask(()=>refresh());}
   window.addEventListener('np-evidence',()=>refresh());
   function startRecommended(id){window.NPPath.run(window.NPPath.task(id));}
-  function practice(n){const id=Number(n);startRecommended(byId.has(id)?id:byId.has(id-1)?id-1:nextSkill());}
+  function practice(n){const id=Number(n);startRecommended(byId.has(id)?id:byId.has(id-1)?id-1:window.NPPath.recommend());}
   window.NPAtlas={session,enter,sync,answered,practice,records:value=>{answers=value||{};}};
 })();

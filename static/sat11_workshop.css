@@ -1,0 +1,231 @@
+/* Compact enough for a laptop projection, with a separate reading surface for math. */
+.sat11-studio dialog.npw-dialog{
+  --w-ink:#24143f;--w-sub:#6a6080;--w-brand:#5830b3;--w-faint:#684bc526;--w-card:#fffefaed;
+  --w-paper:#fbfafe;--w-cool:#f0ebff;--w-success:#06735c;--w-field:white;
+  box-sizing:border-box;position:fixed;inset:0;margin:auto;overflow:auto;padding:0;width:min(935px,94vw);
+  max-width:100vw;max-height:94dvh;overscroll-behavior:contain;scrollbar-width:thin;
+  border:1px solid #faf6ffbd;border-radius:31px;box-shadow:0 28px 90px #1a053d77,0 0 0 1px #2f0d8040;
+  font:500 16px/1.45 var(--s11-sans);letter-spacing:normal;color:var(--w-ink);
+  background:var(--w-paper);color-scheme:light;
+}
+html[data-exam-theme="dark"] .sat11-studio .npw-dialog{
+  --w-ink:#f7f2ff;--w-brand:#cbb7ff;--w-sub:#cdc1e1;--w-faint:#efe2ff26;--w-paper:#22183a;
+  --w-field:#32274b;--w-cool:#3d2e59;--w-success:#98ebd4;color-scheme:dark;
+}
+.sat11-studio .npw-dialog:not([open]){display:none}
+.npw-dialog::backdrop{background:#15073480;-webkit-backdrop-filter:blur(13px) saturate(1.18);backdrop-filter:blur(13px) saturate(1.18)}
+.npw-dialog :is(div,header,aside,section,form,ol,li,nav,button,span,input){box-sizing:border-box}
+.sat11-studio .npw-dialog :is(button,input){
+  font:inherit;letter-spacing:inherit;background:none;border:none;box-shadow:none;
+  padding:0;margin:0;min-width:0;min-height:0;line-height:1.35;color:inherit;outline-offset:3px;
+}
+.sat11-studio .npw-dialog button{display:inline-flex;align-items:center;justify-content:center;
+  border-radius:11px;cursor:pointer;touch-action:manipulation;transition:background .17s ease,transform .17s ease}
+.sat11-studio .npw-dialog button:active{transform:scale(.976)}
+.sat11-studio .npw-dialog button:focus-visible{outline:3px solid #987af6}
+.sat11-studio .npw-dialog button:disabled{cursor:default;opacity:.59;text-decoration:line-through}
+.npw-shell{display:grid;grid-template-columns:29% 1fr;min-height:min(555px,81dvh)}
+.npw-rail{
+  padding:32px 19px 30px;display:flex;flex-direction:column;position:relative;isolation:isolate;
+  color:#fff;overflow:hidden;background:
+    radial-gradient(ellipse 100% 51% at 87% -4%,#9068f1bf,#8051fb00 92%),
+    radial-gradient(ellipse 100% 50% at -20% 83%,#733fe29c,#783df400),
+    linear-gradient(146deg,#43227f,#211041 55%,#180e32);
+}
+.npw-rail::before{
+  content:"";position:absolute;z-index:-1;pointer-events:none;
+  width:205%;aspect-ratio:1.22;left:-45%;bottom:-53%;border-radius:48% 51%;
+  background:radial-gradient(ellipse at 72% 15%,#fae6ffb3,transparent 8%),linear-gradient(160deg,#e0d1ff4f,#3306721f 22%,#fff5fe14);
+  box-shadow:inset 2px 3px 7px #f3deff62,inset 6px 13px 17px #9061ff54,
+   0 0 0 1px #f3e8ffb0,0 -4px 25px #9847ee80,0 0 0 32px #dbcaff0f,0 0 0 33px #f6d9ff2f;
+  transform:rotate(-31deg);
+}
+.npw-rail-head{display:flex;align-items:center;gap:12px;padding:4px}
+.npw-wordmark{display:grid;gap:3px}
+.npw-wordmark strong{font:620 clamp(18px,1.55vw,22px)/1.2 var(--title);letter-spacing:-.025em}
+.npw-unit{color:#ebddff;font:700 10px/1.35 var(--s11-sans);letter-spacing:.15em}
+.npw-seal{
+  width:46px;height:46px;border-radius:50%;display:grid;place-items:center;
+  color:#fff9ea;font:500 31px/1 var(--s11-serif);flex:none;text-shadow:0 2px 4px #2a0c6185;
+  background:radial-gradient(ellipse 23% 10% at 65% 11%,#fff,#e5d3ff00),radial-gradient(ellipse 45% 19% at 45% 87%,#dab5ffbd,transparent),
+   linear-gradient(148deg,#e3d5ff82,#6433bb3b 45%,#9370f8bd 80%,#fff4df);border:1px solid #f6e8ffaf;
+  box-shadow:0 4px 16px #1b034366,inset 1px 2px 4px #ffffffbc,inset -1px -3px 4px #ebdcffbd;
+}
+.npw-route{display:grid;gap:6px;margin:30px 0 26px}
+.sat11-studio .npw-dialog .npw-level{
+  display:flex;justify-content:flex-start;gap:12px;width:100%;min-height:53px;padding:8px 12px;
+  color:#f1ebffdd;text-align:left;font-size:15px;font-weight:550;border-radius:17px;
+  border:1px solid transparent;
+}
+.npw-dot{font:650 12px/1 var(--s11-sans);font-variant-numeric:tabular-nums;border-radius:50%;width:30px;height:30px;
+  display:grid;place-items:center;background:#e2caff0e;color:#dbcaeb;flex:none;border:1px solid #eee0ff3d}
+.npw-alert{font-size:11px;margin-left:auto;color:#ffe4a8}
+.npw-level[data-passed] .npw-dot{background:#7beacb26;color:#aaffdf}
+.npw-dialog .npw-level:hover{background:#d0c3ff20}
+.sat11-studio .npw-dialog .npw-level[aria-current]{
+  color:white;background:linear-gradient(118deg,#efe1ff33,#bba1ff30 54%,#faf3ff1a);
+  border-color:#fef7ff66;box-shadow:inset 0 2px 2px #ffeaff32,inset 2px -1px 2px #a383ff46,0 8px 18px #12052c24;
+}
+.npw-level[aria-current] .npw-dot{background:linear-gradient(155deg,#fff9ee,#dfc5ff);color:#40157a;border-color:#fff7fc}
+.npw-dialog .npw-tally{margin:auto 4px 0;padding:10px 0 0;color:#f8f1ffed;font-size:13px}
+.npw-main{
+  display:flex;flex-direction:column;min-width:0;gap:30px;padding:27px clamp(28px,3.5vw,48px) 32px;
+  background:radial-gradient(ellipse 84% 51% at 88% -13%,#b08df532,transparent),var(--w-paper);
+}
+.npw-top,.npw-help,.npw-actions,.npw-form,.npw-entry,.npw-equation{display:flex;align-items:center;gap:12px}
+.npw-top,.npw-help{justify-content:space-between}
+.sat11-studio .npw-dialog :is(.npw-link,.npw-lang){font-size:14px;font-weight:650;color:var(--w-brand);min-height:34px}
+.sat11-studio .npw-dialog .npw-link:hover{text-decoration:underline;text-underline-offset:4px}
+.sat11-studio .npw-dialog .npw-lang{border-radius:23px;border:1px solid var(--w-faint);padding:5px 13px;background:var(--w-field)}
+.npw-body{display:grid;grid-template-columns:100%;gap:16px;margin:auto 0}
+.npw-dialog .npw-status{font-size:11px;line-height:1.3;font-weight:750;letter-spacing:.135em;text-transform:uppercase;color:var(--w-brand)}
+.sat11-studio .npw-dialog .npw-title{
+  margin:-6px 0 0;padding:0;letter-spacing:-.038em;font:640 clamp(27px,3vw,39px)/1.13 var(--title);
+  color:var(--w-ink);background:none;-webkit-text-fill-color:currentColor;
+}
+.npw-dialog .npw-context,.npw-dialog .npw-why,.npw-dialog .npw-error,.npw-dialog .npw-loading{
+  margin:0;color:var(--w-ink);font:490 16px/1.52 var(--s11-sans);
+}
+.npw-dialog .npw-error{color:var(--w-brand)}
+.npw-equation,.npw-working{
+  padding:19px 16px;border:1px solid var(--w-faint);background:var(--w-field);border-radius:22px;
+  justify-content:center;flex-wrap:wrap;min-height:108px;color:var(--w-ink);
+  font-size:clamp(23px,2.6vw,34px);overflow:auto;box-shadow:0 4px 13px #3c1b7706;
+}
+.npw-equation mjx-container,.npw-line mjx-container{margin:0!important;padding:0!important}
+.npw-equation .npw-value{font:600 18px/1.32 var(--s11-sans);color:var(--w-success);background:var(--w-cool);padding:7px 12px;border-radius:12px}
+.npw-form{gap:11px;justify-content:space-between}
+.npw-dialog .npw-entry{padding:11px 17px;flex:1;min-width:0;border-radius:16px;height:55px;
+  color:var(--w-ink);border:1px solid #9c87c9aa;background:var(--w-field)}
+.npw-dialog .npw-entry:focus-within{border-color:#8461d5;box-shadow:0 0 0 4px #ac82fc26}
+.npw-variable{white-space:nowrap;font:500 24px/1 var(--s11-serif)}
+.sat11-studio .npw-entry input.npw-field{
+  min-width:0;flex:1;width:100%;line-height:1.35;font-size:21px;outline:none;padding:0;color:var(--w-ink);background:none
+}
+.npw-entry input::placeholder{font-size:16px;color:var(--w-sub);opacity:.88}
+.sat11-studio .npw-dialog :is(.npw-cta,.npw-retry){border-radius:16px;min-height:55px;font-size:16px;color:white;
+  padding:12px 26px;font-weight:640;white-space:nowrap;
+  background:linear-gradient(130deg,#7a48da 0%,#5527b5 65%,#402393);box-shadow:0 6px 15px #5921a824,inset 1px 2px 3px #fbecff44;
+}
+.sat11-studio .npw-dialog :is(.npw-cta,.npw-retry):hover{filter:brightness(1.12)}
+.npw-dialog .npw-options{display:grid;gap:9px}
+.sat11-studio .npw-dialog button.npw-option{
+  display:block;width:100%;text-align:left;padding:14px 17px;font-size:15px;border:1px solid var(--w-faint);background:var(--w-field);
+}
+.sat11-studio .npw-dialog button.npw-option:enabled:hover{border-color:var(--w-brand);color:var(--w-brand)}
+.npw-help{margin-top:-10px;flex-wrap:wrap;gap:4px}
+.npw-explain,.npw-dialog .npw-foot,.npw-dialog .npw-due{color:var(--w-sub);font:500 13px/1.5 var(--s11-sans);margin:0}
+.npw-tip{display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:14px;border-radius:15px;background:var(--w-cool);padding:14px 17px;
+  color:var(--w-ink);font:500 15px/1.48 var(--s11-sans)}
+.npw-tip strong{color:var(--w-brand)}
+.npw-step{margin-top:5px}
+.npw-meter{display:grid;gap:9px;padding-top:17px;border-top:1px solid var(--w-faint);}
+.npw-dialog .npw-progress{display:flex;list-style:none;margin:0;padding:0;gap:14px;align-items:center;color:var(--w-sub);font-size:13px}
+.npw-stage{display:flex;align-items:center;gap:6px;flex:1;white-space:nowrap;font-weight:550}
+.npw-stage::before{content:"";width:9px;height:9px;border-radius:50%;border:1px solid currentColor}
+.npw-stage[aria-current]{color:var(--w-brand);font-weight:750}
+.npw-stage[aria-current]::before{background:currentColor;box-shadow:0 0 0 4px var(--w-faint)}
+.npw-stage[data-done]{color:var(--w-success)}
+.npw-stage[data-done]::before{content:"✓";width:auto;height:auto;font-size:16px;line-height:1;border:none;font-weight:750}
+.npw-working{display:grid;justify-items:center;gap:11px;font-size:23px}
+.npw-line:last-child{color:var(--w-brand)}
+.npw-actions{flex-wrap:wrap}
+@media(prefers-reduced-motion:no-preference){
+  .npw-dialog[open]{animation:npw-show .33s cubic-bezier(.2,.85,.1,1)}
+  .npw-tip,.npw-working .npw-line{animation:npw-shift .34s cubic-bezier(.2,.8,.2,1) both}
+  .npw-line:nth-child(2){animation-delay:.11s}
+  .npw-line:nth-child(3){animation-delay:.21s}
+  .npw-line:nth-child(4){animation-delay:.31s}
+  .npw-line:nth-child(5){animation-delay:.41s}
+  .npw-seal{animation:npw-float 4.6s ease-in-out infinite alternate}
+}
+@keyframes npw-show{from{opacity:.3;transform:translateY(15px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes npw-shift{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes npw-float{to{transform:translateY(-4px);box-shadow:inset 3px 3px 4px #ffeaff7f,inset -3px -3px 8px #c491ffc2,0 3px 16px #d5bcff61}}
+@media(max-width:850px){
+  .npw-shell{grid-template-columns:218px 1fr}
+  .npw-main{padding:24px;gap:24px}
+  .npw-rail{padding:24px 12px}
+  .npw-rail-head{gap:9px}
+  .npw-seal{width:35px;height:35px}
+  .npw-dialog .npw-level{gap:8px;padding:8px}
+  .npw-alert{display:none}
+}
+@media(max-width:685px){
+  .sat11-studio dialog.npw-dialog{width:96vw;border-radius:23px}
+  .npw-shell{display:block;min-height:0}
+  .npw-rail{padding:15px 18px 12px}
+  .npw-rail-head{padding:0}
+  .npw-wordmark{display:flex;gap:10px;align-items:center;flex-direction:row-reverse}
+  .npw-unit{font-size:9px}
+  .npw-seal{width:30px;height:30px;font-size:23px}
+  .npw-route{margin:9px 0 0;display:flex;justify-content:space-between;gap:1px}
+  .sat11-studio .npw-dialog button.npw-level{display:grid;padding:5px 3px 3px;min-height:43px;justify-items:center;justify-content:center;gap:4px;width:auto;flex:1}
+  .npw-name{font-size:10px;letter-spacing:-.015em;white-space:nowrap}
+  .npw-dot{width:24px;height:24px;font-size:10px}
+  .npw-tally,.npw-rail::before{display:none}
+  .npw-main{padding:14px 19px 22px;gap:19px}
+  .npw-equation{min-height:91px}
+  .npw-dialog .npw-title{letter-spacing:-.025em}
+  .npw-form{gap:8px}
+  .npw-dialog .npw-entry{gap:6px;padding:10px;height:49px}
+  .npw-entry input::placeholder{font-size:14px}
+  .sat11-studio .npw-dialog button.npw-cta{min-height:49px;padding:10px 15px;font-size:15px}
+  .npw-context,.npw-tip,.npw-dialog .npw-why,.npw-dialog .npw-context{font-size:15px}
+  .npw-dialog .npw-progress{font-size:12px;gap:7px}
+  .npw-dialog .npw-stage{gap:5px;justify-content:center}
+  .npw-tip{gap:7px;padding:12px;font-size:14px}
+  .npw-meter{padding-top:13px}
+  .npw-dialog .npw-options{gap:7px}
+  .sat11-studio .npw-dialog button.npw-option{padding:11px 12px;font-size:14px}
+}
+@media(max-width:420px){
+  .npw-route:has([data-model]) .npw-name{display:none}
+  .npw-route:has([data-model]) .npw-dot{width:31px;height:31px}
+}
+@media(max-width:365px){
+  .npw-name,.npw-unit,.npw-stage::before{display:none}
+  .npw-dot{width:31px;height:31px}
+  .npw-main{padding-inline:15px}
+  .npw-dialog .npw-progress{font-size:11px}
+  .npw-explain{font-size:12px}
+}
+.npw-dialog:focus{outline:none}
+.npw-micro{
+  grid-column:1/-1;border-top:1px solid var(--w-faint);display:grid;align-items:center;
+  grid-template-columns:minmax(0,1fr) 74px auto;padding-top:12px;margin:0;gap:10px;
+}
+.npw-dialog .npw-micro-label{font-size:15px;line-height:1.4;color:var(--w-ink);margin:0;font-weight:550}
+.sat11-studio .npw-dialog .npw-micro input{min-width:0;width:100%;color:var(--w-ink);text-align:center;
+   border:1px solid #987acd90;background:var(--w-field);font-size:17px;line-height:1.3;border-radius:10px;padding:8px 4px}
+.sat11-studio .npw-dialog .npw-micro button{font-size:14px;font-weight:680;border-radius:10px;
+   color:var(--w-brand);padding:9px 12px;box-shadow:inset 0 0 0 1px #815adb83}
+.sat11-studio .npw-dialog .npw-micro button:hover{background:var(--w-field)}
+.npw-dialog .npw-entry input{color:var(--w-ink)}
+@media(max-width:820px){
+  .npw-micro{grid-template-columns:1fr 1fr;margin-top:2px}
+  .npw-micro-label{grid-column:1/-1}
+  .npw-dialog .npw-micro-label{font-size:14px}
+}
+/* Follow the lesson's optics control. Reflection is confined to the controls. */
+.npw-dialog[data-optics=glass] :is(.npw-level,.npw-cta){position:relative;overflow:hidden;isolation:isolate}
+.npw-dialog[data-optics=glass] :is(.npw-level,.npw-cta)::after{
+  content:"";position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .22s;
+  background:radial-gradient(ellipse 72px 47px at var(--spot-x,50%) var(--spot-y,0),#fff3,transparent);
+}
+.npw-dialog[data-optics=glass] :is(.npw-level,.npw-cta):hover::after{opacity:1}
+.npw-dialog[data-optics=plain]::backdrop{background:#160c2cca;-webkit-backdrop-filter:none;backdrop-filter:none}
+.npw-dialog[data-optics=plain] .npw-rail{background:#2b1852}
+.npw-dialog[data-optics=plain] .npw-rail::before{display:none}
+.npw-dialog[data-optics=plain] .npw-seal{background:#654095;box-shadow:none;animation:none}
+.sat11-studio .npw-dialog[data-optics=plain] .npw-level[aria-current]{background:#563887;box-shadow:none}
+@media(prefers-reduced-motion:reduce){
+  .sat11-studio .npw-dialog button,.npw-dialog button::after{transition:none!important}
+}
+/* Site-wide dark input fill would put a second rectangle inside the equation. */
+html[data-exam-theme=dark] body.sat11-studio .npw-dialog .npw-entry input.npw-field{
+  background:transparent!important;box-shadow:none!important;color:var(--w-ink)!important;
+}
+html[data-exam-theme=dark] body.sat11-studio .npw-dialog .npw-micro input.npw-part{
+  background:var(--w-field)!important;color:var(--w-ink)!important;
+}
