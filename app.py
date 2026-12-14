@@ -20,6 +20,9 @@ from sat11_chapter import enhance_sat11
 import sat11_tutor
 import sat11_evidence
 import sat11_workshop
+import sat_u1_content
+import sat_u1_coach
+import sat_u1_path
 from course_materials_progress import (
     ap_calc_mastery_from_progress,
     build_coach_system_prompt,
@@ -1308,6 +1311,7 @@ def init_db():
     )
     sat11_evidence.setup(db)
     sat11_workshop.setup(db)
+    sat_u1_coach.setup(db)
     _seed_users_if_empty(db)
     _sync_render_users_seed_snapshot(db)
     _maybe_auto_backup_database()
@@ -2863,7 +2867,11 @@ def load_course_materials() -> dict[str, Any]:
             if lesson is not row:
                 lesson["sat11_studio"] = True
                 payload["materials"][offset] = lesson
-            break
+        elif row.get("phase") == 1 and row.get("section") in ("1.2", "1.3", "1.4", "1.5") and row.get("unit") == 1:
+            lesson = sat_u1_content.enhance(row)
+            if lesson is not row:
+                lesson["algebra_studio"] = True
+                payload["materials"][offset] = lesson
     COURSE_MATERIALS_CACHE = payload
     COURSE_MATERIALS_CACHE_MTIME = json_mtime
     return COURSE_MATERIALS_CACHE
@@ -4682,6 +4690,8 @@ def _sat11_result(payload):
 
 
 sat11_workshop.register(app, get_db, _cm_active_class_session)
+sat_u1_coach.register(app, get_db, _cm_active_class_session, OPENAI_API_KEY, openai_chat_completion)
+sat_u1_path.register(app, get_db, _cm_active_class_session)
 
 
 @app.route("/practice/materials/api/sat11/evidence", methods=["GET", "POST"])
@@ -11558,7 +11568,7 @@ def practice_course_material_view(slug: str):
     return render_template(
         "course_material_view.html",
         sat11_team=current_user_can_access_admin() or bool(app.config.get("SAT11_LOCAL_DEMO")),
-        sat11_provider=sat11_tutor.provider(OPENAI_API_KEY) if material.get("sat11_studio") else None,
+        sat11_provider=sat11_tutor.provider(OPENAI_API_KEY) if material.get("sat11_studio") or material.get("algebra_studio") else None,
         material=material,
         pdf_href=pdf_href,
         prev_material=prev_material,

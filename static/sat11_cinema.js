@@ -2,7 +2,7 @@
    of navigation, state, grading and sync. The snapshot holds no live inputs. */
 (()=>{
   'use strict';
-  const root=document.querySelector('[data-lesson-slug="1-1-linear-equations"]');
+  const root=document.querySelector('[data-lesson-slug="1-1-linear-equations"],[data-cm-viewer][data-u1]');
   if(!root)return;
   const html=document.documentElement;
   const q=(s,p=root)=>p.querySelector(s);
@@ -12,7 +12,7 @@
   let mode=0,flight=null,token=0,stamp=-Infinity;
   try{mode=Math.max(0,modes.indexOf(localStorage.getItem(key)));}catch{}
   const star=q('[data-page="29"]');
-  if(star){
+  if(star&&!window.UnitReader){
     star.title='29 · Mastery check';
     star.setAttribute('aria-label','Slide 29, Mastery check');
     const old=q('[data-cm-index="29"]');
@@ -104,8 +104,8 @@
   for(const [name,offset] of [['in',71],['out',-71]]){
     for(const back of [false,true])html.style.setProperty('--np-'+name+(back?'-back':''),seamsAt(offset,back));
   }
-  const chapter=n=>n<3?0:n<6?1:n<13?2:n<18?3:n<29?4:5;
-  const paired=new Set([9,11,14,16,19,21,23,25,27]);
+  const chapter=n=>window.UnitReader ? window.UnitReader.topic(n) : n<3?0:n<6?1:n<13?2:n<18?3:n<29?4:5;
+  const paired=new Set(window.UnitReader?.pairs || [9,11,14,16,19,21,23,25,27]);
   function clear(){
     delete html.dataset.npCut;delete html.dataset.npDir;
     root.querySelector('.np-silk')?.remove();
@@ -113,11 +113,11 @@
     flight=null;
   }
   function pickMath(){
-    const node=q('.npe-axis .s11-math,.cm-question-stem .s11-math,.folio-steps .s11-step:not([hidden]) .s11-math');
+    const node=q('.npe-axis .s11-math,.ua-question .cm-question-stem,.uv-explanation .ua-line:not([hidden]) .ua-calculation,.cm-question-stem .s11-math,.folio-steps .s11-step:not([hidden]) .s11-math');
     const element=node?.querySelector('mjx-container mjx-math')||node;
     if(element && element.getBoundingClientRect().top<innerHeight*.84)element.classList.add('np-shared');
   }
-  const entries=new Map([
+  const entries=new Map(window.UnitReader?.entries || [
     [3, [0,'01','Solve an','equation']],
     [6, [1,'02','Count the','solutions']],
     [13,[2,'03','Build a','model']],
@@ -161,7 +161,7 @@
   },true);
   function interlude(n,draw,id,prev){
     const [i,number,headline,emphasis]=entries.get(n);
-    const graphic=window.NPJourney?.instrument?.(i);
+    const graphic=window.UnitReader?.icon(i)||window.NPJourney?.instrument?.(i);
     if(!graphic)return draw();
     const header=tapped?.page===n?tapped.rect:null;
     const map=!header && prev===2?q('.nj-map'):null;
@@ -197,9 +197,9 @@
     set('scale',scale);
     layer.innerHTML=`<div class="npc-cloth"><div class="npc-wash"></div>${dial}</div>
       <div class="npc-model">${graphic}</div>
-      <div class="npc-title"><div class="npc-chapter">${number?'Chapter '+number:'Unit 1.1'}</div>
+      <div class="npc-title"><div class="npc-chapter">${number?'Chapter '+number:'Unit '+(root.dataset.algebra||'1.1')}</div>
         <div class="npc-headline">${headline} <em>${emphasis}</em></div></div>`;
-    if(n===6){
+    if(n===6&&!window.UnitReader){
       const cross=q('.nj-cross',layer);
       if(cross){
         for(const line of Array.from(cross.children).filter((_,idx)=>idx%2===1)){

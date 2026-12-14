@@ -7,14 +7,14 @@ body.sat11-studio #np-main [data-optics]{
  --gl-light:radial-gradient(ellipse 130px 65px at var(--shine-x,18%) var(--shine-y,0px),var(--gl-flash),transparent);
  --gl-rise:var(--gl-line),0 4px 11px -5px var(--gl-shade),0 15px 34px -17px var(--gl-shade);
 }
-body.sat11-studio #np-main [data-optics]:is([data-s11="1"],[data-s11="29"],[data-s11="30"]),
+body.sat11-studio #np-main [data-optics]:is([data-s11="1"],.u1-night,[data-s11="29"]:not([data-u1]),[data-s11="30"]:not([data-u1])),
 html[data-exam-theme=dark] body.sat11-studio #np-main [data-optics]{
  --gl-top:#d7caff21;--gl-bottom:#d8bcff09;--gl-flash:#ffe5ff1a;--gl-trace:#f6eaff50;
  --gl-arc:#baa2ed44;--gl-shade:#0f023968;--gl-ink:#fffaff;--gl-sub:#e0d4f7;
  --nt-soft:#251642;--nt-ink:#faf5ff;--nt-muted:#e3d9fb;--nt-accent:#e1ceff;--nt-line:#e3d4ff35;
  --nt-light:#503782;--nt-panel:#25183f;
 }
-body.sat11-studio #np-main [data-optics=glass]:not(:is([data-s11="1"],[data-s11="29"],[data-s11="30"])){
+body.sat11-studio #np-main [data-optics=glass]:not(:is([data-s11="1"],.u1-night,[data-s11="29"]:not([data-u1]),[data-s11="30"]:not([data-u1]))){
  background:
    radial-gradient(ellipse 35% 75% at 98% 32%,#ceb8ff78,transparent 85%),
    radial-gradient(ellipse 42% 44% at 9% 110%,#e1d4ffbe,transparent),
@@ -22,13 +22,13 @@ body.sat11-studio #np-main [data-optics=glass]:not(:is([data-s11="1"],[data-s11=
    radial-gradient(ellipse 60% 80% at -10% 30%,#fff0d17a,transparent 75%),
    linear-gradient(119deg,#f7f3ff,#fff 39%,#f8f4ff 79%,#ebeeff)!important;
 }
-html[data-exam-theme=dark] body.sat11-studio #np-main [data-cm-viewer][data-optics=glass]:not(:is([data-s11="1"],[data-s11="29"],[data-s11="30"])){
+html[data-exam-theme=dark] body.sat11-studio #np-main [data-cm-viewer][data-optics=glass]:not(:is([data-s11="1"],.u1-night,[data-s11="29"]:not([data-u1]),[data-s11="30"]:not([data-u1]))){
  background:radial-gradient(ellipse at 100% 28%,#41306b,transparent 60%),linear-gradient(140deg,#1d1532,#160f25 55%,#2a1c48)!important;
 }
 body.sat11-studio #np-main .np-cm-viewer[data-optics=glass] :is(.np-cm-workspace,.np-cm-deck,.np-cm-slide,.np-cm-slide-body,.np-cm-slide-stage){
  background:transparent!important;
 }
-body.sat11-studio #np-main [data-optics=glass]:not(:is([data-s11="1"],[data-s11="29"],[data-s11="30"])) .np-cm-workspace{
+body.sat11-studio #np-main [data-optics=glass]:not(:is([data-s11="1"],.u1-night,[data-s11="29"]:not([data-u1]),[data-s11="30"]:not([data-u1]))) .np-cm-workspace{
  background:
  radial-gradient(ellipse 43% 80% at 112% 42%,transparent 94%,#9571ee0d 98%,#fff9 99.5%,#9863dd35 99.72%,transparent 100%),
  radial-gradient(ellipse 73% 74% at 10% 169%,transparent 94%,#b19fdd12 98%,#ffffff9c 99.5%,#8558d62b 99.8%,transparent 100%)!important;
@@ -82,7 +82,7 @@ body.sat11-studio #np-main [data-optics=glass] .folio-flip [data-cm-next]{
  border-radius:28px;color:#fff;border:1px solid #6332d17a;
  box-shadow:inset 0 1.5px 2px #fffdff93,inset 1px -2px 4px #a47cfc70,0 5px 13px -5px #4d20a978;
 }
-body.sat11-studio #np-main [data-optics=glass]:is([data-s11="1"],[data-s11="29"],[data-s11="30"]) .folio-flip [data-cm-next]{
+body.sat11-studio #np-main [data-optics=glass]:is([data-s11="1"],.u1-night,[data-s11="29"]:not([data-u1]),[data-s11="30"]:not([data-u1])) .folio-flip [data-cm-next]{
  color:#291551;background:radial-gradient(ellipse 80px 50px at var(--shine-x) var(--shine-y),#fff,transparent),linear-gradient(148deg,#fff,#e7dafc 78%,#fbf4ff);
  box-shadow:inset 0 2px 3px white,inset 1px -2px 4px #a47cfc52,0 8px 23px -9px #d29afe91;
 }

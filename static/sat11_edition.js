@@ -2,7 +2,7 @@
  * module arranges the existing controls and math into the chapter layout. */
 (() => {
   'use strict';
-  const root = document.querySelector('[data-lesson-slug="1-1-linear-equations"]');
+  const root = document.querySelector('[data-lesson-slug="1-1-linear-equations"],[data-cm-viewer][data-u1]');
   if (!root) return;
   const one = (s,p=root) => p.querySelector(s);
   const all = (s,p=root) => [...p.querySelectorAll(s)];
@@ -50,6 +50,8 @@
       queueMicrotask(()=>{if (root.classList.contains('is-path-open')) contents.click();});
     }
   });
+  // The same reader shell serves the other four algebra lessons.
+  if(root.hasAttribute('data-u1'))return;
   const headline = {
     1:'Linear equations<br>in <em>one variable.</em>',
     2:'What will you learn?',
@@ -220,12 +222,19 @@
     const get=sel=>one(sel,body);
 
     const lead=get('.s11-lead');
+    function connect(){
+      const open=el('up-starter','Connect lessons  ↗','button');
+      open.type='button';open.setAttribute('aria-haspopup','dialog');
+      open.onclick=()=>window.U1Path.open(1);
+      return open;
+    }
     if (n===1) {
       a.append(copy('How many values of \\(x\\) make this equation true?'));
       const card=get('.s11-predict');
       one('.s11-eyebrow',card).remove();
       [...one('.s11-options',card).children].forEach((e,i)=>e.textContent=['One','None','Infinitely many'][i]);
       move(a,card,copy('Jack Zeng   /   Novel Prep','folio-byline'));
+      a.append(connect());
       b.classList.add('folio-object','folio-art');
       b.setAttribute('role','img');
       b.setAttribute('aria-label','Two purple blocks balance a single gold sphere.');
@@ -280,6 +289,7 @@
       layout.classList.add('folio-question');
     } else if(n===30) {
       move(a,lead,get('.s11-predict'),get('.s11-revisit'));
+      a.append(connect());
       const next=one('.np-cm-lesson-nav-link--next');
       if(next) {
         const adv=el('s11-advance','Next lesson  ·  '+next.textContent.trim().replace(/\s+/g,' '),'a');

@@ -629,6 +629,7 @@
       from_classroom: !!classroomSession,
       session_id: classroomSession ? classroomSession.id : null,
     };
+    if (window.UnitReader) progress.answers[key].edition = "algebra-1";
     saveProgress();
     return true;
   }
@@ -1385,7 +1386,7 @@
     syncInkFromSession(false);
     updateInkDock();
     if (!classroomSession) return;
-    if (window.NPRoute && checkpointState.active) closeCheckpoint();
+    if ((window.NPRoute || window.UnitReader) && checkpointState.active) closeCheckpoint();
     var remoteSlide = parseInt(classroomSession.current_slide_index, 10) || 0;
     var currentSlide = slides[idx] ? parseInt(slides[idx].index, 10) : 0;
     if (classroomSlideApi) {
@@ -3579,7 +3580,7 @@
         answer_index: item.answer_index
       });
       if (item.feedback) window.NPRoute.feedback(body, item, selected, isCorrect);
-      if (!item.feedback && isCorrect && progress.done.indexOf(item.slide_index) === -1) {
+      if (!item.feedback && !window.UnitReader && isCorrect && progress.done.indexOf(item.slide_index) === -1) {
         markDone(item.slide_index);
       }
       if (nextBtn) {
@@ -3707,7 +3708,7 @@
 
   function openCheckpoint() {
     if (!checkpointEl || !checkpointItems.length) return;
-    if (window.NPRoute && classroomSession) return;
+    if ((window.NPRoute || window.UnitReader) && classroomSession) return;
     checkpointState.order = window.NPRoute ? window.NPRoute.review() : shuffleArray(checkpointItems);
     checkpointState.cursor = 0;
     checkpointState.results = [];
@@ -4096,7 +4097,9 @@
     }
     saveFocusMode(on);
     document.dispatchEvent(new CustomEvent("np-cm-focus-mode", { detail: { on: on } }));
-    if (on && isInkTeacher()) {
+    // Projected algebra controls need pointer input. Keep an already open
+    // pen as-is, and let the teacher choose when to start drawing.
+    if (on && isInkTeacher() && !root.hasAttribute("data-algebra")) {
       openInkForTeaching({ tool: "pen", sizeKey: "s" });
     }
     if (on) window.requestAnimationFrame(resizeInkCanvas);
@@ -4347,6 +4350,7 @@
         markDone(slides[idx].index);
         recordPhase3Answer(slides[idx].index, selected, correct || "", isCorrect);
         applyLockedMcqState(mcq, {
+          edition: window.UnitReader ? "algebra-1" : undefined,
           selected: selected,
           correct: correct || "",
           is_correct: isCorrect,
@@ -4517,7 +4521,7 @@
     selectInkPage();
     if(classroomSession)inkJournal.refresh(true);
     if (kind === "intro" && !root.classList.contains("np-cm-viewer--ap-calc")) injectIntroOverview();
-    if (kind === "closing") injectClosingCheckpointCta();
+    if (kind === "closing" && !window.UnitReader) injectClosingCheckpointCta();
     if (kind === "score") {
       if (isSupervisorScoreView()) {
         // Supervisor SCORE page = everyone, not the teacher's personal score.
@@ -4726,7 +4730,7 @@
       closeCheckpoint();
       return;
     }
-    if (checkpointState.active && window.NPRoute) return;
+    if (checkpointState.active && (window.NPRoute || window.UnitReader)) return;
     if (e.key === "ArrowRight" || e.key === "ArrowDown") { e.preventDefault(); guardedNavigate(1); }
     if (e.key === "ArrowLeft" || e.key === "ArrowUp") { e.preventDefault(); guardedNavigate(-1); }
     if ((e.key === "p" || e.key === "P") && e.shiftKey && !e.metaKey && !e.ctrlKey && !e.altKey && isInkTeacher() && !window.NpBoard) {

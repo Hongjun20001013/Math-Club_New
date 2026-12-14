@@ -2,7 +2,7 @@
    text, math, hit targets, diagrams, and teacher ink never pass through it. */
 (()=>{
   'use strict';
-  const root=document.querySelector('[data-lesson-slug="1-1-linear-equations"]');
+  const root=document.querySelector('[data-lesson-slug="1-1-linear-equations"],[data-cm-viewer][data-u1]');
   const nav=root?.querySelector('.np-units');
   if(!nav)return;
   const html=document.documentElement;

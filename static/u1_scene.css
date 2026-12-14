@@ -1,0 +1,170 @@
+/* Worked solutions: one live model, one derivation. */
+.u1-studio #np-main [data-u1] .ua-page[hidden]{display:none!important}
+.u1-studio #np-main [data-u1] .ua-page.uv-solution{
+ display:grid;grid-template-columns:minmax(0,1.19fr) minmax(0,1fr);column-gap:clamp(22px,3.5vw,68px);row-gap:clamp(16px,3.2dvh,40px);align-items:center;
+ width:min(90%,1470px);padding-block:clamp(12px,2dvh,34px);
+}
+.u1-studio .uv-banner{grid-column:1/-1;display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.u1-studio .uv-heading{display:grid;gap:9px;min-width:0}
+.u1-studio #np-main [data-u1] .uv-banner .ua-title{font-size:clamp(32px,min(4vw,6.2dvh),70px)}
+.u1-studio #np-main [data-u1] .uv-actions{flex:none;gap:19px}
+.u1-studio .uv-explanation{min-width:0;display:flex;flex-direction:column;align-self:stretch;justify-content:center}
+.u1-studio #np-main .uv-original{padding:8px 0;order:1;border-top:1px solid var(--rule);margin-top:14px;color:var(--sub);min-width:0}
+.u1-studio .uv-original summary{width:fit-content;font-weight:580;font-size:15px;padding:6px 0;cursor:pointer}
+.u1-studio #np-main .uv-original .cm-question-stem{font-size:16px!important}
+.u1-studio #np-main .uv-explanation .ua-proof{padding:0;background:none;box-shadow:none;gap:clamp(10px,1.7dvh,22px);border:none;border-radius:0;color:inherit;--ink:inherit;--sub:inherit;--ua-purple:var(--s11-violet)}
+.u1-studio #np-main .uv-explanation .ua-proof .ua-label{color:var(--s11-violet)}
+.u1-studio #np-main .uv-explanation .ua-line h2{font-size:clamp(26px,2.5vw,42px)!important;color:var(--ink)!important;letter-spacing:-.035em!important}
+.u1-studio #np-main .uv-explanation .ua-line p{font-weight:480!important;color:var(--sub)!important;font-size:clamp(17px,min(1.5vw,2.3dvh),24px)!important;line-height:1.46!important}
+.u1-studio #np-main .uv-explanation .ua-line mjx-container[display=true]{color:var(--s11-violet)!important;font-size:clamp(22px,2vw,32px)!important}
+.u1-studio #np-main .uv-explanation .ua-sequence{min-height:clamp(220px,28dvh,345px);justify-content:center}
+.u1-studio #np-main .uv-explanation .ua-full :is(.ua-line,.ua-act){border-color:var(--rule)}
+.u1-studio #np-main .uv-explanation .ua-full .ua-line h2{font-size:20px!important}
+.u1-studio #np-main .uv-explanation .ua-full .ua-line p{font-size:16px!important}
+.u1-studio #np-main .uv-explanation .ua-full .ua-line mjx-container[display=true]{font-size:20px!important}
+.u1-studio #np-main .uv-explanation .ua-proof .ua-act{border:0;gap:12px;padding-block:0}
+.u1-studio #np-main .uv-explanation .ua-proof .ua-action{background:linear-gradient(150deg,#8b5be7,#5021b4);color:#fff;box-shadow:inset 0 1px 2px #fffb,0 6px 14px -6px #46197677}
+.u1-studio #np-main .uv-explanation .ua-proof .ua-back{color:var(--ink);background:var(--gl-face);border-color:var(--rule)}
+.u1-studio #np-main .uv-explanation .ua-tab:after{background:#8661c52e}
+.u1-studio #np-main .uv-explanation .ua-tab[aria-pressed=true]:after{background:linear-gradient(95deg,#764ad6,#bb89f8)}
+.u1-studio #np-main .uv-scene{
+ --uv-lilac:#d2baff;--uv-gold:#ffdb98;
+ display:flex;flex-direction:column;justify-content:space-between;width:100%;min-width:0;isolation:isolate;overflow:hidden;
+ position:relative;border-radius:28px;color:#fdfaff;border:1px solid #bda5e2a1;
+ background:radial-gradient(ellipse 65% 80% at 20% 0%,#502e87a3,transparent),radial-gradient(ellipse at 85% 60%,#461c73a1,transparent 74%),linear-gradient(140deg,#211537,#120a26);
+ box-shadow:inset 0 1px 2px #fff5,inset 0 -1px 6px #c18bff22,0 16px 45px -18px #29014c65;
+ font:520 16px/1.36 var(--s11-sans);font-variant-numeric:tabular-nums;
+}
+.u1-studio #np-main .uv-head{display:flex;align-items:center;gap:13px;padding:12px 22px;border-bottom:1px solid #d5b6ff29;background:linear-gradient(125deg,#e4d3ff10,#53379c0c)}
+.u1-studio .uv-cap{font-size:12px;font-weight:710;letter-spacing:.12em;text-transform:uppercase;color:#f4e6ff}
+.u1-studio .uv-num{color:#dcc6fd;font-size:13px}
+.u1-studio .uv-toolbar{margin-left:auto;display:flex;align-items:center;gap:4px}
+.u1-studio #np-main .uv-scene button{font:630 14px/1.2 var(--s11-sans);color:#f8f2ff;border:none;min-width:0;padding:8px 12px;min-height:34px;background:transparent;box-shadow:none;cursor:pointer;border-radius:13px;white-space:normal;text-align:center;letter-spacing:0}
+.u1-studio #np-main .uv-scene button.uv-play{background:#d7baff1c;box-shadow:inset 0 1px 1px #f4dff960}
+.u1-studio #np-main .uv-scene button:enabled:hover{background:#e2caff28}
+.u1-studio .uv-slot{position:relative;min-width:0;width:100%;margin:auto;display:grid;place-items:center}
+.u1-studio .uv-svg{display:block;width:100%;max-height:clamp(266px,38dvh,430px);font-family:var(--s11-sans);font-weight:540;letter-spacing:0;color:#fff;overflow:hidden;user-select:none;touch-action:pan-y}
+.u1-studio .uv-svg text{font-variant-numeric:tabular-nums}
+.u1-studio #np-main .uv-note{color:#f3edff;font:550 clamp(15px,1.2vw,19px)/1.34 var(--s11-sans);padding:2px 18px 12px;text-align:center;text-wrap:pretty;min-height:3.5em;display:grid;place-items:center}
+.u1-studio .uv-tools{margin:0 16px 15px;min-height:54px;padding:6px;background:#14092785;border:1px solid #cfb0ff44;border-radius:18px;display:grid}
+.u1-studio .uv-range{display:flex;align-items:center;gap:14px;margin:0;padding:0 10px;min-width:0;font-size:15px;font-weight:650}
+.u1-studio .uv-out{min-width:52px;text-align:right;font-weight:690;color:var(--uv-gold)}
+.u1-studio #np-main .uv-slider{appearance:none;-webkit-appearance:none;flex:1;min-width:48px;width:auto;height:34px;min-height:0;background:transparent;cursor:pointer;accent-color:#b78fff;padding:0;border:none;margin:0;box-shadow:none;touch-action:pan-y}
+.u1-studio .uv-slider::-webkit-slider-runnable-track{background:linear-gradient(90deg,#be93ff,#f5dfaa var(--pct),#ffffff30 var(--pct));border-radius:8px;height:6px}
+.u1-studio .uv-slider::-webkit-slider-thumb{appearance:none;width:20px;height:20px;border-radius:50%;margin-top:-7px;background:radial-gradient(ellipse at 31% 21%,white 3%,#ffda8e 58%,#ed994e);border:1.5px solid #fff9;box-shadow:0 0 12px #ffd58499}
+.u1-studio .uv-slider::-moz-range-track{background:#ffffff38;height:6px;border-radius:6px}
+.u1-studio .uv-slider::-moz-range-progress{background:#ebceff;height:6px}
+.u1-studio .uv-slider::-moz-range-thumb{background:var(--uv-gold);border:1px solid #fff;width:18px;height:18px;border-radius:50%}
+.u1-studio .uv-options,.u1-studio .uv-presets{display:flex;gap:4px;flex-wrap:wrap;align-items:stretch}
+.u1-studio #np-main .uv-options button{flex:1 1 auto}
+.u1-studio #np-main .uv-scene .uv-option[aria-pressed=true]{background:linear-gradient(#fff,#e9dcfe);box-shadow:0 3px 10px #29004799;color:#361764}
+.u1-studio #np-main .uv-presets{margin:-8px 12px 10px;justify-content:center}
+.u1-studio #np-main .uv-presets button{font-size:13px;padding:6px 12px;color:#e4d6ff;border-radius:14px}
+.u1-studio #np-main .uv-presets button[aria-pressed=true]{background:#c8b3ff20;color:#ffde99}
+.u1-studio #np-main .ua-page .ua-proof.uv-example{padding:0;gap:10px;overflow:hidden}
+.u1-studio #np-main .uv-example .uv-scene{border:0;border-radius:0 0 18px 18px;box-shadow:0 3px 13px #0b041c3b}
+.u1-studio #np-main .uv-example .uv-head{padding-block:6px}
+.u1-studio #np-main .uv-example .uv-svg{max-height:clamp(196px,28.2dvh,340px)}
+.u1-studio #np-main .uv-example .uv-tools{min-height:42px;padding:3px;margin-bottom:10px}
+.u1-studio #np-main .uv-example .uv-note{font-size:15px;padding-bottom:7px;min-height:2.8em}
+.u1-studio #np-main .uv-example :is(.ua-track,.ua-sequence,.ua-act){margin-inline:22px}
+.u1-studio #np-main .uv-example .ua-sequence{min-height:0}
+.u1-studio #np-main .uv-example .ua-line .ua-label{display:none}
+.u1-studio #np-main .uv-example .ua-line h2{font-size:21px!important;margin:0 0 5px!important}
+.u1-studio #np-main .uv-example .ua-line p{font-size:16px!important;margin-bottom:0!important}
+.u1-studio #np-main .uv-example .ua-line mjx-container[display=true]{font-size:21px!important;margin:.24em 0 0!important;padding-bottom:3px}
+.u1-studio #np-main .uv-example .ua-act{padding:6px 0 10px}
+@media(min-width:901px) and (max-height:820px){
+ .u1-studio #np-main .uv-scene .uv-head{padding-block:5px}
+ .u1-studio #np-main .uv-scene .uv-note{min-height:2.6em;padding-bottom:5px}
+ .u1-studio #np-main .uv-scene .uv-tools{min-height:44px;margin-bottom:10px;padding:3px}
+ .u1-studio #np-main .uv-visual .uv-svg,.u1-studio #np-main .uv-solution .uv-svg{max-height:34dvh}
+ .u1-studio #np-main .ua-page .ua-proof.uv-example{gap:5px}
+ .u1-studio #np-main .uv-example .uv-svg{max-height:25dvh}
+ .u1-studio #np-main .uv-example .ua-line p{font-size:15px!important}
+ .u1-studio #np-main .uv-example .ua-line h2{font-size:18px!important}
+ .u1-studio #np-main .uv-example .ua-act{padding:3px 0 6px}
+}
+@media(max-width:1100px){
+ .u1-studio #np-main .uv-explanation .ua-proof .ua-act{gap:7px}
+ .u1-studio #np-main .uv-explanation .ua-proof .ua-act button{font-size:14px;padding-inline:11px}
+ .u1-studio #np-main .uv-explanation .ua-proof .ua-act .ua-text{padding-inline:0}
+}
+@media(max-width:900px){
+ .u1-studio #np-main [data-u1] .ua-page.uv-solution{grid-template-columns:minmax(0,1fr);gap:16px}
+ .u1-studio #np-main [data-u1] .uv-banner .ua-title{font-size:clamp(25px,5.4vw,38px)}
+ .u1-studio #np-main [data-u1] .uv-actions{gap:5px}
+ .u1-studio #np-main .uv-explanation .ua-sequence{min-height:0}
+ .u1-studio #np-main .uv-explanation .ua-line h2{font-size:24px!important;margin:.25em 0!important}
+ .u1-studio #np-main .uv-explanation .ua-line p{font-size:16px!important}
+ .u1-studio #np-main .uv-explanation .ua-line mjx-container[display=true]{font-size:21px!important}
+ .u1-studio #np-main .uv-explanation .ua-proof{gap:8px}
+ .u1-studio #np-main .uv-explanation .ua-proof .ua-calculation mjx-container[display=true]{margin:.2em 0!important}
+}
+@media(max-width:650px){
+ .u1-studio #np-main .uv-head{padding:5px 12px;gap:7px}
+ .u1-studio .uv-cap{font-size:10.5px}
+ .u1-studio .uv-num{font-size:11px}
+ .u1-studio #np-main .uv-scene button{padding:7px 9px;font-size:13px}
+ .u1-studio .uv-tools{margin:0 8px 9px;padding:4px;min-height:42px}
+ .u1-studio .uv-options{gap:3px}
+ .u1-studio .uv-range{gap:8px;font-size:13px;padding:0 4px}
+ .u1-studio #np-main .uv-scene .uv-note{font-size:14px;padding:2px 10px 7px}
+ .u1-studio #np-main .uv-presets{margin:-4px 6px 4px;gap:1px}
+ .u1-studio #np-main .uv-scene .uv-presets button{font-size:12px;padding-inline:7px}
+ .u1-studio #np-main .uv-scene{border-radius:20px}
+ .u1-studio #np-main .uv-original{margin-top:9px}
+ .u1-studio #np-main [data-u1] .uv-banner{display:contents}
+ .u1-studio #np-main [data-u1] .uv-banner .uv-actions{grid-row:4;justify-content:space-between}
+ .u1-studio #np-main .uv-explanation .ua-label{display:none}
+ .u1-studio #np-main .uv-original .cm-question-stem{font-size:15px!important}
+ .u1-studio #np-main .uv-example :is(.ua-track,.ua-sequence,.ua-act){margin-inline:14px}
+}
+@media(max-width:365px){
+ .u1-studio .uv-head .uv-num{display:none}
+ .u1-studio #np-main .uv-explanation .ua-proof .ua-act button{font-size:12px;padding-inline:8px}
+}
+.u1-studio #np-main .uv-scene .uv-head{padding-block:8px}
+.u1-studio #np-main .uv-solution .uv-svg{max-height:clamp(185px,35dvh,404px)}
+.u1-studio #np-main .uv-solution .uv-note{min-height:3em}
+.u1-studio #np-main .uv-explanation .ua-line mjx-container:not([display=true]){color:inherit!important}
+.u1-studio #np-main .uv-svg text{pointer-events:none}
+@media(max-width:650px){
+ .u1-studio #np-main [data-u1] .ua-page.uv-solution{padding-block:10px;gap:10px}
+ .u1-studio #np-main .uv-scene .uv-head{padding-block:4px}
+ .u1-studio .uv-heading{gap:5px}
+ .u1-studio #np-main .uv-explanation .ua-sequence{gap:7px}
+ .u1-studio #np-main .uv-explanation .ua-line p{margin-bottom:5px!important}
+ .u1-studio #np-main .uv-explanation .ua-proof{gap:4px}
+ .u1-studio #np-main .uv-explanation .ua-proof .ua-act{padding-block:0}
+ .u1-studio #np-main .uv-explanation .ua-line h2{margin-top:1px!important}
+}
+/* Keep inline expressions together. Let prose wrap before a long formula. */
+.u1-studio #np-main .ua-line .ua-calculation p{white-space:normal!important;text-align:left;overflow-wrap:anywhere;text-wrap:pretty}
+.u1-studio #np-main .ua-line .ua-calculation p mjx-container:not([display=true]){display:inline-block!important;white-space:nowrap;margin-inline:0!important}
+.u1-studio #np-main .uv-trial{display:grid;gap:16px;min-width:0}
+.u1-studio #np-main .uv-explanation .uv-trial .uv-prompt{color:var(--ink)!important;font:660 clamp(22px,1.9vw,32px)/1.22 var(--title)!important;letter-spacing:-.022em!important;margin:0!important;outline:0}
+.u1-studio #np-main .uv-guesses{display:flex;gap:8px;flex-wrap:wrap}
+.u1-studio #np-main .uv-guesses .uv-guess{flex:1 1 auto;min-width:0;white-space:normal;padding:11px 12px;border-radius:17px;border:1px solid #986ad773;color:var(--ink);background:var(--gl-face);cursor:pointer;font:640 clamp(15px,1.2vw,21px)/1.35 var(--s11-sans);min-height:45px;transition:background .2s}
+.u1-studio #np-main .uv-guesses .uv-guess:enabled:hover{border-color:var(--s11-violet)}
+.u1-studio #np-main .uv-guesses .uv-guess[data-result=retry]{background:#fff0dc;color:#833b14;border-color:#d59552}
+.u1-studio #np-main .uv-guesses .uv-guess[data-result=correct]{background:#c2ffe9;color:#084635;border-color:#359f8a}
+.u1-studio #np-main .uv-guesses .uv-guess:disabled{opacity:.64;cursor:default}
+.u1-studio #np-main .uv-feedback{min-height:4.2em;font:520 clamp(16px,1.25vw,21px)/1.4 var(--s11-sans);color:var(--sub)}
+@media(max-width:650px){
+ .u1-studio #np-main .uv-trial{gap:9px}
+ .u1-studio #np-main .uv-explanation .uv-trial .uv-prompt{font-size:19px!important}
+ .u1-studio #np-main .uv-guesses .uv-guess{padding:7px;font-size:14px;min-height:40px}
+ .u1-studio #np-main .uv-feedback{min-height:3em;font-size:15px}
+ .u1-studio #np-main .uv-explanation .uv-trial .ua-label{display:block;font-size:11px}
+}
+@media(max-width:365px){
+ .u1-studio #np-main .ua-proof .ua-sequence .ua-line .ua-calculation mjx-container[display=true]{font-size:17px!important}
+}
+
+/* Keep the accessible MathML anchored inside its own expression. */
+.u1-studio #np-main .ua-line mjx-assistive-mml{inset:0 auto auto 0!important;width:1px!important;height:1px!important;overflow:hidden!important}
+.u1-studio .uv-scene .uv-stream{display:none}
+@media(prefers-reduced-motion:no-preference){
+ .u1-studio .uv-scene[data-stage="0"]:has(.uv-play[aria-pressed="true"]) .uv-stream{display:inline}
+}
