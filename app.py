@@ -345,6 +345,7 @@ app.config.update(
 from skill_loop import skill_loop_bp, skill_loop_enabled
 from skill_repair import skill_repair_bp, cluster_wrong_rows, recommended_next_step, ensure_repair_tables, annotate_clusters_with_progress, skill_repair_enabled
 import placement_public as placement_public_mod
+import placement_clock
 from placement_public import (
     ensure_tables as ensure_placement_public_tables,
     is_public_guest,
@@ -1315,7 +1316,11 @@ def init_db():
     _seed_users_if_empty(db)
     _sync_render_users_seed_snapshot(db)
     _maybe_auto_backup_database()
+    grant_request = os.environ.get("PLACEMENT_RESUME_GRANT")
+    result = placement_clock.provision(db, grant_request) if grant_request else None
     db.commit()
+    if result:
+        app.logger.warning("Placement clock entitlement: %s", result)
     _DB_SCHEMA_READY = True
 
 
@@ -2144,14 +2149,7 @@ def _placement_flow_config(topic: str) -> dict | None:
 
 
 def _placement_timer_seconds(topic: str) -> int:
-    return {
-        "english_g7_8": 55 * 60,
-        "english_g9_11": 65 * 60,
-        "enhanced_math_1": 120 * 60,
-        "enhanced_math_2": 130 * 60,
-        "middle_level": 150 * 60,
-        "placement_full": 115 * 60,
-    }.get(topic, 115 * 60)
+    return placement_public_mod.TIMER_MINUTES.get(topic, 115) * 60
 
 
 def _placement_remaining_seconds(started_unix: int, topic: str, now: int | None = None) -> int:
@@ -10738,6 +10736,11 @@ def placement_section_work(slug: str, section: str):
     ).fetchone()
     started_unix = int(time_row["started_unix"] or 0) if time_row else 0
     remaining = _placement_remaining_seconds(started_unix, topic)
+    if owner_kind == "candidate":
+        clock = placement_clock.read(db, attempt_id)
+        remaining = clock["left"]
+        if not remaining:
+            questions_href = None
     return render_template(
         "placement_section_work.html",
         test=test,
@@ -10863,9 +10866,7 @@ def placement_test_start(slug: str):
         db = get_db()
         sess = placement_public_mod.current_session_row(db)
         if sess is not None and sess["slug"] == slug and sess["status"] in placement_public_mod.OPEN_STATUSES:
-            return redirect(
-                url_for("placement_public_item", public_id=sess["attempt_public_id"], qnum=0)
-            )
+            return redirect(_placement_resume_href(db, sess["attempt_public_id"]))
     else:
         _clear_placement_session_attempt(topic)
         session.modified = True
@@ -11096,14 +11097,44 @@ def placement_public_recover():
         return redirect(url_for("placement_public_recover"))
     if found["status"] == "submitted":
         return redirect(url_for("placement_public_done", public_id=found["attempt_public_id"]))
-    cfg = _placement_flow_config(str(found.get("topic") or ""))
-    if cfg and cfg.get("paper_mode") == "combined_pdf" and found.get("slug"):
+    return redirect(_placement_resume_href(db, found["attempt_public_id"]))
+
+
+def _placement_resume_href(db, public_id):
+    """One destination for recovery, returning from review and approved time."""
+    att = placement_public_mod.authorize_attempt(db, public_id)
+    if att is None:
+        return url_for("placement_public_recover")
+    if att["status"] == "submitted":
+        return url_for("placement_public_done", public_id=public_id)
+    topic, aid = att["topic"], int(att["id"])
+    clock = placement_clock.read(db, aid)
+    if not clock["pending"]:
+        cfg = _placement_flow_config(topic) or {}
         mc = int(cfg.get("mc_count") or 0)
-        if placement_public_mod.should_resume_paper(db, int(found["attempt_id"]), mc):
-            return redirect(
-                url_for("placement_section_work", slug=found["slug"], section="paper")
-            )
-    return redirect(url_for("placement_public_item", public_id=found["attempt_public_id"], qnum=0))
+        if cfg.get("paper_mode") == "combined_pdf" and placement_public_mod.should_resume_paper(db, aid, mc):
+            return url_for("placement_section_work", slug=att["slug"], section="paper")
+        if clock["left"] > 0:
+            qnum = 0
+            if topic == "middle_level":
+                qnum = placement_clock.resume_index(db, aid, att["total_count"], MIDDLE_LEVEL_PART_GATES)
+            return url_for("placement_public_item", public_id=public_id, qnum=qnum)
+    return url_for("placement_public_finish", public_id=public_id)
+
+
+@app.route("/placement/run/<public_id>/continue", methods=["POST"])
+def placement_public_continue(public_id):
+    if not is_public_guest():
+        abort(404)
+    db = get_db()
+    att = placement_public_mod.authorize_attempt(db, public_id)
+    if att is None:
+        abort(404)
+    if request.form.get("activate") == "1":
+        placement_clock.activate(db, int(att["id"]))
+    href = _placement_resume_href(db, public_id)
+    db.commit()
+    return redirect(href, code=303)
 
 
 @app.route("/placement/run/<public_id>/ready")
@@ -11114,6 +11145,8 @@ def placement_public_ready(public_id: str):
     att = placement_public_mod.authorize_attempt(db, public_id)
     if att is None:
         abort(404)
+    if att["started_at"] or att["status"] == "submitted":
+        return redirect(_placement_resume_href(db, public_id))
     test = _placement_test_by_slug(att["slug"])
     recovery = placement_public_mod.peek_recovery_code()
     return render_template(
@@ -11122,6 +11155,7 @@ def placement_public_ready(public_id: str):
         attempt=att,
         recovery_code=recovery,
         continue_href=url_for("placement_public_item", public_id=public_id, qnum=0),
+        timer_minutes=placement_public_mod.TIMER_MINUTES[att["topic"]],
         sitting_ttl_hours=placement_public_mod.SITTING_TTL_HOURS,
         recover_href=url_for("placement_public_recover"),
     )
@@ -11138,6 +11172,9 @@ def placement_public_item(public_id: str, qnum: int):
     if att["status"] == "submitted":
         return redirect(url_for("placement_public_done", public_id=public_id))
     topic = str(att["topic"])
+    clock = placement_clock.read(db, int(att["id"]))
+    if clock["pending"] or clock["expired"]:
+        return redirect(url_for("placement_public_finish", public_id=public_id))
     questions = _placement_public_questions(topic)
     if not questions:
         abort(404)
@@ -11159,11 +11196,8 @@ def placement_public_item(public_id: str, qnum: int):
     bank_total = len(questions)
     answered_count = len(answered_qset)
     calc_ok = bool(q.get("calculator_allowed", True))
-    attempt_time_row = db.execute(
-        "SELECT CAST(strftime('%s', COALESCE(started_at, created_at)) AS INTEGER) AS started_unix FROM placement_candidate_attempts WHERE id = ?",
-        (att["id"],),
-    ).fetchone()
-    attempt_started_unix = int(attempt_time_row["started_unix"] or 0) if attempt_time_row else 0
+    clock = placement_clock.read(db, int(att["id"]))
+    attempt_started_unix = clock["started"] or 0
     return render_template(
         "practice_question.html",
         q=_sanitize_question_for_render(q),
@@ -11187,7 +11221,7 @@ def placement_public_item(public_id: str, qnum: int):
         pace_training=False,
         pace_seconds=0,
         attempt_started_unix=attempt_started_unix,
-        placement_remaining_seconds=_placement_remaining_seconds(attempt_started_unix, topic),
+        placement_remaining_seconds=clock["left"],
         miss_quiz_mode=False,
         miss_quiz_v2=False,
         mistake_redo_mode=False,
@@ -11282,6 +11316,10 @@ def placement_public_autosave(public_id: str):
     att = placement_public_mod.authorize_attempt(db, public_id)
     if att is None or att["status"] == "submitted":
         return jsonify({"ok": False}), 403
+    clock = placement_clock.read(db, int(att["id"]))
+    # Allow the in-flight final pagehide save. A waiting credit never opens edits.
+    if clock["pending"] or (clock["expired"] and int(time.time()) > clock["deadline"] + 3):
+        return jsonify(ok=False, error="time_up"), 409
     if placement_public_mod.rate_limited("autosave", public_id):
         return jsonify({"ok": False, "error": "rate_limited"}), 429
     placement_public_mod.record_rate_hit("autosave", public_id)
@@ -11333,6 +11371,7 @@ def placement_public_finish(public_id: str):
     if att["status"] == "submitted":
         return redirect(url_for("placement_public_done", public_id=public_id))
     test = _placement_test_by_slug(att["slug"])
+    clock = placement_clock.read(db, int(att["id"]))
     if request.method == "GET":
         questions = _placement_public_questions(str(att["topic"]))
         placement_public_mod.promote_drafts_to_responses(
@@ -11346,8 +11385,14 @@ def placement_public_finish(public_id: str):
             attempt=att,
             answered_count=int(att["answered_count"] or 0),
             total_count=int(att["total_count"] or 0),
+            clock=clock,
+            resume_href=_placement_resume_href(db, public_id) if clock["left"] else None,
             **_placement_recovery_ctx(),
         )
+    # A stale confirmation page must not discard a new time credit.
+    if clock["pending"] or (clock["activated"] and
+                            request.form.get("clock_version") != str(clock["activated"])):
+        return redirect(url_for("placement_public_finish", public_id=public_id))
     if request.form.get("confirm") != "1":
         flash("Please confirm that you want to submit this test.")
         return redirect(url_for("placement_public_finish", public_id=public_id))
@@ -19861,6 +19906,7 @@ def admin_placement_candidate_detail(attempt_id: int):
         abort(404)
     return render_template(
         "admin_placement_candidate_detail.html",
+        clock=placement_clock.read(get_db(), attempt_id),
         attempt=ctx["attempt"],
         test=ctx["test"],
         items=ctx["items"],
@@ -20168,6 +20214,27 @@ def admin_placement_candidate_pdf(attempt_id: int):
             "Content-Disposition": f'attachment; filename="placement-candidate-{attempt_id}.pdf"'
         },
     )
+
+
+@app.route("/admin/placement-candidates/<int:attempt_id>/time-credit", methods=["POST"])
+def admin_placement_time_credit(attempt_id: int):
+    gate = _require_supervisor_response()
+    if gate is not None:
+        return gate
+    if not _placement_admin_reports_active():
+        abort(404)
+    db = get_db()
+    att = db.execute("SELECT topic FROM placement_candidate_attempts WHERE id=?", (attempt_id,)).fetchone()
+    if not att or att["topic"] != "middle_level":
+        abort(404)
+    minutes = request.form.get("minutes", type=int)
+    if minutes not in (15, 30, 45, 60) or request.form.get("confirm") != "1":
+        abort(400)
+    added = placement_clock.grant(db, attempt_id, minutes, f"supervisor:{session['user_id']}")
+    db.commit()
+    flash("Extra time approved. It starts when the student chooses Continue."
+          if added else "No change. Check the current clock and recovery window.")
+    return redirect(url_for("admin_placement_candidate_detail", attempt_id=attempt_id), code=303)
 
 
 @app.route("/admin/placement-candidates/<int:attempt_id>/reopen", methods=["POST"])

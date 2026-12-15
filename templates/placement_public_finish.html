@@ -1,36 +1,82 @@
 {% extends "base.html" %}
 {% block extra_css %}
 {% include 'partials/placement_cinema_css.html' %}
+<style>
+  .np-pl-clock {padding:1.05rem 1.2rem;border-radius:18px;background:#f3eeff;color:#321d59;line-height:1.5;margin:1rem 0}
+  .np-pl-clock p {font-size:.96rem;margin:0 0 .55rem;color:inherit}
+  .np-pl-clock p:last-child {margin-bottom:0}
+  .np-pl-clock time {font-weight:700}
+  .np-pl-clock-saved {display:block;width:100%;height:.46rem;margin:.65rem 0 1rem;accent-color:#6742c9}
+  .np-pl-lock .np-pl-ticket__code {overflow-wrap:anywhere}
+  .np-pl-lock .np-pl-intake__actions {display:flex;flex-wrap:wrap;gap:.8rem}
+  .np-pl-lock .np-pl2-btn {text-align:center;white-space:normal}
+</style>
 {% endblock %}
 {% block content %}
 <div class="np-pl-canvas">
 <div class="np-pl2 np-pl2--atelier np-pl2--cinema np-pl2--start">
   {% include 'partials/placement_atelier_mesh.html' %}
   <div class="np-pl-canvas__inner np-pl-canvas__inner--narrow">
-    <article class="np-pl-intake np-pl-intake--lock np-pl-reveal">
+    <article class="np-pl-intake np-pl-intake--lock np-pl-lock" data-clock-state="{{ clock.state }}">
       <p class="np-pl-brand">{{ site_brand_name|default('Novel Prep') }}</p>
-      <p class="np-pl-eyebrow"><span class="np-pl-eyebrow__dot" aria-hidden="true"></span>Lock this sitting</p>
-      <h1 class="np-pl-display np-pl-display--md">Submit {{ test.title }}</h1>
-      <p class="np-pl-lead">Saved answers: <strong>{{ answered_count }} / {{ total_count }}</strong>. After you submit, you cannot change answers.</p>
-      {% include 'partials/placement_recovery_ticket.html' %}
+      <p class="np-pl-eyebrow"><span class="np-pl-eyebrow__dot" aria-hidden="true"></span>{% if clock.pending %}Extra time approved{% elif clock.expired %}Time is up{% else %}Review before submitting{% endif %}</p>
+      <h1 class="np-pl-display np-pl-display--md">{% if not clock.pending and not clock.expired %}Submit {% endif %}{{ test.title }}</h1>
+      <p class="np-pl-lead">Saved answers: <strong>{{ answered_count }} / {{ total_count }}</strong>. Your test has not been submitted.</p>
+      <progress class="np-pl-clock-saved" value="{{ answered_count }}" max="{{ total_count }}" aria-label="Answers saved"></progress>
       {% with messages = get_flashed_messages() %}
-      {% if messages %}
-      <ul class="np-pl2-flash" role="status">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>
-      {% endif %}
+      {% if messages %}<ul class="np-pl2-flash" role="status">{% for m in messages %}<li>{{ m }}</li>{% endfor %}</ul>{% endif %}
       {% endwith %}
+      {% if clock.pending %}
+      <div class="np-pl-clock" role="status">
+        <p><strong>Your {{ clock.seconds // 60 }} extra minutes start when you press Continue.</strong> Your answers are saved. Once started, the timer keeps running even if you close this page.</p>
+        <p lang="zh-Hans">原答案已保留。点击下方 Continue 才开始补时 {{ clock.seconds // 60 }} 分钟。开始后，离开页面也会计时。</p>
+        <p>Submit by <time data-until="{{ clock.cutoff }}">the original 24-hour deadline</time>. {% if clock.available <= clock.seconds %}Less than {{ clock.seconds // 60 }} minutes remain before that deadline.{% else %}Allow enough time to finish.{% endif %}</p>
+      </div>
+      <form method="post" action="{{ url_for('placement_public_continue', public_id=attempt.public_id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="activate" value="1">
+        <div class="np-pl-intake__actions">
+          <button type="submit" data-pl-continue-time class="np-pl2-btn np-pl2-btn--primary np-pl-btn-glow">Continue{% if clock.available > clock.seconds %} · {{ clock.seconds // 60 }} min{% endif %}</button>
+        </div>
+      </form>
+      {% else %}
+      {% if clock.expired %}
+      <div class="np-pl-clock" role="status">
+        <p><strong>{% if clock.activated %}Your extra time has ended.{% else %}The {{ clock.total // 60 }}-minute timer has ended.{% endif %}</strong> The clock kept running while the test was closed. Your code recovers saved work for 24 hours. It does not restart the timer.</p>
+        <p lang="zh-Hans">作答时间已到，退出期间仍计时。恢复码有效期为 24 小时。{% if not clock.activated and attempt.topic == 'middle_level' %}如需继续，请先联系老师，暂勿交卷。{% endif %}</p>
+        {% if not clock.activated and attempt.topic == 'middle_level' %}
+        <p>If you need more time, ask your teacher before submitting. <a href="{{ url_for('placement_public_finish', public_id=attempt.public_id) }}">Check for extra time</a></p>
+        {% endif %}
+        <p>Submit by <time data-until="{{ clock.cutoff }}">the original 24-hour deadline</time> to keep your answers.</p>
+      </div>
+      {% elif resume_href %}
+      <div class="np-pl-intake__actions">
+        <a class="np-pl2-btn np-pl2-btn--primary np-pl-btn-glow" href="{{ resume_href }}">Back to questions</a>
+      </div>
+      {% endif %}
       <form method="post">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="clock_version" value="{{ clock.activated or 0 }}">
         <label class="np-pl-confirm np-pl-confirm--lock">
           <input type="checkbox" name="confirm" value="1" required>
           <span>I understand this is my final submit and I cannot change answers afterward.</span>
         </label>
         <div class="np-pl-intake__actions">
-          <button type="submit" class="np-pl2-btn np-pl2-btn--primary np-pl-btn-glow" data-pl-final-submit>Final Submit</button>
-          <a class="np-pl2-btn np-pl2-btn--ghost" href="{{ url_for('placement_public_item', public_id=attempt.public_id, qnum=0) }}">Back to questions</a>
+          <button type="submit" class="np-pl2-btn np-pl2-btn--ghost" data-pl-final-submit>Final Submit</button>
         </div>
       </form>
+      {% endif %}
+      {% include 'partials/placement_recovery_ticket.html' %}
     </article>
   </div>
 </div>
 </div>
+<script>
+  document.querySelectorAll("time[data-until]").forEach(function (node) {
+    const instant = new Date(Number(node.dataset.until)*1000);
+    node.dateTime = instant.toISOString();
+    node.textContent = instant.toLocaleString(undefined,{month:"short",day:"numeric",hour:"numeric",minute:"2-digit",timeZoneName:"short"});
+  });
+</script>
 {% include 'partials/placement_atelier_scripts.html' %}
 {% endblock %}

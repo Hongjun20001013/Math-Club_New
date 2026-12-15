@@ -75,6 +75,15 @@ _RATE_HITS: dict[str, list[float]] = {}
 
 SQL_STATEMENTS = [
     """
+        CREATE TABLE IF NOT EXISTS placement_time_credit (
+            attempt_id INTEGER PRIMARY KEY,
+            seconds INTEGER NOT NULL CHECK (seconds BETWEEN 60 AND 3600),
+            granted_by TEXT NOT NULL,
+            granted_unix INTEGER NOT NULL,
+            activated_unix INTEGER
+        )
+    """,
+    """
     CREATE TABLE IF NOT EXISTS placement_candidates (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
         public_id TEXT UNIQUE NOT NULL,
@@ -559,6 +568,7 @@ def _delete_open_sitting(db: sqlite3.Connection, attempt_id: int, candidate_id: 
         "DELETE FROM placement_paper_grades WHERE owner_kind = 'candidate' AND attempt_id = ?",
         (attempt_id,),
     )
+    db.execute("DELETE FROM placement_time_credit WHERE attempt_id = ?", (attempt_id,))
     db.execute("DELETE FROM placement_candidate_responses WHERE attempt_id = ?", (attempt_id,))
     db.execute("DELETE FROM placement_candidate_drafts WHERE attempt_id = ?", (attempt_id,))
     db.execute("DELETE FROM placement_candidate_sessions WHERE attempt_id = ?", (attempt_id,))

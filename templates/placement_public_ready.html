@@ -13,7 +13,7 @@
       <h1 class="np-pl-display np-pl-display--md">Save your recovery code</h1>
       <p class="np-pl-lead">You selected: <strong>{{ test.title }}</strong></p>
       {% if recovery_code %}
-      <p class="np-pl-intake__hint">Copy this code and keep it. Starting a new test will not bring this sitting back — only this code will. Do not share it.</p>
+      <p class="np-pl-intake__hint">Save your private code. Your {{ timer_minutes }}-minute timer starts when you open the first question and keeps running if you leave.</p>
       {% include 'partials/placement_recovery_ticket.html' %}
       {% else %}
       <p class="np-pl-intake__hint">Your session is ready. Continue to the first question.</p>

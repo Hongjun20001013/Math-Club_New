@@ -107,7 +107,7 @@
       <div class="np-summary-miss-quiz-copy">
         <p class="np-summary-miss-quiz-kicker">Advisor tools</p>
         <p class="np-summary-miss-quiz-title">Share, reopen, or lock this sitting</p>
-        <p class="np-summary-miss-quiz-lead">PDF is the family copy. Reopen if the student still needs time. Invalidating recovery stops the guest code from being reused.</p>
+        <p class="np-summary-miss-quiz-lead">Reopening a submitted test does not reset the clock. Invalidating recovery stops access with the guest code.</p>
       </div>
       <div class="np-summary-miss-quiz-btns">
         <a class="np-pw-btn np-pw-btn--primary" href="{{ url_for('admin_placement_candidate_pdf', attempt_id=attempt.id) }}">Download PDF</a>
@@ -128,6 +128,24 @@
         </form>
       </div>
     </div>
+
+  {% if clock and attempt.topic == 'middle_level' and attempt.status == 'in_progress' and (clock.grantable or clock.seconds) %}
+  <section class="np-summary-miss-quiz-row np-summary-miss-quiz-luxe glass-panel np-glass" aria-label="Timing adjustment">
+    <div class="np-summary-miss-quiz-copy">
+      <p class="np-summary-miss-quiz-kicker">Test clock</p>
+      <p class="np-summary-miss-quiz-title">{% if clock.pending %}{{ clock.seconds // 60 }} minutes approved · waiting for student{% elif clock.activated and clock.left %}Extra time in use{% elif clock.activated %}Extra time ended{% else %}Time is up{% endif %}</p>
+      <p class="np-summary-miss-quiz-lead">One extension per sitting. The student uses the original code and presses Continue to start. The 24-hour submission deadline stays the same.</p>
+    </div>
+    {% if user_is_supervisor and clock.grantable %}
+      <form method="post" action="{{ url_for('admin_placement_time_credit', attempt_id=attempt.id) }}" onsubmit="return confirm('Approve this one-time extension for this test?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+        <input type="hidden" name="confirm" value="1">
+        <label>Minutes <select name="minutes" required><option value="">Choose</option>{% for m in (15,30,45,60) %}<option value="{{ m }}">{{ m }}</option>{% endfor %}</select></label>
+        <button class="np-pw-btn np-pw-btn--primary" type="submit">Approve extra time</button>
+      </form>
+    {% endif %}
+  </section>
+  {% endif %}
 
   <section class="np-placement-profile np-placement-strip-luxe glass-panel np-glass" aria-label="Student information on file">
     <header class="np-placement-profile-head">
