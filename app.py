@@ -17,8 +17,8 @@ def start():
         import np_release_storage
         tmp,site,edition=np_edition.mount()
         if os.environ.get('RENDER','').lower() in ('true','1','yes'):
-            # The three unit editions share a schema. Keep the original restore point.
-            schema_baseline='units-1221-a' if edition in ('units-1221-b','units-1221-c') else edition
+            # These SAT releases share a schema. Keep the original restore point.
+            schema_baseline='units-1221-a' if edition in ('units-1221-b','units-1221-c','units-1222-a') else edition
             np_release_storage.checkpoint(os.environ.get('DB_PATH','').strip() or '/var/data/sat.db',schema_baseline)
     except Exception as problem:
         logging.error("Course upgrade not activated (%s). Serving last edition.",type(problem).__name__)
