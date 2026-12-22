@@ -20,3 +20,11 @@ sat.db.backup*
 *.out
 *.snm
 *.toc
+
+# Live identities stay only on the service disk.
+data/render_users_seed.json
+*.sqlite*
+*.db-*
+*.db.*
+*.pem
+*.key

@@ -1367,7 +1367,7 @@ def handle_internal_error(err):
 
 @app.before_request
 def ensure_db_initialized():
-    if request.endpoint in ("health", "health_db", "health_stylesheet_bundle"):
+    if request.endpoint in ("health", "health_db", "health_stylesheet_bundle","release_readiness"):
         return
     init_db()
 
@@ -1955,6 +1955,7 @@ def require_authenticated_user():
         "static",
         "health",
         "health_db",
+        "release_readiness",
         "health_stylesheet_bundle",
         "login",
         "logout",
@@ -7211,6 +7212,25 @@ def _dashboard_context() -> dict:
 # =====================================================
 # ROUTES
 # =====================================================
+
+
+_course_public_key = None
+if _is_render_runtime() and _path_on_render_disk(DB_PATH):
+    try:
+        from np_release_storage import public_pem
+        _course_public_key = public_pem()
+    except Exception:
+        app.logger.warning("Curriculum preparation failed. Current edition remains available.")
+
+
+@app.get('/health/release')
+def release_readiness():
+    """This release is still running the previous course edition."""
+    if not _course_public_key:
+        abort(404)
+    response = jsonify(edition='course-prep-v1',public_key=_course_public_key)
+    response.headers['Cache-Control']='no-store'
+    return response
 
 
 @app.route("/health")
