@@ -18,7 +18,7 @@ def start():
         tmp,site,edition=np_edition.mount()
         if os.environ.get('RENDER','').lower() in ('true','1','yes'):
             # These SAT releases share a schema. Keep the original restore point.
-            schema_baseline='units-1221-a' if edition in ('units-1221-b','units-1221-c','units-1222-a','units-1222-b') else edition
+            schema_baseline='units-1221-a' if edition in ('units-1221-b','units-1221-c','units-1222-a','units-1222-b','units-1223-b') else edition
             np_release_storage.checkpoint(os.environ.get('DB_PATH','').strip() or '/var/data/sat.db',schema_baseline)
     except Exception as problem:
         logging.error("Course upgrade not activated (%s). Serving last edition.",type(problem).__name__)
@@ -30,6 +30,13 @@ def start():
     campus_application.app.extensions['np_release_root']=tmp
     with campus_application.app.app_context():
         campus_application.init_db()
+        if os.environ.get('RENDER','').lower() in ('true','1','yes'):
+            try:
+                from teaching_lab.adaptive import hosted_trial
+                hosted_trial.install(campus_application,np_release_storage.directory())
+            except Exception as problem:
+                campus_application.app.extensions.pop('np_unit_trial',None)
+                logging.error('Practice coach offline (%s). Local guidance only.',type(problem).__name__)
     return campus_application,edition
 
 school,edition=start()
